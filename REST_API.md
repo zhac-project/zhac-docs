@@ -241,6 +241,12 @@ Write one value to a device. Also `POST /api/device_state`. **Auth required.**
 { "ieee": "0x00158D0001020304", "key": "state", "value": 1 }
 ```
 
+A light also takes `transition`, its fade for this command in seconds (0–6553.4, one decimal):
+`{"ieee": "0x00158D0001020304", "key": "brightness", "value": 200, "transition": 2.5}`.
+Absent or `null`, the device's `transition` option applies, and with neither the light changes at
+once; a number out of range, or one that is not a number, is a `400`. What a fade does, and the move /
+step keys: [`LIGHTS.md`](LIGHTS.md).
+
 `value` may be a boolean, an integer, a decimal (`21.5` — the device's converter scales it;
 a thermostat setpoint goes out as 2150, a Tuya datapoint with divisor 10 as 215; a converter
 that only takes integers refuses it with "no zhc converter") or a string (an enum option).
@@ -257,8 +263,10 @@ Save device options; merged into what is stored. Also `POST /api/device/options`
 { "ieee": "0x00158D0001020304", "occupancy_timeout": 120 }
 ```
 
-The options are `occupancy_timeout` and `no_occupancy_since`; see the WebSocket
-[`device.get`](WS_API.md#devices). **Response:** `{"ok": true}`; `500 options apply failed`.
+The options are `occupancy_timeout`, `no_occupancy_since` and `transition` (a light's default fade, seconds
+0–6553.4, one decimal; `null` = none, `{"ieee": "0x00158D0001020304", "transition": 2.5}`); see the WebSocket
+[`device.get`](WS_API.md#devices). **Response:** `{"ok": true}`; `500 options apply failed` (also for a
+value out of range: nothing is changed).
 
 #### `POST /api/device/reinterview`
 
@@ -327,7 +335,8 @@ Create one: `{"name": "Living Room", "members": [{"ieee": "0x…", "ep": 1}]}` (
 
 Send a command to every member: `{"id": 1, "val": "ON"}` (`key` defaults to `state`; `ON`, `OFF`,
 `TOGGLE`), `{"id": 1, "cluster": 6, "cmd": 1}` (On/Off cluster: 0 Off, 1 On, 2 Toggle; cluster 3
-command 0 is Identify), or any value, `{"id": 1, "key": "brightness", "val": 128}`.
+command 0 is Identify), or any value, `{"id": 1, "key": "brightness", "val": 128}`. A `transition`
+(seconds, 0–6553.4) fades every member: `{"id": 1, "key": "brightness", "val": 128, "transition": 2}`.
 
 **Response:** `{"ok": true, "sent": <members>, "failed": <members>}`, or `{"ok": false, "err":
 "…"}` (`not found`, `unsupported group command`, `val must be a boolean, number or string`). How

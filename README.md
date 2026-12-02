@@ -105,6 +105,7 @@ To build one yourself, put `zhac-components`, `embedded-zhc` and `www-spa` next 
 | [LUA_API.md](LUA_API.md) | Lua scripting API |
 | [AUTOMATION_EXAMPLES.md](AUTOMATION_EXAMPLES.md) | Automation cookbook — worked rule + Lua examples, beginner → advanced |
 | [ALARM.md](ALARM.md) | Safety: the hub's built-in alarm profiles for intrusion, water, fire and gas — how it works, sensors, outputs, keypads, notifications |
+| [LIGHTS.md](LIGHTS.md) | Lights: `transition` (fades, per command and per device), on / off with a fade, brightness / colour move and step keys, `color_temp_startup` |
 | [GPIO.md](GPIO.md) | The board's own pins (Hub I/O): relays, LEDs, buttons, voltages, WS2812 strips |
 | [SOUND.md](SOUND.md) | The hub's speaker: generated sounds from rules, Lua and the hub page, volume and mute, the Hub Sound siren output |
 | [HAP_PROTOCOL.md](HAP_PROTOCOL.md) | P4 ↔ S3 SPI binary protocol of the archived two-chip build — framing, message catalog, reliability |

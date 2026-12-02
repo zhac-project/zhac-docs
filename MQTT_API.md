@@ -163,7 +163,8 @@ Rules for the topic: 16 hex digits (either case) for the address; the key only l
 digits and `_`, and it must be a writable value of that device (the device page lists them, with
 their allowed values). The hub publishes the new value on the state topics once the device confirms
 it. Battery devices (valves, remotes) take it on their next wake-up; the hub holds the command until
-then.
+then. A light fades by the device's `transition` option; a `…/set` cannot name one
+([LIGHTS.md](LIGHTS.md)).
 
 They work with discovery off too. A rule or a Lua script (below) or the
 [REST/WebSocket API](REST_API.md) (`device.attr.set`) can set values as well.

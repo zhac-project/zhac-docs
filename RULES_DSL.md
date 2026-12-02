@@ -248,7 +248,9 @@ Set a device attribute by semantic key name.
   be used here; rename the device (e.g. `kitchen_light`) or use its IEEE address. (Trigger
   device names before `#` *may* contain spaces.)
 - `key`: `state`, `brightness`, `color_temp`, `hue`, `saturation`, or any registered attribute name
-  (up to 31 characters; a longer key is rejected at save time with "attr key too long")
+  (up to 31 characters; a longer key is rejected at save time with "attr key too long"). A light
+  fades by the device's `transition` option, which a rule cannot override; the move and step keys
+  (`brightness_move`, …) are in [LIGHTS.md](LIGHTS.md)
 - `value`: integer literal, a decimal literal such as `21.5` (the device's converter scales
   it — a thermostat setpoint goes out as 2150, a Tuya datapoint with divisor 10 as 215; a
   converter that only takes integers refuses it and the log says "no tz converter"),

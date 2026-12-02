@@ -34,7 +34,7 @@ Assistant. Removing it in ZHAC removes it there. Turning discovery off removes t
 | ZHAC exposes | Home Assistant entity |
 |---|---|
 | `local_temperature` + a writable heating setpoint (+ `system_mode`, `preset`, `running_state`, `fan_mode`) | one **climate** entity, named after the device: target and current temperature, the modes Home Assistant knows (`off`, `heat`, `auto`, `cool`, `dry`, `fan_only`), presets, heating/idle action, fan speed |
-| writable `state` + `brightness` (+ `color_temp`, `color_x`/`color_y`, `hue`/`saturation`) | one **light**, named after the device, with colour temperature, XY and hue/saturation colour where the bulb has them |
+| writable `state` + `brightness` (+ `color_temp`, `color_x`/`color_y`, `hue`/`saturation`) | one **light**, named after the device, with colour temperature, XY and hue/saturation colour where the bulb has them; it fades by the device's `transition` option ([LIGHTS.md](LIGHTS.md)) |
 | writable `position` and/or a `state` spoken in `OPEN` / `CLOSE` / `STOP` (+ `tilt`) | one **cover** |
 | writable `lock_state` on/off, or `LOCK`/`UNLOCK` commands on `state` with a worded `lock_state` | one **lock** |
 | `fan_state`, or a `fan_mode` list with `off` (+ the other speeds as presets) | one **fan** |

@@ -209,8 +209,12 @@ definition matches, an `exposes` array of `{name, type, access, unit, values}` e
 tab uses the `access` bitmask (bit 0 = STATE, bit 1 = SET, bit 2 = GET) to render read-only
 labels, editable inputs or enum dropdowns.
 
-- `device.attr.set {ieee, key, value}` writes one value to the device (what its States tab
-  writes) and answers `ok` or the reason it could not.
+- `device.attr.set {ieee, key, value, transition?}` writes one value to the device (what its States tab
+  writes) and answers `ok` or the reason it could not. `transition` is a light's fade for this
+  command in seconds, 0 to 6553.4 with one decimal (`2.5`); absent or `null`, the device's own
+  `transition` option applies (below), and with neither the light changes at once. A value out of
+  range, or not a number, is refused with `value must be bool / number / string` and nothing is
+  sent. See [LIGHTS.md](LIGHTS.md) for what a fade does and the move / step keys.
 - `device.configure {ieee}` runs the device's bindings, reporting setup and first reads again,
   as after pairing (for a device paired before its definition gained them); error `device unknown
   or never interviewed`.
@@ -240,6 +244,13 @@ interval in force: the user's choice once saved, else the default; 0 = never). T
 without the option carry neither field.
 
 `device.get` also carries `no_occupancy_since` (seconds, 0 = off), zigbee2mqtt's `no_occupancy_since` option with one interval, for any motion sensor. Once the device reports `occupancy = false` (or the hub's no motion interval does) and that many seconds pass without motion, the hub sets the device value `no_occupancy_since` to N; the next motion sets it back to 0, so an edge-triggered rule fires once per quiet period. A repeated "no motion" report does not restart a running count, and after a hub restart counting starts again at the next motion change. `device.options.set {"ieee", "no_occupancy_since": N}` saves it (0–65535; out of range is refused). `device.options.set` merges each call into the device's stored options.
+
+`device.get` carries `transition` for every device: the light's default fade in seconds, or `null` for none. It
+is the time a light takes for a command that names no `transition` of its own, whatever sends the command:
+rules, Lua, MQTT and Home Assistant take no `transition` of their own and always use this one. `device.options.set {"ieee",
+"transition": 2.5}` saves it (0–6553.4, rounded to one decimal; `null` takes it back to none). A value out of range
+or not a number refuses the whole call and changes nothing (`options apply failed`). The web UI shows it as
+"Transition (s)" on the Options tab of a device with brightness.
 
 ### Rules
 
@@ -390,7 +401,10 @@ when a native ZCL group (the device page's Groups tab) holds exactly the collect
 least two, none of them asleep, and each with the Groups and On/Off (genOnOff) server clusters on its
 endpoint, so they switch together. A Tuya data-point switch, whose on/off is a data-point write, keeps
 the collection on one command per member. Otherwise, or when the hub has sent 4 broadcasts in the
-last 9 seconds, each member gets its own command. The reply is the same either way.
+last 9 seconds, each member gets its own command. The reply is the same either way. A `transition`
+(seconds, as in `device.attr.set`) in the command's args is the fade for every member; with it, or
+when a member's own `transition` option is set, the members get their own commands, as a groupcast
+carries no fade. See [LIGHTS.md](LIGHTS.md).
 
 ---
 

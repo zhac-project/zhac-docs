@@ -464,6 +464,7 @@ paths:
                 ieee:  { type: string }
                 key:   { type: string, example: state }
                 value: { description: "A boolean, number or string" }
+                transition: { type: number, minimum: 0, maximum: 6553.4, nullable: true, description: "A light's fade for this command, in seconds (one decimal). Absent or null: the device's `transition` option; with neither, none" }
       responses:
         '200':
           description: Sent
@@ -477,7 +478,7 @@ paths:
   /api/device/options/set:
     post:
       summary: Save device options, merged into what is stored
-      description: Also at `POST /api/device/options`. The options are `occupancy_timeout` and `no_occupancy_since`.
+      description: Also at `POST /api/device/options`. The options are `occupancy_timeout`, `no_occupancy_since` and `transition`. A value out of range changes nothing and answers `500 options apply failed`.
       operationId: postDeviceOptions
       requestBody:
         required: true
@@ -489,6 +490,7 @@ paths:
               additionalProperties: true
               properties:
                 ieee: { type: string }
+                transition: { type: number, minimum: 0, maximum: 6553.4, nullable: true, description: "A light's default fade, in seconds (one decimal); null = none" }
       responses:
         '200':
           description: Saved
@@ -678,6 +680,7 @@ paths:
                 cmd:     { type: integer }
                 key:     { type: string, default: state }
                 val:     { description: "A boolean, number or string" }
+                transition: { type: number, minimum: 0, maximum: 6553.4, nullable: true, description: "A fade for every member, in seconds; members then get their own commands (no groupcast)" }
       responses:
         '200':
           description: "`sent` and `failed` count members; `ok` false with `err` when refused"
