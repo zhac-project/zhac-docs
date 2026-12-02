@@ -60,17 +60,18 @@ A light that takes brightness through the standard level control fades on and of
 
 Limits:
 
-- The hub remembers **one brightness per device**. A light with several endpoints (one def,
-  several channels) keeps plain on / off for `state`: there is no fade on those, though
+- The hub remembers **one brightness per device**. A light whose definition has an endpoint map
+  (one def, several channels) keeps plain on / off for `state`: there is no fade on those, though
   `transition` still applies to its brightness and colour.
 - The memory is the hub's, in RAM. A hub restart forgets it, and the next On is then a plain On;
   a light that was faded off may come on at its lowest level, so send a `brightness` after it.
 
 ## Move and step keys
 
-Values are whole numbers (a number sent as text, `"50"`, is refused). A move runs until it is
-stopped or the light reaches its limit. The sign is the direction: positive = up, negative = down.
-A step is one jump; its time is the command's `transition`.
+Values are whole numbers: a decimal is rounded to the nearest (`49.6` is 50), and a number sent
+as text (`"50"`) is refused. A move runs until it is stopped or the light reaches its limit. The
+sign is the direction: positive = up, negative = down. A step is one jump; its time is the
+command's `transition`.
 
 | Key | Value | Effect |
 |---|---|---|
@@ -83,8 +84,10 @@ A step is one jump; its time is the command's `transition`.
 | `hue_move`, `saturation_move` | -255 to 255, or `stop` | moves the hue or saturation at that rate; `0` and `stop` stop it |
 | `hue_step`, `saturation_step` | -255 to 255 | changes the hue or saturation by that much; a `transition` over 25.5 s is cut to 25.5 s |
 
-After a stop or a step the hub reads the light's brightness or colour back, so the States tab
-catches up.
+After a stop, a colour temperature, hue or saturation step, or a `brightness_step` of 0, the hub
+reads the light's brightness or colour back, so the States tab catches up. A `brightness_step`
+other than 0 is not read back: the hub works out the new brightness (and, for
+`brightness_step_onoff`, on / off) from the one it holds, and the light's next report corrects it.
 
 ```
 ON dimmer#action="hold"    DO zigbee.set lamp brightness_move 40 ENDON
@@ -105,6 +108,7 @@ The colour temperature a light shows when it gets power back. It is a number in 
 | `previous` | the colour temperature the light had when it lost power (65535) |
 
 A number or word is cut to the light's colour temperature range (the range of its `color_temp`
-value; 150 to 500 when the definition gives none); `previous` is not. The States tab shows what
-you sent until the light reports its own: a `100` sent to a light whose lowest value is 158 reads
-100 there while the light holds 158.
+value; 150 to 500 when the definition gives none); `previous` is not. The States tab shows the value
+as you typed it, a word or a number, until the light reports its own: a `100` sent to a light
+whose lowest value is 158 reads 100 there while the light holds 158, and `warm` reads `warm`
+while it holds 454.
