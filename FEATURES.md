@@ -15,7 +15,7 @@ three.
 | Dual-chip (`zhac-platform`) | ESP32-S3 + ESP32-P4 | Wi-Fi | TI CC2652P, Z-Stack | Archived 2026-11; never shipped |
 | Single-chip (`zhac-mono-core`) | ESP32-S3 | Wi-Fi | TI CC2652P, Z-Stack | Archived 2026-11; never run on hardware |
 
-All three recognise the same **4,989 device definitions** from 400 manufacturers
+All three recognise the same **5,234 device definitions** from 436 manufacturers
 ([supported devices](supported-devices/README.md)) and serve the same web UI.
 
 ### What runs on the hub, and what needs a cloud

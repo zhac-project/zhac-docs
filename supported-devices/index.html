@@ -85,7 +85,12 @@ writes next to it. Published at /devices/ by flash/build-site.sh.
     let reports = d.ids.join(", ") || "any model ID";
     const makers = (d.prefix ? [d.prefix + "*"] : []).concat(d.manufacturers);
     if (makers.length) reports += " from " + list(makers, 8);
-    div.append(line("Reports as", reports));
+    // A definition that lists exact (model ID, manufacturer) pairs: one "model from makers" per model ID.
+    const pairs = new Map();
+    for (const [m, x] of d.fingerprints) pairs.set(m, (pairs.get(m) || []).concat(x));
+    const parts = d.ids.length || makers.length || !pairs.size ? [reports] : [];
+    for (const [m, xs] of pairs) parts.push(m + " from " + list(xs, 8));
+    div.append(line("Reports as", parts.join("; ")));
     if (d.also.length) div.append(line("Also sold as", list(d.also.map(([v, m]) => v + " " + m), 12)));
     div.append(line("Exposes", d.exposes.join(", ") || "nothing listed"));
     return div;
@@ -115,7 +120,7 @@ writes next to it. Published at /devices/ by flash/build-site.sh.
     total = data.definitions;
     devices = data.devices
       .map((d) => ({ ...d, hay: [d.vendor, d.model, d.description || "", d.prefix || "", ...d.ids, ...d.manufacturers,
-                                  ...d.also.flat(), ...d.exposes].join(" ").toLowerCase() }))
+                                  ...d.fingerprints.flat(), ...d.also.flat(), ...d.exposes].join(" ").toLowerCase() }))
       .sort((a, b) => (a.vendor + a.model).localeCompare(b.vendor + b.model));
     q.value = new URL(location).searchParams.get("q") || "";
     search();
