@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Lights
 
 What a light takes beyond on / off, brightness and colour: fades (`transition`), the move and step
