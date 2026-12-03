@@ -209,12 +209,25 @@ definition matches, an `exposes` array of `{name, type, access, unit, values}` e
 tab uses the `access` bitmask (bit 0 = STATE, bit 1 = SET, bit 2 = GET) to render read-only
 labels, editable inputs or enum dropdowns.
 
+`device.get` also has `timers`, the list of the device's on / off channels that take the hub's timers,
+by their state key (`["state"]`, or `["state_l1","state_l2"]`); the field is missing when the device
+has none (a battery device, a Hub I/O output). A client builds the timer keys from them, as below.
+The timer keys are not in `exposes`.
+
 - `device.attr.set {ieee, key, value, transition?}` writes one value to the device (what its States tab
   writes) and answers `ok` or the reason it could not. `transition` is a light's fade for this
   command in seconds, 0 to 6553.4 with one decimal (`2.5`); absent or `null`, the device's own
   `transition` option applies (below), and with neither the light changes at once. A value out of
   range, or not a number, is refused with `value must be bool / number / string` and nothing is
   sent. See [LIGHTS.md](LIGHTS.md) for what a fade does and the move / step keys.
+  The hub also implements the timer keys `on_for`, `on_in` and `off_in` (suffixed `_<label>` per channel,
+  as listed in `device.get` `timers`): minutes, 1–1440, `0` cancels. The device does not take them.
+  The hub keeps the timer in its flash and sends the On or Off itself, resending up to 3 times until
+  the device reports the state. `on_at` / `off_at` (also suffixed) come back in the device's values:
+  ISO-8601 UTC (`2026-12-03T14:32:00Z`), `unknown` until the hub has the time, `""` or missing when
+  idle. Errors: `Turn-off time is before turn-on time`, `Too many timers`; a bad number is refused
+  with `value must be bool / number / string`, and a device or channel without timers with
+  `no zhc converter`. See [TIMERS.md](TIMERS.md).
 - `device.configure {ieee}` runs the device's bindings, reporting setup and first reads again,
   as after pairing (for a device paired before its definition gained them); error `device unknown
   or never interviewed`.

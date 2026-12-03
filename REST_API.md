@@ -252,8 +252,17 @@ a thermostat setpoint goes out as 2150, a Tuya datapoint with divisor 10 as 215;
 that only takes integers refuses it with "no zhc converter") or a string (an enum option).
 The same rule applies to the WebSocket `device.attr.set`.
 
+The hub also implements the timer keys `on_for`, `on_in` and `off_in` (minutes, 1–1440; `0` cancels;
+`_<label>` added per channel of a multi-channel switch), for on / off Zigbee devices that are not
+battery-powered: `{"ieee": "<IEEE>", "key": "off_in", "value": 30}`. The device does not take them; the
+hub keeps the timer and sends the Off itself. Which channels have them is in the WebSocket
+[`device.get`](WS_API.md#devices) `timers` field. Details: [`TIMERS.md`](TIMERS.md).
+
 **Response:** `{"ok": true}`. **Errors:** `400` (`missing ieee or key`, `bad ieee`, a value the
-converter refuses), `404` no such device, `500` the command could not be sent.
+converter refuses, a timer minutes value out of range, and `Turn-off time is before turn-on time` for
+a timer whose off would not come after the on), `404` no such device, `409` `Too many timers` (the hub
+holds 32), `500` the command could not be sent (also `no zhc converter`, such as a timer key on a
+device or channel without timers).
 
 #### `POST /api/device/options/set`
 

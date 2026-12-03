@@ -250,7 +250,9 @@ Set a device attribute by semantic key name.
 - `key`: `state`, `brightness`, `color_temp`, `hue`, `saturation`, or any registered attribute name
   (up to 31 characters; a longer key is rejected at save time with "attr key too long"). A light
   fades by the device's `transition` option, which a rule cannot override; the move and step keys
-  (`brightness_move`, …) are in [LIGHTS.md](LIGHTS.md)
+  (`brightness_move`, …) are in [LIGHTS.md](LIGHTS.md). An on / off device that is not battery-powered
+  also takes the hub's timer keys `on_for`, `on_in` and `off_in` (minutes, `0` cancels; the hub
+  implements them, not the device), see [TIMERS.md](TIMERS.md)
 - `value`: integer literal, a decimal literal such as `21.5` (the device's converter scales
   it — a thermostat setpoint goes out as 2150, a Tuya datapoint with divisor 10 as 215; a
   converter that only takes integers refuses it and the log says "no tz converter"),
@@ -273,7 +275,14 @@ zigbee.set radiator_valve current_heating_setpoint 21.5
 zigbee.set led_strip effect blink
 zigbee.set hall_siren warning burglar,high,1,180
 zigbee.set Alarm alarm_state armed_away
+zigbee.set fan on_for 30
+zigbee.set fan on_in 60
+zigbee.set fan off_in 90
 ```
+
+`on_for 30` switches `fan` on now and off after 30 minutes; `on_in 60` and `off_in 90`, in one rule,
+start it in 60 minutes and stop it in 90. A timer the hub refuses (the off before the on, 32 timers
+in use) is logged and changes nothing.
 
 The hub's alarm panel is the device `Alarm`; [ALARM.md](ALARM.md#your-own-reactions) has
 rules that react to it (`ON Alarm#alarm_state="triggered"`, `ON Event#alarm_triggered`,

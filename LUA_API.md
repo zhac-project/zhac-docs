@@ -503,6 +503,12 @@ the underlying wire encoding:
   decimal write: the device's converter scales it (a setpoint goes out as 2150, a Tuya datapoint
   with divisor 10 as 215); a converter that only takes integers returns `false`.
 
+The hub's timer keys `on_for`, `on_in` and `off_in` (suffixed `_<label>` per channel of a
+multi-channel switch) take minutes, 1–1440, `0` to cancel, on an on / off device that is not
+battery-powered: `zhac.set_attr("<IEEE>", "off_in", 30)`. The hub implements them, not the
+device ([TIMERS.md](TIMERS.md)). A timer it refuses (a bad number, the off before the on, 32
+timers in use) returns `false`.
+
 **Returns.** `true` if the adapter accepted the write, `false`
 otherwise. A `false` return is also produced if the IEEE parses but
 isn't in the device pool, or if the adapter has no definition for

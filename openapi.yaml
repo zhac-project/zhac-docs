@@ -451,7 +451,12 @@ paths:
       summary: Write one value to a device
       description: |
         Also at `POST /api/device_state`. `value` may be a boolean, an integer, a decimal (the
-        device's converter scales it) or a string (an enum option).
+        device's converter scales it) or a string (an enum option). The hub also implements the timer keys
+        `on_for`, `on_in` and `off_in` (minutes, 1-1440, `0` cancels; `_<label>` per channel of a multi-channel
+        switch) for on / off Zigbee devices that are not battery-powered. A refused timer answers `400` with
+        `Turn-off time is before turn-on time` (the off would not come after the on) or a value out of range,
+        and `409` with `Too many timers` (the hub holds 32). A timer key on a device or channel without timers
+        answers `500 no zhc converter`.
       operationId: postDeviceAttrSet
       requestBody:
         required: true
@@ -473,6 +478,7 @@ paths:
               schema: { $ref: '#/components/schemas/Ok' }
         '400': { $ref: '#/components/responses/Reason' }
         '404': { $ref: '#/components/responses/Reason' }
+        '409': { $ref: '#/components/responses/Reason' }
         '500': { $ref: '#/components/responses/Reason' }
 
   /api/device/options/set:

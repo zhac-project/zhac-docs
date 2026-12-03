@@ -161,13 +161,28 @@ mosquitto_pub -h broker.local -t 'zhac/devices/842E14FFFEDB8619/volume/set' -m '
 
 Rules for the topic: 16 hex digits (either case) for the address; the key only lower-case letters,
 digits and `_`, and it must be a writable value of that device (the device page lists them, with
-their allowed values). The hub publishes the new value on the state topics once the device confirms
+their allowed values), or a timer key (below). The hub publishes the new value on the state topics once the device confirms
 it. Battery devices (valves, remotes) take it on their next wake-up; the hub holds the command until
 then. A light fades by the device's `transition` option; a `…/set` cannot name one
 ([LIGHTS.md](LIGHTS.md)).
 
 They work with discovery off too. A rule or a Lua script (below) or the
 [REST/WebSocket API](REST_API.md) (`device.attr.set`) can set values as well.
+
+**Timers.** An on / off device that is not battery-powered also takes the hub's timer keys `on_for`
+(on now, off after N), `on_in` and `off_in`, payload the minutes (1–1440; `0` cancels). A
+multi-channel switch adds `_<label>` (`off_in_l2`). The hub implements them, not the device, and
+they are not among the device's writable values:
+
+```sh
+# Switch off in 30 minutes
+mosquitto_pub -h broker.local -t 'zhac/devices/<IEEE>/off_in/set' -m '30'
+```
+
+The write keys are never published back. `on_at` and `off_at` (also suffixed) are, on
+`<root>/devices/<IEEE>/<key>`: the time the waiting timer fires, ISO-8601 UTC, `unknown` until the hub
+has the time, `""` when idle. A refused timer (the off before the on, 32 timers in use) is only
+logged. See [TIMERS.md](TIMERS.md).
 
 ---
 
