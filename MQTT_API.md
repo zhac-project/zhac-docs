@@ -169,7 +169,7 @@ then. A light fades by the device's `transition` option; a `…/set` cannot name
 They work with discovery off too. A rule or a Lua script (below) or the
 [REST/WebSocket API](REST_API.md) (`device.attr.set`) can set values as well.
 
-**Timers.** An on / off device that is not battery-powered also takes the hub's timer keys `on_for`
+**Timers.** A device with a plain on / off `state` that is not battery-powered also takes the hub's timer keys `on_for`
 (on now, off after N), `on_in` and `off_in`, payload the minutes (1–1440; `0` cancels). A
 multi-channel switch adds `_<label>` (`off_in_l2`). The hub implements them, not the device, and
 they are not among the device's writable values:

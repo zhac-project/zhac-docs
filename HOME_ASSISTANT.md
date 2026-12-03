@@ -46,7 +46,7 @@ Assistant. Removing it in ZHAC removes it there. Turning discovery off removes t
 | writable choices (`power_outage_memory`, …) | **select** |
 | `action` (button and remote presses) | **event** — fires on every press, even two of the same in a row — and a **device trigger** per press ("single", "double", …), so an automation can pick the press from the device's trigger list |
 | other read-only choices and text | **sensor** |
-| an on / off device that is not battery-powered (each channel of a multi-channel switch) | the hub's timers ([TIMERS.md](TIMERS.md)): three **number** entities, *On for*, *On in* and *Off in* (the keys `on_for`, `on_in`, `off_in`; minutes, 0–1440; `0` cancels; they only send, the hub does not publish them back), and two **sensor** entities with the *timestamp* device class, *On at* and *Off at* (`on_at`, `off_at`; empty while no timer waits). A channel adds its label (*Off in l2*) |
+| a device with a plain on / off `state` that is not battery-powered (each channel of a multi-channel switch; not a `fan_state`) | the hub's timers ([TIMERS.md](TIMERS.md)): three **number** entities, *On for*, *On in* and *Off in* (the keys `on_for`, `on_in`, `off_in`; minutes, 0–1440; `0` cancels; they only send, the hub does not publish them back), and two **sensor** entities with the *timestamp* device class, *On at* and *Off at* (`on_at`, `off_at`; empty while no timer waits). A channel adds its label (*Off in l2*) |
 
 Values marked *diagnostic* or *config* in the device definition land in those entity
 categories. Write-only commands (such as `identify`) are not exposed, apart from the timer numbers above; they stay on the

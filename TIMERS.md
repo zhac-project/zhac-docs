@@ -20,8 +20,9 @@ There are three timers, in whole minutes (1 to 1440, which is 24 hours):
 Use one alone, or **Turn on in** together with **Turn off in** (a start and a stop). The minutes
 count from the moment you set the timer.
 
-The hub implements these timers, not the device. They work on any device that has a plain on / off
-switch, whatever the device itself can or cannot do; nothing is stored on the device.
+The hub implements these timers, not the device. They work on a device's on / off switch (a plug, a
+relay, a wall switch, a light), whatever the device itself can or cannot do; nothing is stored on the
+device.
 
 ## The Timer card
 
@@ -112,8 +113,11 @@ worse than a missed one. A command that was being resent when the hub went down 
 
 ## Which devices get timers
 
-- Zigbee devices with a plain on / off switch that are powered from the mains, and those whose
-  power source is not known (the hub treats them as mains). Plugs, relays, in-wall switches, lights, fans.
+- Zigbee devices with a plain on / off switch (the `state` value) that are powered from the mains, and
+  those whose power source is not known (the hub treats them as mains). Plugs, relays, in-wall
+  switches and lights. A relay that switches a fan or a heater gets timers.
+- Not a fan controller with its own fan on / off or speed (it shows up as a **fan** in Home Assistant,
+  and its switch is not a plain `state`).
 - A switch with several channels gets the timers per channel. Tuya multi-channel switches are
   included.
 - Not battery devices: a sleeping device hears an Off only when it wakes, so a timer would be late.
@@ -143,8 +147,8 @@ when nothing is waiting they are `""` or missing, and both mean idle.
 `state_<label>` value, and its timer keys are `on_for_<label>`, `on_in_<label>`, `off_in_<label>`,
 `on_at_<label>` and `off_at_<label>`. Channel `state_l1` gets `on_for_l1`, `off_at_l1` and so on. The
 WebSocket `device.get` lists the channels with timers in its `timers` field
-([WS_API.md](WS_API.md#devices)). A channel whose label would make a key longer than 31 characters
-gets no timers.
+([WS_API.md](WS_API.md#devices)). Keys are at most 27 characters long, so a channel whose label is
+longer than 20 characters gets no timers.
 
 ## Examples
 

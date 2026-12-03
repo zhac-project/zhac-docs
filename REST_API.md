@@ -253,7 +253,7 @@ that only takes integers refuses it with "no zhc converter") or a string (an enu
 The same rule applies to the WebSocket `device.attr.set`.
 
 The hub also implements the timer keys `on_for`, `on_in` and `off_in` (minutes, 1–1440; `0` cancels;
-`_<label>` added per channel of a multi-channel switch), for on / off Zigbee devices that are not
+`_<label>` added per channel of a multi-channel switch), for Zigbee devices with a plain on / off `state` that are not
 battery-powered: `{"ieee": "<IEEE>", "key": "off_in", "value": 30}`. The device does not take them; the
 hub keeps the timer and sends the Off itself. Which channels have them is in the WebSocket
 [`device.get`](WS_API.md#devices) `timers` field. Details: [`TIMERS.md`](TIMERS.md).

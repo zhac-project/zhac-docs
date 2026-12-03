@@ -504,7 +504,7 @@ the underlying wire encoding:
   with divisor 10 as 215); a converter that only takes integers returns `false`.
 
 The hub's timer keys `on_for`, `on_in` and `off_in` (suffixed `_<label>` per channel of a
-multi-channel switch) take minutes, 1–1440, `0` to cancel, on an on / off device that is not
+multi-channel switch) take minutes, 1–1440, `0` to cancel, on a device with a plain on / off `state` that is not
 battery-powered: `zhac.set_attr("<IEEE>", "off_in", 30)`. The hub implements them, not the
 device ([TIMERS.md](TIMERS.md)). A timer it refuses (a bad number, the off before the on, 32
 timers in use) returns `false`.

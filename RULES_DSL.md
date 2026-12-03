@@ -250,7 +250,7 @@ Set a device attribute by semantic key name.
 - `key`: `state`, `brightness`, `color_temp`, `hue`, `saturation`, or any registered attribute name
   (up to 31 characters; a longer key is rejected at save time with "attr key too long"). A light
   fades by the device's `transition` option, which a rule cannot override; the move and step keys
-  (`brightness_move`, …) are in [LIGHTS.md](LIGHTS.md). An on / off device that is not battery-powered
+  (`brightness_move`, …) are in [LIGHTS.md](LIGHTS.md). A device with a plain on / off `state` that is not battery-powered
   also takes the hub's timer keys `on_for`, `on_in` and `off_in` (minutes, `0` cancels; the hub
   implements them, not the device), see [TIMERS.md](TIMERS.md)
 - `value`: integer literal, a decimal literal such as `21.5` (the device's converter scales
