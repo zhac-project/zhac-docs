@@ -180,9 +180,9 @@ mosquitto_pub -h broker.local -t 'zhac/devices/<IEEE>/off_in/set' -m '30'
 ```
 
 The write keys are never published back. `on_at` and `off_at` (also suffixed) are, on
-`<root>/devices/<IEEE>/<key>`: the time the waiting timer fires, ISO-8601 UTC, `unknown` until the hub
-has the time, `""` when idle. A refused timer (the off before the on, 32 timers in use) is only
-logged. See [TIMERS.md](TIMERS.md).
+`<root>/devices/<IEEE>/<key>` with discovery on, and always in the `state` JSON: the time the waiting
+timer fires, ISO-8601 UTC, `unknown` until the hub has the time, `""` when idle. A refused timer (the
+off before the on, 32 timers in use) is only logged. See [TIMERS.md](TIMERS.md).
 
 ---
 

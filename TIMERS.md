@@ -26,17 +26,17 @@ device.
 
 ## The Timer card
 
-Open the device's page and find the **Timer** card.
+Open the device's page: the **Timer** card is on its **States** tab.
 
 - **On for**: press **15**, **30** or **60**, or type a number of minutes and press **Set**.
 - **Turn on in** and **Turn off in**: type the minutes and press **Set**.
 - The line at the bottom says what is waiting, in your local time: "Turns off at 14:32 (in 24 min)",
-  or "Turns on at 14:02 (in 12 min) · off at 14:32". "No timer running" when nothing is. "Timer running"
-  means the hub does not know the time yet, so it cannot say when.
+  or "Turns on at 14:02 (in 12 min) · off at 14:32 (in 42 min)". "No timer running" when nothing is.
+  "Timer running" means the hub does not know the time yet, so it cannot say when.
 - **Cancel** stops the waiting timers. It does not change the device: if it is on, it stays on.
 
 A switch with several channels (gangs) has one card per channel, named after it ("Timer · L1").
-If the hub refuses a timer, the card shows the reason in a red message.
+If the hub refuses a timer, the reason shows in a red pop-up message ("Timer: …").
 
 ## How the timers work together
 
@@ -65,8 +65,10 @@ a timer should never leave a device on by mistake. So the hub is careful about w
 
 - A device that was already off reports "off" again (many devices repeat their state). So a
   **Turn off in** on a device that is off just sends an Off at the end, which does nothing.
-- An "off" report in the first 10 seconds after the hub itself turned the device on. It may be an old
-  message sent before the On arrived.
+- An "off" report, or an Off sent through ZHAC, in the first 10 seconds after the hub turned the device
+  on (a timer, or anyone's On through ZHAC). The report may be an old message sent before the On
+  arrived, and the Off may reach the device before the On and be undone by it. So the timer stays on
+  the card and sends its Off later, which does nothing if the device is already off.
 - A group command. A group of two or more devices is one radio message that the hub does not
   route through the timers. A device that reports its state still cancels through its own report; one
   that does not keeps the timer, which later sends an Off that does nothing.
@@ -75,18 +77,21 @@ a timer should never leave a device on by mistake. So the hub is careful about w
 - Someone turning the device on by hand before the start: the start stays, and the hub sends On again
   at the time, which changes nothing.
 
-A device taken out of the network loses its timers.
+A device removed with "hard" (a full wipe) loses its timers. One that leaves the network, even to
+rejoin at once, or a plain (soft) remove, loses only its waiting starts: its waiting Offs still go
+out, so it is not left on.
 
 ## When the device does not answer
 
 When a time comes, the hub sends the On or Off and then waits for the device to report the new
 state. If it does not, the hub sends the same command again up to 3 times, after 15 seconds, 60
-seconds and 5 minutes, then gives up. An On or Off sent twice is harmless.
+seconds and 5 minutes, then gives up with a warning in the hub's log. An On or Off sent twice is
+harmless.
 
 The resends stop early when:
 
 - the device reports the state the hub asked for;
-- someone else sends a command to that channel (a manual switch-off, for example);
+- someone else switches that channel on or off through ZHAC;
 - for an On: the device reports "off" more than 10 seconds after the hub's On. The hub may insist
   on an Off, but it never fights a person to keep a device on. An "on" report does not end the
   resends of an Off, because a relay that missed the Off keeps reporting "on";
@@ -96,8 +101,9 @@ The resends stop early when:
 
 ## After a restart or an update
 
-The hub saves its timers in its flash and carries them on when it is back. It waits for the
-Zigbee network, and up to about 2 minutes in all for the clock (network time), then settles each timer:
+The hub saves its timers in its flash and carries them on when it is back. It waits up to a minute
+for the Zigbee network and up to about 2 minutes in all for the clock (network time), then settles
+each timer:
 
 | Where the timer stood | What the hub does |
 |---|---|
@@ -109,7 +115,8 @@ Zigbee network, and up to about 2 minutes in all for the clock (network time), t
 | The hub has no clock yet | Drops every start, sends every off at once. |
 
 The rule behind it: a late Off is better than a device left on, and an unexpected late start is
-worse than a missed one. A command that was being resent when the hub went down is sent again.
+worse than a missed one. A command that was being resent when the hub went down is sent again; a
+stale On is dropped.
 
 ## Which devices get timers
 
@@ -117,7 +124,8 @@ worse than a missed one. A command that was being resent when the hub went down 
   those whose power source is not known (the hub treats them as mains). Plugs, relays, in-wall
   switches and lights. A relay that switches a fan or a heater gets timers.
 - Not a fan controller with its own fan on / off or speed (it shows up as a **fan** in Home Assistant,
-  and its switch is not a plain `state`).
+  and its switch is not a plain `state`). On a fan with a light, the light gets timers; the fan part
+  does not.
 - A switch with several channels gets the timers per channel. Tuya multi-channel switches are
   included.
 - Not battery devices: a sleeping device hears an Off only when it wakes, so a timer would be late.
