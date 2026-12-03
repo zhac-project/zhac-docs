@@ -24,9 +24,9 @@ The hub implements these timers, not the device. They work on a device's on / of
 relay, a wall switch, a light), whatever the device itself can or cannot do; nothing is stored on the
 device.
 
-## The Timer card
+## The Timers tab
 
-Open the device's page: the **Timer** card is on its **States** tab.
+Open the device's page and its **Timers** tab, next to **States**. The tab shows only on devices that can have timers.
 
 - **On for**: press **15**, **30** or **60**, or type a number of minutes and press **Set**.
 - **Turn on in** and **Turn off in**: type the minutes and press **Set**.
@@ -132,7 +132,7 @@ stale On is dropped.
 - Not the hub's own outputs (Hub I/O, [GPIO.md](GPIO.md)) yet.
 - The ZHAC Cloud apps have no timer controls yet.
 
-The device page's **States** and **Commands** tabs do not list the timer keys; the Timer card does.
+The device page's **States** and **Commands** tabs do not list the timer keys; the **Timers** tab does.
 
 ## The keys
 
