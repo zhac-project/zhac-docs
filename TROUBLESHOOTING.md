@@ -94,6 +94,26 @@ Until the clock is set, "last seen" shows "—" and scheduled rules wait; everyt
 **A scheduled rule fires at the wrong hour.** Set the time zone under Settings → System. The
 clock itself is always UTC; rules use the zone.
 
+## Timers
+
+**A device has no Timers tab.** Timers are for mains devices with a plain on / off switch: plugs,
+relays, in-wall switches and lights. Battery devices, a fan controller's own fan switch and the
+hub's own outputs (Hub I/O) have none yet, and neither does a channel whose label is longer than
+20 characters. [TIMERS.md](TIMERS.md#which-devices-get-timers) has the full list.
+
+**The card shows "Timer running" without a time.** The hub's clock is not set yet (see above).
+The timer still runs; the time appears once the clock is set.
+
+**A timer fired late after a restart or an update.** The hub waits up to a minute for the
+Zigbee network and up to about 2 minutes for the clock before it runs the timers it kept. An Off
+that fell due while the hub was away goes out then. A missed start whose off is still ahead runs
+late; one whose off has passed too is dropped, and so is every start when the hub has no clock
+([the table](TIMERS.md#after-a-restart-or-an-update)).
+
+**The device did not switch off.** The hub sends the Off and repeats it after 15 seconds, 1 minute
+and 5 minutes until the device reports it. A device that stays out of reach for longer than that
+stays on, and the hub's log has a warning. Check the device's link on the Map tab.
+
 ## Updates
 
 **"The new firmware is on trial."** After an update the hub keeps the new firmware only once

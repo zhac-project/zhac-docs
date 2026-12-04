@@ -120,6 +120,12 @@ img { max-width: 100%; }
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Правила і скрипти Lua виконуються на самому хабі, тож світло вмикається, навіть коли зник інтернет — чи впав ваш сервер.</p>
 </div>
 <div style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; padding: 28px; border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: var(--chip); color: var(--link); display: inline-flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'Material Symbols Rounded'; font-size: 26px; line-height: 1">timer</span></span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 800">Таймери без жодного правила</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Увімкніть обігрівач чи вентилятор на 30 хвилин або ввімкніть розетку пізніше й вимкніть знову. Таймер тримає сам хаб — і із закритою сторінкою, і після перезапуску.</p>
+<a href="https://github.com/zhac-project/zhac-docs/blob/master/TIMERS.md" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--link); font-weight: 700; font-size: 15px; text-decoration: none">Посібник з таймерів<span aria-hidden="true" style="font-family: 'Material Symbols Rounded'; font-size: 20px; line-height: 1">arrow_forward</span></a>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; padding: 28px; border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; gap: 12px">
 <span style="width: 48px; height: 48px; border-radius: 14px; background: var(--chip); color: var(--link); display: inline-flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'Material Symbols Rounded'; font-size: 26px; line-height: 1">settings_input_component</span></span>
 <h3 style="margin: 0; font-size: 20px; font-weight: 800">Керуйте пінами самої плати</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Вмикайте реле, регулюйте яскравість світлодіода, зчитуйте кнопку чи напругу, керуйте стрічкою WS2812. Налаштуйте пін один раз — і використовуйте його в правилах, скриптах Lua та Home Assistant.</p>
@@ -278,7 +284,7 @@ img { max-width: 100%; }
 <span aria-hidden="true" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 22px; background: #0B2237; color: #A1F4CA; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800">5</span>
 <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
 <h3 style="margin: 0; font-size: 19px; font-weight: 800">Налаштуйте першу автоматизацію</h3>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Створіть правило з готового рецепта, наприклад <em>light on with motion</em> (світло при русі). Далі хаб виконує його сам.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Створіть правило з готового рецепта, наприклад <em>light on with motion</em> (світло при русі). Далі хаб виконує його сам. Або відкрийте вкладку Timers у розетки й увімкніть її на 30 хвилин.</p>
 </div>
 <img src="../assets/rule-new.webp" alt="Вікно New Rule з вибором рецепта" style="flex: 0 1 300px; width: 300px; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line)">
 </li>
@@ -415,6 +421,7 @@ img { max-width: 100%; }
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/FIRST_20_MINUTES.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Перші кроки</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/RULES_DSL.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Правила</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/LUA_API.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Скрипти Lua</a>
+<a href="https://github.com/zhac-project/zhac-docs/blob/master/TIMERS.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Таймери</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/GPIO.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Піни хаба</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/ALARM.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Режим охорони</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/HOME_ASSISTANT.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Home Assistant</a>

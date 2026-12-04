@@ -104,13 +104,25 @@ ON stairs_motion#occupancy=1 DO zigbee.set stairs_light state 1 ; timer 1 30000 
 ON Rules#Timer=1            DO zigbee.set stairs_light state 0                    ENDON
 ```
 
-**Bathroom fan that runs 5 minutes after the light goes off.**
+**Bathroom fan that runs 5 minutes after the light goes off.** This one uses the device's own
+timer (`off_in`, in minutes, [TIMERS.md](TIMERS.md)): the hub keeps it through a restart, and
+the fan's Timers tab shows when it will stop. Switching the light back on cancels the stop
+(`off_in 0`) before it turns the fan on, because an On alone does not cancel a waiting Off:
 
 ```
-ON bath_light#state=0 DO timer 2 300000 ENDON
-ON Rules#Timer=2      DO zigbee.set bath_fan state 0 ENDON
-ON bath_light#state=1 DO zigbee.set bath_fan state 1 ENDON
+ON bath_light#state=0 DO zigbee.set bath_fan off_in 5 ENDON
+ON bath_light#state=1 DO zigbee.set bath_fan off_in 0 ; zigbee.set bath_fan state 1 ENDON
 ```
+
+**A button that runs the radiator fan for 30 minutes.** Press again within the half hour and the
+30 minutes start over:
+
+```
+ON fan_button#action="single" DO zigbee.set radiator_fan on_for 30 ENDON
+```
+
+Device timers count whole minutes and work on mains devices with an on / off `state`. For seconds
+(the 30 s motion light above), or for a battery device, use the rule timers.
 
 ### 1.4 Advanced — chaining, events, hand-off to Lua
 

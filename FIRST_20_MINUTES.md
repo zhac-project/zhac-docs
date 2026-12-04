@@ -111,6 +111,9 @@ longer has (renamed, removed) is flagged in the list.
 
 ## Where next
 
+- **Timers** — open a plug or relay and its **Timers** tab: **On for 30** runs a heater or a fan
+  for half an hour, then the hub switches it off, even through a restart. "Turn on in" and "Turn
+  off in" start or stop it later: [TIMERS.md](TIMERS.md).
 - **Lua** for anything a one-line rule cannot do — schedules, conditions, state:
   [LUA_API.md](LUA_API.md) and the [automation cookbook](AUTOMATION_EXAMPLES.md).
 - **MQTT** — Settings → MQTT connects ZHAC to your broker, for Home Assistant or anything else.

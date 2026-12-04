@@ -120,6 +120,12 @@ img { max-width: 100%; }
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Rules and Lua scripts run on the hub, so the lights still switch when the internet — or your server — is down.</p>
 </div>
 <div style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; padding: 28px; border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: var(--chip); color: var(--link); display: inline-flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'Material Symbols Rounded'; font-size: 26px; line-height: 1">timer</span></span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 800">Timers without a rule</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Run a heater or a fan for 30 minutes, or switch a plug on later and off again. The hub keeps the timer, with the page closed and through a restart.</p>
+<a href="https://github.com/zhac-project/zhac-docs/blob/master/TIMERS.md" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--link); font-weight: 700; font-size: 15px; text-decoration: none">Timer guide<span aria-hidden="true" style="font-family: 'Material Symbols Rounded'; font-size: 20px; line-height: 1">arrow_forward</span></a>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; padding: 28px; border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; gap: 12px">
 <span style="width: 48px; height: 48px; border-radius: 14px; background: var(--chip); color: var(--link); display: inline-flex; align-items: center; justify-content: center"><span aria-hidden="true" style="font-family: 'Material Symbols Rounded'; font-size: 26px; line-height: 1">settings_input_component</span></span>
 <h3 style="margin: 0; font-size: 20px; font-weight: 800">Drive the board's own pins</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Switch a relay, dim an LED, read a button or a voltage, light a WS2812 strip. Set a pin up once, then use it from rules, Lua scripts and Home Assistant.</p>
@@ -278,7 +284,7 @@ img { max-width: 100%; }
 <span aria-hidden="true" style="flex: 0 0 44px; width: 44px; height: 44px; border-radius: 22px; background: #0B2237; color: #A1F4CA; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800">5</span>
 <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
 <h3 style="margin: 0; font-size: 19px; font-weight: 800">Make it do something</h3>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Create a rule from a recipe, such as <em>light on with motion</em>. From then on it runs on the hub by itself.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted)">Create a rule from a recipe, such as <em>light on with motion</em>. From then on it runs on the hub by itself. Or open a plug's Timers tab and run it for 30 minutes.</p>
 </div>
 <img src="assets/rule-new.webp" alt="The New Rule dialog with a recipe picker" style="flex: 0 1 300px; width: 300px; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line)">
 </li>
@@ -415,6 +421,7 @@ img { max-width: 100%; }
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/FIRST_20_MINUTES.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">First steps</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/RULES_DSL.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Rules</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/LUA_API.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Lua scripts</a>
+<a href="https://github.com/zhac-project/zhac-docs/blob/master/TIMERS.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Timers</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/GPIO.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Hub pins</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/ALARM.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Security mode</a>
 <a href="https://github.com/zhac-project/zhac-docs/blob/master/HOME_ASSISTANT.md" style="color: var(--fg); text-decoration: none; padding: 4px 0">Home Assistant</a>
