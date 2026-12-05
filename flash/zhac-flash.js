@@ -118,7 +118,8 @@ class ZhacInstallButton extends HTMLElement {
     const qr = globalThis.qrcode(0, "M");
     qr.addData(`http://${ip}`);
     qr.make();
-    this.$(".qr .code").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+    // margin is in pixels, not modules: 16 = the 4-module quiet zone a scanner needs at cellSize 4.
+    this.$(".qr .code").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
   }
 
   // Never rejects: run() awaits it, and so does the next install's run().
