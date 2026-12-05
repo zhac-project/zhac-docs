@@ -42,7 +42,7 @@ into your computer, then:
    no radio: this writes the radio firmware (`ot_rcp`) onto the ESP32-C6 next to it, over the
    link inside the module, so there is nothing to wire. A board whose C6 cannot be reached
    that way is flashed by wire instead: see *Advanced* on the flasher page.
-2. Press **2. Install the hub** — about two minutes.
+2. Press **2. Install the hub** — about four minutes.
 
 ESP32-P4 chips come in two families, v0.x–v1.x and v3.x, that cannot run each other's
 firmware. Both buttons read the chip's revision and write the matching image; a v3.0 chip is

@@ -153,8 +153,10 @@ class ZhacInstallButton extends HTMLElement {
       this.say("Choose the board's serial port…");
       port = await navigator.serial.requestPort();
       transport = new Transport(port, false);
+      // ponytail: 115200 throughout. A faster rate makes esptool-js reopen the port, and a CH343
+      // (the P4-NANO's USB-UART) resets the board on reopen; the write then fails. Costs ~2 min.
       const loader = new ESPLoader({
-        transport, baudrate: 921600, romBaudrate: 115200,
+        transport, baudrate: 115200, romBaudrate: 115200,
         terminal: { clean: () => {}, writeLine: (t) => this.log(t), write: (t) => this.log(t) },
       });
 
