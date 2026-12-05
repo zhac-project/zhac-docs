@@ -29,6 +29,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # zhac-handoff.js is a .js ES module with no package.json: node 24 detects the syntax.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the flasher
+        run: node --test flash/test/handoff.test.mjs
       - name: Build the site
         env:
           GH_TOKEN: ${{ github.token }}
