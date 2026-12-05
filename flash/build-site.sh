@@ -16,8 +16,9 @@ ORG=${ZHAC_ORG:-zhac-project}
 HERE=$(cd "$(dirname "$0")" && pwd)
 
 rm -rf "$OUT"
-mkdir -p "$OUT/flash/firmware"
-cp "$HERE/index.html" "$HERE/zhac-flash.js" \
+mkdir -p "$OUT/flash/firmware" "$OUT/flash/vendor"
+cp "$HERE/vendor/qrcode.js" "$OUT/flash/vendor/"
+cp "$HERE/index.html" "$HERE/zhac-flash.js" "$HERE/zhac-handoff.js" \
    "$HERE/../images/s31-board.webp" "$HERE/../images/p4-devkit-board.webp" "$HERE/../images/p4-nano-board.webp" \
    "$OUT/flash/"
 # esptool-js, pinned: the browser flasher imports it from next door, so the

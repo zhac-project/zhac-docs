@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Local preview of the hub hand-off block, its three states. Not copied to the
+site. It needs the built site around it, because zhac-flash.js imports the
+esptool-js bundle that build-site.sh downloads:
+
+  bash flash/build-site.sh /tmp/site && mkdir -p /tmp/site/flash/test \
+    && cp flash/test/handoff-preview.html /tmp/site/flash/test/
+  python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/site
+  open http://127.0.0.1:8765/flash/test/handoff-preview.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZHAC hand-off preview</title>
+<script src="../vendor/qrcode.js"></script>
+<script type="module" src="../zhac-flash.js"></script>
+<style>
+  :root { --accent:#1f6fd1; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color:#1d2330; background:#f6f7f9; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  zhac-install-button { background:#fff; border:1px solid #dfe3ea; border-radius:12px; padding:16px; margin:16px 0; }
+</style>
+</head>
+<body>
+<main>
+  <zhac-install-button id="finding" manifest="none.json" handoff="90"></zhac-install-button>
+  <zhac-install-button id="found" manifest="none.json" handoff="90"></zhac-install-button>
+  <zhac-install-button id="timeout" manifest="none.json" handoff="90"></zhac-install-button>
+</main>
+<script type="module">
+  await customElements.whenDefined("zhac-install-button");
+  const states = {
+    finding: { state: "finding", seconds: 90 },
+    found: { state: "found", ip: "192.168.1.131" },
+    timeout: { state: "timeout" },
+  };
+  for (const [id, args] of Object.entries(states)) {
+    const el = document.getElementById(id);
+    // Only the hand-off block: no Install button, erase box or status line.
+    el.say("");
+    for (const n of el.shadowRoot.querySelectorAll("button, label")) n.style.display = "none";
+    el.showHandoff(args);
+  }
+</script>
+</body>
+</html>

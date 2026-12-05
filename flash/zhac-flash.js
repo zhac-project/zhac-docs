@@ -19,6 +19,12 @@
 // it and the whole graph, this element included, never defines.
 // build-site.sh downloads the pinned bundle next to this file.
 import { ESPLoader, Transport } from "./esptool-js.bundle.js";
+// After a hub install: read the console just long enough to find the hub's IP.
+import { readHubIp } from "./zhac-handoff.js";
+
+// The running hand-off ({ abort, done }), shared by every button on the page:
+// it holds the serial port, so the next install stops it first.
+let current = null;
 
 // The ESP32-P4 comes in silicon families that cannot run each other's images
 // (v0.x-v1.x, v3.x), so its builds carry minRevision/maxRevision (IDF's
@@ -49,6 +55,14 @@ const STYLE = `
   .ok { color:#0f7b3e; }
   .log { font:12px/1.4 ui-monospace, monospace; background:rgba(127,127,127,.12);
          border-radius:6px; padding:8px; max-height:140px; overflow:auto; white-space:pre-wrap; margin-top:8px; }
+  .handoff { margin-top:14px; }
+  .handoff p { margin:8px 0 0; }
+  .open { display:inline-block; font-size:1.15em; font-weight:600; padding:12px 24px; border-radius:8px;
+          background:var(--accent, #1f6fd1); color:#fff; text-decoration:none; }
+  .ip a { color:var(--accent, #1f6fd1); }
+  .qr { margin:12px 0 0; }
+  .qr svg { display:block; width:192px; height:192px; border-radius:6px; }
+  .qr figcaption { font-size:.9em; margin-top:6px; }
 `;
 
 class ZhacInstallButton extends HTMLElement {
@@ -60,6 +74,14 @@ class ZhacInstallButton extends HTMLElement {
       <label><input type="checkbox" class="erase"> Erase the whole flash first (first install, or to start over; keeps nothing)</label>
       <progress max="100" value="0" hidden></progress>
       <p class="status"></p>
+      <div class="handoff" hidden>
+        <a class="open" href="http://zhac.local" target="_blank" rel="noopener">Open your hub</a>
+        <p>Set its password within 10 minutes of power-on.</p>
+        <p class="finding" hidden></p>
+        <p class="ip" hidden>Or open <a target="_blank" rel="noopener"></a></p>
+        <figure class="qr" hidden><span class="code"></span><figcaption>Scan with your phone (same home network)</figcaption></figure>
+        <p class="timeout" hidden>The hub did not report an address. Check that the Ethernet cable is plugged in, then open http://zhac.local, or find the hub in your router's device list.</p>
+      </div>
       <pre class="log" hidden></pre>`;
     this.$ = (s) => this.shadowRoot.querySelector(s);
   }
@@ -78,10 +100,47 @@ class ZhacInstallButton extends HTMLElement {
   say(text, cls = "") { const s = this.$(".status"); s.textContent = text; s.className = "status " + cls; }
   log(line) { const l = this.$(".log"); l.hidden = false; l.textContent += line + "\n"; l.scrollTop = l.scrollHeight; }
 
+  // state: "finding" (seconds), "found" (ip) or "timeout". The zhac.local button
+  // shows in every state. ip only ever comes from readHubIp, which returns an
+  // address and nothing else from the console.
+  showHandoff({ state, ip, seconds }) {
+    this.$(".handoff").hidden = false;
+    this.$(".finding").hidden = state !== "finding";
+    this.$(".ip").hidden = this.$(".qr").hidden = state !== "found";
+    this.$(".timeout").hidden = state !== "timeout";
+    if (state === "finding") this.$(".finding").textContent = `Finding your hub… (up to ${seconds} s)`;
+    if (state !== "found") return;
+    const a = this.$(".ip a");
+    a.textContent = `http://${ip}`;
+    a.href = `http://${ip}`;
+    // No encoder loaded: the link alone is enough.
+    if (!globalThis.qrcode) { this.$(".qr").hidden = true; return; }
+    const qr = globalThis.qrcode(0, "M");
+    qr.addData(`http://${ip}`);
+    qr.make();
+    this.$(".qr .code").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+  }
+
+  // Never rejects: run() awaits it, and so does the next install's run().
+  handoff(port, seconds) {
+    const abort = new AbortController();
+    const me = { abort, done: null };
+    me.done = (async () => {
+      this.showHandoff({ state: "finding", seconds });
+      const ip = await readHubIp(port, { seconds, signal: abort.signal });
+      if (abort.signal.aborted) this.$(".handoff").hidden = true; // another install took over
+      else this.showHandoff(ip ? { state: "found", ip } : { state: "timeout" });
+    })().catch(() => {}).finally(() => { if (current === me) current = null; });
+    current = me;
+    return me.done;
+  }
+
   async run() {
     const btn = this.$("button"), bar = this.$("progress");
     btn.disabled = true; bar.hidden = true; bar.value = 0; this.$(".log").textContent = "";
-    let transport = null;
+    this.$(".handoff").hidden = true;
+    if (current) { current.abort.abort(); await current.done; }
+    let transport = null, port = null, ok = false;
     try {
       // The attribute is relative to the page; part paths are relative to the
       // manifest. Resolve both against absolute URLs (a bare "x.json" is not a
@@ -91,7 +150,7 @@ class ZhacInstallButton extends HTMLElement {
       if (manifest.new_install_prompt_erase === false) this.$("label").hidden = true;
 
       this.say("Choose the board's serial port…");
-      const port = await navigator.serial.requestPort();
+      port = await navigator.serial.requestPort();
       transport = new Transport(port, false);
       const loader = new ESPLoader({
         transport, baudrate: 921600, romBaudrate: 115200,
@@ -121,6 +180,7 @@ class ZhacInstallButton extends HTMLElement {
         reportProgress: (i, written, total) => { bar.value = Math.round((written / total) * 100); },
       });
       bar.value = 100;
+      ok = true;
       try { await loader.hardReset(); } catch (_) { /* some bridges cannot pulse reset: press RESET */ }
       this.say(`Done: ${manifest.name} ${manifest.version} is on the board. It is rebooting now.`, "ok");
     } catch (e) {
@@ -128,6 +188,7 @@ class ZhacInstallButton extends HTMLElement {
       this.say((e && e.message) || String(e), "err");
     } finally {
       try { if (transport) await transport.disconnect(); } catch (_) {}
+      if (ok && this.hasAttribute("handoff")) await this.handoff(port, Number(this.getAttribute("handoff")));
       btn.disabled = false;
     }
   }

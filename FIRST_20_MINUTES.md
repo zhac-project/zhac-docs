@@ -56,9 +56,13 @@ radio installer: [Zigbee radio (ESP32-C6)](https://github.com/zhac-project/zhac-
 
 ## 2. First boot (2 minutes)
 
-1. Plug in Ethernet and power the board.
-2. Open **[http://zhac.local](http://zhac.local)**. If that does not load, use the address
-   your router gave the board — the hub's name in the router's client list is `zhac`.
+1. Plug in Ethernet and power the board. Plug the cable in before you press **Install**, so the
+   flasher can see the hub's address when the board restarts.
+2. When the install is done, the flasher shows **Open your hub**: click it. Once the hub has
+   reported its address on the cable, the flasher also shows a second link with that address
+   and a QR code, for a phone on the same network. If the button does not load, open
+   **[http://zhac.local](http://zhac.local)** yourself, or use the address your router gave the
+   board — the hub's name in the router's client list is `zhac`.
 3. On the first visit you choose the **admin password**. The hub keeps it as a salted hash;
    you need it again on any new browser. Do this within ten minutes of plugging the hub in:
    after that it refuses a new password until you unplug it and plug it back in, so nobody

@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flash ZHAC</title>
 <meta name="description" content="Install ZHAC, the Zigbee hub that runs on an ESP32, from your browser.">
+<script src="vendor/qrcode.js"></script>
 <script type="module" src="zhac-flash.js"></script>
 <style>
   :root { --bg:#f6f7f9; --card:#fff; --fg:#1d2330; --muted:#5b6475; --line:#dfe3ea; --accent:#1f6fd1; --warn-bg:#fff4df; --warn-fg:#6b4500; }
@@ -59,11 +60,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <ol>
       <li>Connect the USB-C port labelled <strong>USB-UART</strong> on the board (the upper one
           in the photo, not USB-DBG) to this computer.</li>
-      <li>Press Install, pick the serial port, wait about two minutes.</li>
-      <li>Plug in Ethernet and open <a href="http://zhac.local">http://zhac.local</a>. The first
-          visit asks you to set a password.</li>
+      <li>Plug the Ethernet cable into the board first.</li>
+      <li>Press Install, pick the serial port, then wait about two minutes. When it is done, this
+          page shows a link to your hub, and a QR code once the hub reports its address on the
+          cable.</li>
     </ol>
-    <zhac-install-button manifest="manifest-wired-s31.json"></zhac-install-button>
+    <zhac-install-button manifest="manifest-wired-s31.json" handoff="90"></zhac-install-button>
     <p>Leave the erase box unticked and your devices, rules and settings stay: only the firmware
        regions are written. Updating later happens from the web UI (Settings → Update). The status LED blinks green while the join window is open and flashes blue
        on Zigbee traffic.</p>
@@ -105,8 +107,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <zhac-install-button manifest="manifest-rcp-installer-p4.json"></zhac-install-button>
 
     <h3>2. Install the hub</h3>
-    <zhac-install-button manifest="manifest-wired-p4.json"></zhac-install-button>
-    <p>Afterwards: plug in Ethernet and open <a href="http://zhac.local">http://zhac.local</a>.</p>
+    <p>Plug in Ethernet before you press the button. When it is done, this page shows a link to
+       your hub, and a QR code once the hub reports its address on the cable.</p>
+    <zhac-install-button manifest="manifest-wired-p4.json" handoff="150"></zhac-install-button>
 
     <details>
       <summary>Advanced: flashing the C6 radio by wire (JP1), or updating it later</summary>

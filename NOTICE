@@ -47,6 +47,13 @@ contributors, https://github.com/Koenkk/zigbee-herdsman-converters).
 Where this documentation describes z2m behaviour verbatim, the MIT
 attribution applies to that paragraph.
 
+Third-party code included in this repo:
+
+- `flash/vendor/qrcode.js`: qrcode-generator 2.0.4 by Kazuhiko Arase
+  (MIT, https://github.com/kazuhikoarase/qrcode-generator). The license text
+  is in `LICENSES/MIT.txt`; the file's origin and checksum are in
+  `flash/vendor/README.md`.
+
 ================================================================================
 Link targets
 ================================================================================
