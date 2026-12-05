@@ -46,8 +46,8 @@ export function makeIpScanner(maxLine = 512) {
 
 // Opens `port`, resets the board into the app (esptool's hard reset) so the
 // boot log starts from the top, and resolves with the hub IP, or null on
-// timeout, abort, end of stream, read error or open failure. Never throws and
-// always closes the port.
+// timeout, abort, end of stream, a lost device or open failure. Never throws
+// and always closes the port.
 export async function readHubIp(port, { seconds, signal } = {}) {
   try {
     await port.open({ baudRate: 115200 });
@@ -55,34 +55,45 @@ export async function readHubIp(port, { seconds, signal } = {}) {
     return null;
   }
   let reader;
-  let timer;
-  let stop;
+  let stopped = false;
+  const stop = () => { stopped = true; reader?.cancel().catch(() => {}); };
+  const timer = setTimeout(stop, seconds * 1000);
+  if (signal) {
+    if (signal.aborted) stop();
+    else signal.addEventListener('abort', stop, { once: true });
+  }
   try {
     try {
       await port.setSignals({ dataTerminalReady: false, requestToSend: true });
       await new Promise((r) => setTimeout(r, 100));
       await port.setSignals({ requestToSend: false });
     } catch { /* no control lines (adapter or browser): read without a reset */ }
-    reader = port.readable.getReader();
-    stop = () => { reader.cancel().catch(() => {}); };
-    timer = setTimeout(stop, seconds * 1000);
-    if (signal) {
-      if (signal.aborted) stop();
-      else signal.addEventListener('abort', stop, { once: true });
-    }
     const decoder = new TextDecoder();
     const scanner = makeIpScanner();
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) return null;
-      const ip = scanner.feed(decoder.decode(value, { stream: true }));
-      if (ip) return ip;
+    while (!stopped && port.readable) {
+      reader = port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) return null;
+          const ip = scanner.feed(decoder.decode(value, { stream: true }));
+          if (ip) return ip;
+        }
+      } catch {
+        // A break, framing, parity or overrun error (a board reset can cause
+        // one) fails this read but leaves a fresh port.readable: release the
+        // lock and read on with the same scanner. A null port.readable (device
+        // lost) ends the loop.
+        try { reader.releaseLock(); } catch { /* nothing to release */ }
+        reader = null;
+      }
     }
+    return null;
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
-    if (signal && stop) signal.removeEventListener('abort', stop);
+    signal?.removeEventListener('abort', stop);
     if (reader) {
       try { await reader.cancel(); } catch { /* already ended or errored */ }
       try { reader.releaseLock(); } catch { /* nothing to release */ }

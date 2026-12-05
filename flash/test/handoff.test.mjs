@@ -9,23 +9,37 @@ import { matchHubIp, makeIpScanner, readHubIp } from '../zhac-handoff.js';
 const ETH = '\x1b[0;32mI (5123) esp_netif_handlers: eth ip: 192.168.1.131, mask: 255.255.255.0, gw: 192.168.1.1\x1b[0m\n';
 const TOKEN = '*** ZHAC API auth ENABLED -- token (serial-only): 0123456789abcdef ***\n';
 
-// A Web Serial port stand-in: a plain object over a ReadableStream of chunks.
-function fakePort({ chunks = [], openThrows, signalsThrow, hang, errorAfter } = {}) {
+// A Web Serial port stand-in: a plain object over ReadableStreams of
+// TextEncoder chunks. `streams` lists the streams `readable` hands out in turn:
+// when one errors, `readable` moves on to the next, or to null when none is
+// left (a lost device). Without `streams` the options describe a single stream.
+function fakePort({ chunks = [], openThrows, signalsThrow, hang, errorAfter, streams } = {}) {
   const enc = new TextEncoder();
+  const specs = streams ?? [{ chunks, hang, errorAfter }];
+  let opened = false;
+  let current = 0;
+  let stream = null;
+  const makeStream = (spec) => {
+    let i = 0;
+    return new ReadableStream({
+      pull(c) {
+        if (i < spec.chunks.length) return c.enqueue(enc.encode(spec.chunks[i++]));
+        if (spec.errorAfter) { current++; stream = null; return c.error(new Error('serial error')); }
+        if (!spec.hang) return c.close();
+        return new Promise(() => {}); // never ends; only cancel() stops the read
+      },
+    });
+  };
   const port = {
-    openOpts: null, signals: [], closed: false, readable: null,
+    openOpts: null, signals: [], closed: false,
+    get readable() {
+      if (!opened || current >= specs.length) return null;
+      return (stream ??= makeStream(specs[current]));
+    },
     async open(opts) {
       if (openThrows) throw new Error('no such port');
       port.openOpts = opts;
-      let i = 0;
-      port.readable = new ReadableStream({
-        pull(c) {
-          if (i < chunks.length) return c.enqueue(enc.encode(chunks[i++]));
-          if (errorAfter) return c.error(new Error('unplugged'));
-          if (!hang) return c.close();
-          return new Promise(() => {}); // never ends; only cancel() stops the read
-        },
-      });
+      opened = true;
     },
     async setSignals(s) {
       port.signals.push(s);
@@ -94,8 +108,19 @@ test('readHubIp: stream that ends returns null', async () => {
 });
 
 test('readHubIp: read error returns null', async () => {
+  // Fatal: after the error the port has no readable left (device lost).
   const port = fakePort({ chunks: ['I (1) boot: x\n'], errorAfter: true });
   assert.equal(await readHubIp(port, { seconds: 5 }), null);
+  assert.equal(port.closed, true);
+});
+
+test('readHubIp: non-fatal read error, then the IP on a new stream', async () => {
+  // The IP is split across the error, so this also needs the same scanner and decoder.
+  const port = fakePort({ streams: [
+    { chunks: ['I (1) boot: x\n', 'I (5) esp_netif_handlers: eth ip: 192.168.'], errorAfter: true },
+    { chunks: ['1.131, mask: 255.255.255.0\n'], hang: true },
+  ] });
+  assert.equal(await readHubIp(port, { seconds: 5 }), '192.168.1.131');
   assert.equal(port.closed, true);
 });
 
@@ -104,9 +129,20 @@ test('readHubIp: open failure returns null', async () => {
 });
 
 test('readHubIp: abort signal returns null and closes', async () => {
+  // 300 ms is past the 100 ms reset wait, so this aborts a read in progress.
   const port = fakePort({ hang: true });
   const ac = new AbortController();
-  setTimeout(() => ac.abort(), 50);
+  setTimeout(() => ac.abort(), 300);
+  const t0 = Date.now();
   assert.equal(await readHubIp(port, { seconds: 5, signal: ac.signal }), null);
+  assert.ok(Date.now() - t0 < 2000, 'the abort, not the 5 s timer, ended the read');
+  assert.equal(port.closed, true);
+});
+
+test('readHubIp: already-aborted signal returns null and closes', async () => {
+  const port = fakePort({ hang: true });
+  const t0 = Date.now();
+  assert.equal(await readHubIp(port, { seconds: 5, signal: AbortSignal.abort() }), null);
+  assert.ok(Date.now() - t0 < 2000);
   assert.equal(port.closed, true);
 });
