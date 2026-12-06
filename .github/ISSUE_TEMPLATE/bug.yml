@@ -18,7 +18,7 @@ body:
       label: Steps to reproduce
       placeholder: |
         1. Open Devices
-        2. Press Permit join
+        2. Press + Add a device
         3. ...
   - type: dropdown
     id: build

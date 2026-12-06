@@ -10,8 +10,9 @@ appears with its sensors, switches and controls, grouped under one device per Zi
 No custom integration, no YAML. Home Assistant keeps doing automations and dashboards; ZHAC
 keeps the Zigbee network, and its own rules keep working if Home Assistant is down.
 
-> **Status.** Built and unit-tested; not yet run against a live Home Assistant by the
-> maintainers. Reports welcome — [open an issue](https://github.com/zhac-project/zhac-docs/issues/new?template=bug.yml).
+> **Status.** Runs against the maintainer's own Home Assistant: the hub's devices show up there
+> through MQTT discovery (checked 2026-12-01). Reports from other setups are welcome —
+> [open an issue](https://github.com/zhac-project/zhac-docs/issues/new?template=bug.yml).
 
 ## Set it up (5 minutes)
 
@@ -83,6 +84,3 @@ per-attribute topics — Node-RED, scripts — not only Home Assistant.
   sensor or a control is guessed from its name. Please report an odd one with the model id.
 - **A thermostat's odd modes** (`emergency_heating`, `sleep`, …) are not Home Assistant hvac
   modes and are left out of the climate entity.
-- **Choices on the dual-chip build** need both chips on a release that has this feature: the
-  P4 now receives the option name (`sval`) instead of a number; battery availability there
-  needs a P4 that reports the power source in `device.get`.

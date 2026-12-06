@@ -21,6 +21,56 @@ notes live in each module's own repo.
 
 **Just want to run it?** Follow [your first 20 minutes](FIRST_20_MINUTES.md), or go straight to the
 [browser flasher](https://zhac.org/flash/) — Chrome or Edge, a USB cable, no toolchain.
+Questions first? Read the [questions and answers](FAQ.md).
+
+<p align="center">
+  <img src="site/assets/hub-devices.webp" width="820"
+       alt="The Devices page of the hub's own web UI: a list of paired Zigbee devices with manufacturer, model, link quality and last-seen time">
+</p>
+
+## Why ZHAC
+
+- **One board is the whole hub.** A board for about $25, USB-C power and an Ethernet cable. No
+  Raspberry Pi, no Docker, no SD card, no operating system to keep patched.
+- **Running in about ten minutes.** Flash it from the browser, with nothing to install and no
+  configuration files to write. The web UI is part of the firmware.
+- **It keeps working when everything else is down.** Devices, rules, timers and scripts run on
+  the hub itself, so the lights still switch without the internet and without a server. There
+  is no account to create.
+- **More than 5,200 device definitions from over 430 manufacturers**, ported from zigbee2mqtt's
+  converter library. [Look up your exact model](https://zhac.org/devices/) before you buy.
+- **Automations at every level.** [Rules](RULES_DSL.md) from ready recipes,
+  [device timers](TIMERS.md) that need no rule at all, and [Lua scripts](LUA_API.md) written in
+  the browser when a rule is not enough.
+- **More than a coordinator.** A [built-in alarm](ALARM.md) for intrusion, water, fire and gas,
+  a live map of the Zigbee mesh, Telegram messages through your own bot,
+  [sounds](SOUND.md) through a speaker connected to the board, and the
+  [board's own pins](GPIO.md) for relays, buttons and LED strips.
+- **Works with Home Assistant, and without it.** [MQTT discovery](HOME_ASSISTANT.md) adds your
+  devices to Home Assistant with the right controls and units; the hub's own rules keep running
+  while Home Assistant restarts. The [REST](REST_API.md), [WebSocket](WS_API.md) and
+  [MQTT](MQTT_API.md) APIs are documented.
+- **Safe to update, and backed up.** New firmware goes to a spare slot, and an update that does
+  not come up healthy rolls back by itself. A full backup holds the whole hub, the Zigbee
+  network included, in one password-encrypted file.
+- **Open source.** The firmware and the web UI are AGPL-3.0-or-later, the device library is
+  Apache-2.0. Read the code, change it, build it yourself.
+
+What it cannot do yet, and what has run on real hardware, is in the firmware's README:
+[limits](https://github.com/zhac-project/zhac-wired-core#limits-honestly) and
+[status](https://github.com/zhac-project/zhac-wired-core#status--2026-12-06).
+
+## Tried it? Tell us
+
+The project is young, and every report changes what gets fixed next.
+
+- **It worked, or it did not:** a [board report](https://github.com/zhac-project/zhac-docs/issues/new?template=board-report.yml)
+  with your board and how far you got.
+- **A device is missing or misbehaves:** a [device request](https://github.com/zhac-project/zhac-docs/issues/new?template=device-request.yml)
+  with the model ID and manufacturer name its page shows.
+- **Something broke:** a [bug report](https://github.com/zhac-project/zhac-docs/issues/new?template=bug.yml).
+- **A question or an idea:** [Discussions](https://github.com/zhac-project/zhac-docs/discussions),
+  or the [Telegram group](https://t.me/zhac_project).
 
 ## The recommended hub: ESP32-S31 Function-CoreBoard
 
@@ -36,7 +86,7 @@ and talks to your network over Ethernet only (the firmware does not use the chip
 1. Connect the USB-C port labelled **USB-UART** (the upper one in the photo) to a computer and
    install from the [browser flasher](https://zhac.org/flash/#s31).
 2. Plug in Ethernet and open <http://zhac.local>. The first visit asks you to set a password.
-3. Later updates come from the web UI (Settings → Update) or the
+3. Later updates come from the web UI (the **OTA** page) or the
    [zhac-wired-core releases](https://github.com/zhac-project/zhac-wired-core/releases).
 
 The status LED blinks green while the join window is open and flashes blue on Zigbee traffic.
@@ -96,7 +146,8 @@ To build one yourself, put `zhac-components`, `embedded-zhc` and `www-spa` next 
 | Document | What |
 |----------|------|
 | [FIRST_20_MINUTES.md](FIRST_20_MINUTES.md) | From a bare board to a paired sensor and a first rule — start here |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Cannot find the hub, pairing, radio, clock, lost password, updates, what a backup does not contain |
+| [FAQ.md](FAQ.md) | Questions and answers before you buy a board: what you need, Home Assistant, zigbee2mqtt, Wi-Fi, updates, backups |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Cannot find the hub, pairing, radio, clock, lost password, updates, what each backup contains |
 | [FEATURES.md](FEATURES.md) | Feature overview |
 | [REST_API.md](REST_API.md) · [WS_API.md](WS_API.md) · [openapi.yaml](openapi.yaml) | HTTP REST + WebSocket (`/ws`) APIs |
 | [MQTT_API.md](MQTT_API.md) | MQTT topics: device state, `…/set` commands, availability, rules/Lua messages — with examples |
@@ -123,7 +174,7 @@ Anyone is welcome to open a PR.
 
 1. Read [CLA.md](CLA.md) — signing is one-time across the whole ZHAC project.
 2. Make your edit. Markdown preferred; prose over diagrams where a sentence suffices.
-3. Run the link-check (`npm run lint`) locally if you add cross-document links — CI runs the same.
+3. If you add links between documents, check that each one opens.
 4. Open a PR against `master`.
 
 ## License

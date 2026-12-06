@@ -1,7 +1,7 @@
 # MQTT API
 
-ZHAC can connect to an MQTT broker you run (Mosquitto, EMQX, the Home Assistant add-on, …). Every
-build — wired (ESP32-S31 / ESP32-P4), single-chip S3 and dual-chip — uses the same topics.
+ZHAC can connect to an MQTT broker you run (Mosquitto, EMQX, the Home Assistant add-on, …). Both
+boards (ESP32-S31 and ESP32-P4) use the same topics.
 
 What goes over MQTT:
 

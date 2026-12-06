@@ -1,6 +1,6 @@
 # ZHAC — Feature Status & Roadmap
 
-**Updated:** 2026-09-18  
+**Updated:** 2026-12-06  
 **Scope:** The hub firmware (wired) and the two archived builds (dual-chip, single-chip), the device library, rules, Lua,
 the APIs, the web UI and the browser flasher. Rows name the build when a feature is not on all
 three.
@@ -11,7 +11,7 @@ three.
 
 | Build | Chips | Network | Zigbee radio | Status |
 |-------|-------|---------|--------------|--------|
-| Wired (`zhac-wired-core`) | ESP32-S31, or ESP32-P4 + ESP32-C6 | Ethernet (Wi-Fi through an extra ESP32-C5 in testing) | S31: its own 802.15.4 radio; P4: the C6 running `ot_rcp` | Runs on hardware, both boards |
+| Wired (`zhac-wired-core`) | ESP32-S31, or ESP32-P4 + ESP32-C6 | Ethernet (Wi-Fi through an extra ESP32-C5 in testing) | S31: its own 802.15.4 radio; P4: the C6 running `ot_rcp` | Runs on hardware: the P4 + C6 is the maintainer's own hub since 2026-10-13, the S31 was until then ([status](https://github.com/zhac-project/zhac-wired-core#status--2026-12-06)) |
 | Dual-chip (`zhac-platform`) | ESP32-S3 + ESP32-P4 | Wi-Fi | TI CC2652P, Z-Stack | Archived 2026-11; never shipped |
 | Single-chip (`zhac-mono-core`) | ESP32-S3 | Wi-Fi | TI CC2652P, Z-Stack | Archived 2026-11; never run on hardware |
 
@@ -31,7 +31,7 @@ internet connection.
 | Web UI | ✅ served by the hub on your network | |
 | MQTT and Home Assistant discovery | ✅ with your own broker | |
 | Firmware updates, backup and restore | ✅ from the web UI | |
-| Control from outside your home | Your own VPN or reverse proxy, or the ESP RainMaker bridge (dual-chip build option) | Optional ZHAC Cloud (in development) |
+| Control from outside your home | Your own VPN or reverse proxy | Optional ZHAC Cloud (in development) |
 | Long-term history, charts, phone app | | Optional ZHAC Cloud (in development) |
 
 Nothing on the hub depends on a cloud service.
@@ -217,7 +217,7 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | S18 | GPIO0 long-press WiFi credential reset | ✅ | 5s hold → erase NVS, reboot to AP |
 | S19 | MQTT auto-disable in AP mode | ✅ | Greyed out in UI, skipped in firmware |
 | S20 | Wi-Fi setup from the browser flasher (Improv Wi-Fi serial) | 🔲 | Was the dual-chip S3's; the hub is wired (Ethernet), Wi-Fi through an ESP32-C5 is in testing |
-| S21 | Browser flasher (ESP Web Tools) with release images built by CI | ✅ | `flash/`; hardware run of each image pending |
+| S21 | Browser flasher (esptool-js) with release images built by CI | ✅ | `flash/`; the P4 + C6 hub install ran on hardware on 2026-12-05 |
 | S22 | Backup and restore of names, rules, scripts and collections | ✅ | Web UI, every build; the Zigbee network itself is not included (wired builds: the full backup, WC10) |
 
 ### 6b. Wired build (`zhac-wired-core`)
@@ -225,18 +225,18 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | # | Feature | Status | Notes |
 |---|---------|--------|-------|
 | WC1 | Ethernet: IP101 over RMII (P4), YT8531 over RGMII (S31) | ✅ | DHCP hostname `zhac` |
-| WC2 | Zigbee through an ESP32-C6 running `ot_rcp` (esp-zigbee-lib) | ✅ | Running on the S31 with real devices |
+| WC2 | Zigbee through an ESP32-C6 running `ot_rcp` (esp-zigbee-lib) | ✅ | The maintainer's P4 + C6 hub since 2026-10-13. The S31 uses its own radio instead |
 | WC3 | Web UI embedded in the firmware image | ✅ | One file to flash |
-| WC4 | OTA from a URL, with rollback if the new image does not come up | ✅ | First hardware run pending |
+| WC4 | OTA from a URL, with rollback if the new image does not come up | ✅ | The trial ran on hardware with a published image (P4 + C6, 2026-10-17); an install from the OTA page of a published release, end to end, is not confirmed yet |
 | WC5 | Radio crash guard: a boot that crashed in the radio stack starts without it and says so | ✅ | Web UI shows the radio as down |
 | WC6 | C6 radio firmware update from the P4 | 🔲 | Not possible on the Guition board: the C6's bootloader UART and BOOT pin do not reach the P4. Flash the C6 once through its header |
 | WC7 | Wall clock from SNTP once Ethernet has an address, from a time server named in Settings, or from the browser (`time.set`) | ✅ | The boards have no RTC; "last seen" and cron rules depend on it, and cron rules wait while it is unset |
 | WC8 | Zigbee network map: the hub page's Map tab scans the mesh and shows who hears whom | ✅ | z2m-style: asks every router for its neighbour table, then draws a graph (links coloured by LQI) and a by-parent list, plus the hub's devices no router listed. Manual scan, about 1–2 s per router; nothing stored in flash |
 | WC9 | "No motion since" for every motion sensor: the hub sets `no_occupancy_since` to N seconds of quiet after the sensor's "no motion" | ✅ | z2m option `no_occupancy_since` with one interval (Device → Options); back to 0 on the next motion, so a rule fires once per quiet period, also for sensors whose own hold tops out at 30–120 s |
-| WC10 | Full backup and restore: the whole hub (Zigbee network and keys, devices, rules, scripts, settings, sign-in) as one password-encrypted file | ✅ | Settings › Backup; the hub encrypts (AES-256-GCM, PBKDF2 key) and restores through its idle firmware slot, so a new board takes over without pairing again. The old hub must stay off. `tools/zhac_backup.py` reads the file on a computer. Hardware run pending |
+| WC10 | Full backup and restore: the whole hub (Zigbee network and keys, devices, rules, scripts, settings, sign-in) as one password-encrypted file | ✅ | Settings › Backup; the hub encrypts (AES-256-GCM, PBKDF2 key) and restores through its idle firmware slot, so a new board takes over without pairing again. The old hub must stay off. `tools/zhac_backup.py` reads the file on a computer. Download and restore on the same hub ran on hardware (P4 + C6) on 2026-11-19; a restore onto a different board is not confirmed yet |
 | WC11 | Zigbee device firmware update: upload a device's OTA file on its page; the hub serves it to that device only | ✅ | Device page › Info › Firmware update; one update at a time, file held in memory (≤ 4 MB), progress, cancel; the hub fetches no images (automatic updates: zhac-cloud, later) |
-| WC12 | Safety: alarm profiles on the hub for intrusion, water, fire and gas (arm and trigger delays, sirens and switch outputs such as a valve, IAS ACE keypads, cloud and Telegram alerts) | ✅ | The Safety page; the `Alarm` device with one attribute per profile, and `Event#alarm_<state>_<id>` for your own reactions ([ALARM.md](ALARM.md)). The intrusion modes of v2026112401 ran on hardware (P4 + C6) on 2026-11-24; the profiles have not run on hardware yet; keypads get no answer yet (stage 2) |
-| WC13 | Hub sounds: the board's own speaker plays 16 generated sounds, a tone or a melody, from rules (`sound.play`, `sound.stop`), Lua (`zhac.sound_*`), REST (`/api/sound`) and the hub page, and sounds a Safety profile's alarm as the Hub Sound device. Rules also light a WS281x strip (`strip.set`, `strip.off`) | ✅ | On the ESP32-P4-NANO kit and the S31 board, whose ES8311 codec the hub finds at boot; a board without it runs as before and says "No speaker found". No sound files, no microphone. Volume 0–100, never above 70 (default 40); mute keeps the urgent sounds (`alarm`, `siren`, `fire`, `co`). On the P4, GPIO53 is the amplifier pin and is no longer offered in Settings › I/O. Not run on hardware yet ([SOUND.md](SOUND.md)) |
+| WC12 | Safety: alarm profiles on the hub for intrusion, water, fire and gas (arm and trigger delays, sirens and switch outputs such as a valve, IAS ACE keypads, cloud and Telegram alerts) | ✅ | The Safety page; the `Alarm` device with one attribute per profile, and `Event#alarm_<state>_<id>` for your own reactions ([ALARM.md](ALARM.md)). The intrusion modes of v2026112401 ran on hardware (P4 + C6) on 2026-11-24, the profiles on 2026-11-25; keypads get no answer yet (stage 2) |
+| WC13 | Hub sounds: the board's own speaker plays 16 generated sounds, a tone or a melody, from rules (`sound.play`, `sound.stop`), Lua (`zhac.sound_*`), REST (`/api/sound`) and the hub page, and sounds a Safety profile's alarm as the Hub Sound device. Rules also light a WS281x strip (`strip.set`, `strip.off`) | ✅ | On the ESP32-P4-NANO kit and the S31 board, whose ES8311 codec the hub finds at boot; a board without it runs as before and says "No speaker found". No sound files, no microphone. Volume 0–100, never above 70 (default 40); mute keeps the urgent sounds (`alarm`, `siren`, `fire`, `co`). On the P4, GPIO53 is the amplifier pin and is no longer offered in Settings › I/O. Ran on hardware on the P4 + C6 on 2026-11-26; not yet on the S31 ([SOUND.md](SOUND.md)) |
 | WC14 | Device timers: on any Zigbee device that is not battery-powered and has a plain on / off `state` (per channel on a multi-channel switch; not a fan controller's `fan_state`) the hub keeps "On for", "Turn on in" and "Turn off in" timers, from the device page, REST, WebSocket, rules (`zigbee.set fan on_for 30`), Lua, MQTT and Home Assistant | ✅ | Whole minutes 1–1440, `0` cancels; the hub implements the keys (`on_for`, `on_in`, `off_in`; read `on_at`, `off_at`), not the device. Kept in flash across a reboot or update; a fired On or Off is resent up to 3 times (+15 s, +60 s, +5 min) until the device reports it; a hand switch-off cancels a running off, and the hub never forces a device back on. 32 timers; not yet on Hub I/O outputs. Tested on the P4 hub on 2026-12-03 ([TIMERS.md](TIMERS.md)) |
 
 ---

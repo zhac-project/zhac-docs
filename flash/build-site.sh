@@ -40,7 +40,7 @@ cp "$HERE/../site/favicon.svg" "$HERE/../site/favicon.ico" "$OUT/"
 read -r MODELS BRANDS MODELS_UK BRANDS_UK < <(python3 -c '
 import json, sys
 d = json.load(open(sys.argv[1]))["devices"]
-n, b = len(d), len({x["vendor"] for x in d})
+n, b = len(d), len({x["vendor"].casefold() for x in d if x["vendor"]})   # as supported-devices/README.md counts manufacturers
 uk = lambda v, step: f"{(v - 1) // step * step:,}".replace(",", " ")
 print(f"{n:,}", b, uk(n, 100), uk(b, 10))' "$HERE/../supported-devices/devices.json")
 sed -e "s/{{MODELS}}/$MODELS/g" -e "s/{{BRANDS}}/$BRANDS/g" "$HERE/../site/index.html" > "$OUT/index.html"

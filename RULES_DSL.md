@@ -115,8 +115,7 @@ Where the memory comes from:
   is the case for a new rule on a device that has never reported that attribute.
 - **Boot.** The hub restores each device's last reported values when it starts (the values the
   web UI shows), and every rule starts from them. The first report after a reboot that repeats
-  the stored value does not fire; a real change does. (The single-chip S3 build restores no
-  values, so there every rule starts unknown after a reboot.)
+  the stored value does not fire; a real change does.
 - **Saving, editing, enabling, renaming.** Whenever rules are (re)loaded (a rule saved, edited or
   enabled again, or every rule after a device rename), each rule starts again from the device's
   current value. Saving a rule while the door is open does not fire it; neither does an unrelated

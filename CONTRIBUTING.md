@@ -16,9 +16,8 @@ for all contributions to every repo.
 
 1. Clone: `git clone https://github.com/zhac-project/zhac-docs.git`
 2. Make your edit.
-3. Run link check: `npm run lint` (or the GitHub Actions job will
-   do it on your PR).
-4. Open a PR against `main`.
+3. If you add links between documents, check that each one opens.
+4. Open a PR against `master`.
 
 No ESP-IDF or hardware required to contribute here — just a text
 editor.
@@ -27,7 +26,7 @@ editor.
 
 Most of ZHAC can be worked on and checked with nothing but a laptop:
 
-- **Web UI** (`www-spa`): `npm install`, then `npm run demo` starts a fake hub with six
+- **Web UI** (`www-spa`): `npm install`, then `npm run demo` starts a fake hub with twelve
   devices, rules and scripts on `http://localhost:8080`; `npm run dev` serves the UI against
   it. `npm test` runs the pure-logic tests (release picker, recipes, backup preview). The demo
   hub has switches for the awkward states: `DEMO_CLOCK_UNSET`, `DEMO_AUTH=setup|closed`,

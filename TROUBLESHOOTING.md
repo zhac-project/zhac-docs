@@ -46,8 +46,7 @@ page says to wait a minute. Then connect a USB cable to the hub and open its ser
 the boot after a password lockout prints the hub's API token in full. On the login page choose
 *Use API token instead*, paste it, then set a new password under Settings → Auth. Only someone
 with physical access to the hub can do this. Other boots print only the token's last four
-characters, so a boot log shared for support does not carry it. (Wired hubs; the dual-chip and
-single-chip builds still print the token at every boot.)
+characters, so a boot log shared for support does not carry it.
 
 **"Too many wrong passwords — wait a minute."** Five wrong passwords from one address lock that
 address out for the rest of the minute; the lock is per device, so a phone and a laptop lock
@@ -182,16 +181,36 @@ in the broker and use `mqtts://`, with the fingerprint if the certificate is you
 
 ## Backups
 
-**What a backup contains.** Device names, rules, scripts, collections and their members. Save
-one under Settings → Backup after you finish setting up, and again after big changes.
+Settings → Backup makes two kinds of backup. Save one after you finish setting up, and again
+after big changes.
 
-**What it does not contain.** The Zigbee network itself (its keys and the devices' membership),
-the admin password and the API token, and the Wi-Fi password on a Wi-Fi hub. So:
+**The full backup** is the whole hub in one file: the Zigbee network with its keys, the
+devices, rules, scripts, settings and sign-in. The hub encrypts it with a password you choose
+(8 to 63 characters; the hub counts bytes, so fewer with non-Latin letters). The file holds the
+network keys, so keep it and its password safe.
 
-- **Same hub, fresh flash** (you erased it): restore the backup, then pair every device again.
-  Names and rules attach by device address, so they come back as soon as each device rejoins.
-- **Replacement hub**: the same. There is no seamless move of a Zigbee network between hubs.
-- **Ordinary firmware update**: nothing to do; everything above stays.
+- **Same hub, fresh flash** (you erased it): set a password, then restore the full backup
+  under Settings → Backup. The devices keep working without pairing again; the password and
+  the API token come from the backup.
+- **Replacement hub**: flash the new board, restore the full backup on it, and keep the old
+  hub switched off for good: two hubs must never run the same network. A restore on the same
+  hub has run on hardware; a restore onto a different board has not been confirmed on hardware
+  yet, so please [report](https://github.com/zhac-project/zhac-docs/issues/new/choose) how it
+  went.
+- **"The backup comes from newer firmware: update this hub first."** Install that firmware
+  version or a newer one, then restore.
+- **"This hub's storage layout differs from the backup's."** A hub installed before 2026-10-25
+  has a smaller Zigbee storage area. Its backup restores onto a newly flashed hub, but not the
+  other way round.
+- **"The hub is still checking its last firmware update: wait a few minutes."** A restore
+  waits until the update's trial is over.
+
+**The plain backup** holds device names, rules, scripts, collections and their members. It does
+not hold the Zigbee network (its keys and the devices' membership), the admin password or the
+API token. After an erase or on a new board, pair every device again and then restore it:
+names and rules attach by device address, so they come back as each device rejoins.
+
+**Ordinary firmware update**: nothing to do; devices, rules, scripts and settings stay.
 
 ## Where the details are
 
