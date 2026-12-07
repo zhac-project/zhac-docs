@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Your first 20 minutes with ZHAC
 
 From a bare board to a Zigbee sensor switching a lamp, without installing a toolchain.
-ZHAC runs on one ESP32 board with an Ethernet jack: the **ESP32-S31 Function-CoreBoard**, or
-an **ESP32-P4 board with an ESP32-C6** as its radio, such as the Guition JC-ESP32P4-M3-DEV.
+ZHAC runs on one ESP32 board with an Ethernet jack: an **ESP32-P4 board with an ESP32-C6** as
+its radio, such as the recommended Waveshare ESP32-P4-NANO, or the **ESP32-S31
+Function-CoreBoard**.
 Nothing here needs Wi-Fi setup, a Raspberry Pi or a cloud account.
 
 > **Status, honestly.** Both boards run this firmware on hardware, and the maintainers' own
@@ -19,14 +20,16 @@ Nothing here needs Wi-Fi setup, a Raspberry Pi or a cloud account.
 ## What you need
 
 - One board — see [choose your board](https://github.com/zhac-project/zhac-wired-core#choose-your-board):
-  - the **Espressif ESP32-S31 Function-CoreBoard** (about $25,
+  - the **Waveshare ESP32-P4-NANO** (recommended; about $16–20 plus $4–5 shipping,
+    [AliExpress](https://www.aliexpress.com/item/1005009295677168.html)): an ESP32-P4 runs the hub, the ESP32-C6
+    next to it is the Zigbee radio;
+  - or a **Guition JC-ESP32P4-M3-DEV**, a bigger board with the same wiring (about $25
+    delivered, [AliExpress](https://www.aliexpress.com/item/1005013278013002.html)), or another ESP32-P4
+    board with Ethernet and an ESP32-C6 — see the
+    [board list](https://github.com/zhac-project/zhac-wired-core#boards);
+  - or the **Espressif ESP32-S31 Function-CoreBoard** (about $25,
     [AliExpress](https://www.aliexpress.com/item/1005013174212520.html)): Ethernet, the Zigbee
-    radio and a status LED on one board;
-  - or a **Guition JC-ESP32P4-M3-DEV** (about $25 delivered,
-    [AliExpress](https://www.aliexpress.com/item/1005013278013002.html)), a **Waveshare
-    ESP32-P4-NANO** ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)), or
-    another ESP32-P4 board with Ethernet and an ESP32-C6 — see the
-    [board list](https://github.com/zhac-project/zhac-wired-core#boards).
+    radio and a status LED on one board.
 - A USB-C **data** cable (charge-only cables are a classic time sink) and an Ethernet
   cable to your router.
 - **Chrome or Edge** on a desktop computer.
@@ -36,15 +39,12 @@ Nothing here needs Wi-Fi setup, a Raspberry Pi or a cloud account.
 
 Open the [ZHAC flasher](https://zhac.org/flash/) and follow your board's card.
 
-**ESP32-S31:** plug the USB-C port labelled **USB-UART** (not USB-DBG) into your computer,
-press **Install** and pick the port. One install writes everything, the radio included.
-
-**ESP32-P4 + C6:** plug the board's **CH340** USB-C port (USB-TTL/UART, not the OTG ports)
-into your computer, then:
+**ESP32-P4 + C6:** plug the board's USB-to-UART port into your computer: the USB-C port on the
+P4-NANO, or the **CH340** USB-C port (USB-TTL/UART, not the OTG ports) on the Guition. Then:
 
 1. Press **1. Install the Zigbee radio** — on a fresh board only, about a minute. The P4 has
    no radio: this writes the radio firmware (`ot_rcp`) onto the ESP32-C6 next to it, over the
-   link inside the module, so there is nothing to wire. A board whose C6 cannot be reached
+   link already on the board, so there is nothing to wire. A board whose C6 cannot be reached
    that way is flashed by wire instead: see *Advanced* on the flasher page.
 2. Press **2. Install the hub** — about four minutes.
 
@@ -53,6 +53,9 @@ firmware. Both buttons read the chip's revision and write the matching image; a 
 not supported. Skip the radio step and the hub restarts once when the radio fails to answer,
 then comes up without it: the web UI works and the Devices page says the radio is not
 running.
+
+**ESP32-S31:** plug the USB-C port labelled **USB-UART** (not USB-DBG) into your computer,
+press **Install** and pick the port. One install writes everything, the radio included.
 
 Prefer the command line? Each board's images and `esptool` commands are in the
 [zhac-wired-core README](https://github.com/zhac-project/zhac-wired-core#get-one-running-in-ten-minutes) (the P4's

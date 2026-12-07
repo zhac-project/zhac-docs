@@ -49,6 +49,74 @@ SPDX-License-Identifier: AGPL-3.0-or-later
      Lua, MQTT and the web UI. Plug your board in over USB, press a button, done.
      This needs Chrome or Edge on a desktop computer.</p>
 
+  <section class="card" id="wired">
+    <h2>ESP32-P4 + C6: Waveshare ESP32-P4-NANO or Guition JC-ESP32P4-M3-DEV</h2>
+    <p class="ver">checking for a release…</p>
+    <p>An ESP32-P4 runs the hub and the ESP32-C6 next to it is the Zigbee radio. The recommended
+       board is the <strong>Waveshare ESP32-P4-NANO</strong>, about $16–20 plus $4–5 shipping
+       (<a href="https://www.aliexpress.com/item/1005009295677168.html">AliExpress</a>); the maintainer's own hub runs on
+       this kind of board. The <strong>Guition JC-ESP32P4-M3-DEV</strong> is a bigger board with the
+       same wiring, about $25 delivered (<a href="https://www.aliexpress.com/item/1005013278013002.html">AliExpress</a>).
+       Other ESP32-P4 boards with an Ethernet jack and a C6 wired the same way work too. Two steps for a
+       fresh board: install the Zigbee radio once, then install the hub itself.</p>
+    <div class="boards">
+      <figure>
+        <img src="p4-nano-board.webp" width="560" height="454"
+             alt="Waveshare ESP32-P4-NANO: small black board with an Ethernet jack, a USB-A port, a USB-C port and pin headers on two edges">
+        <figcaption>Waveshare ESP32-P4-NANO — recommended; the maintainer's hub runs on this
+                    kind of board</figcaption>
+      </figure>
+      <figure>
+        <img src="guition-p4-board.webp" width="640" height="417"
+             alt="Guition JC-ESP32P4-M3-DEV: black board with the JC-ESP32P4-M3 module, a pin header along one edge, a microSD slot, three USB-C ports and an Ethernet jack">
+        <figcaption>Guition JC-ESP32P4-M3-DEV — the same chips and wiring on a bigger
+                    board</figcaption>
+      </figure>
+    </div>
+    <p class="credit">Photos: Waveshare, Guition</p>
+    <p class="note"><strong>Either silicon family.</strong> ESP32-P4 chips come as v0.x–v1.x or
+       v3.x, which cannot run each other's firmware. Both buttons below read the chip's
+       revision (shown as <code>ESP32-P4 (revision v3.2)</code> in the log) and write the matching
+       image. A v3.0 chip is not supported.</p>
+    <p>On the P4-NANO, use its USB-C port. On the Guition, use the board's <strong>CH340</strong>
+       USB-C port (labelled USB-TTL/UART, not the OTG
+       ports) for both steps below.</p>
+
+    <h3>1. Install the Zigbee radio (one time)</h3>
+    <p>A fresh board's ESP32-C6 does not yet run the Zigbee firmware. This writes it over the
+       link already wired on the board, so there is nothing else to connect. It takes
+       about a minute; once it has run, this board does not need it again — go straight to
+       step 2 from now on.</p>
+    <zhac-install-button manifest="manifest-rcp-installer-p4.json"></zhac-install-button>
+
+    <h3>2. Install the hub</h3>
+    <p>Plug in Ethernet before you press the button. When it is done, this page shows a link to
+       your hub, and a QR code once the hub reports its address on the cable.</p>
+    <zhac-install-button manifest="manifest-wired-p4.json" handoff="150"></zhac-install-button>
+
+    <details>
+      <summary>Advanced: flashing the C6 radio by wire (Guition JP1), or updating it later</summary>
+      <p>Step 1 above only works once — afterwards the C6 no longer runs the firmware it needs,
+         so a later radio update, or recovering a board where step 1 does not work, means wiring
+         the C6's own serial header directly instead of using the board's USB port:</p>
+      <ol>
+        <li>Hold the board's <strong>BOOT</strong> button, tap <strong>RESET</strong>, release BOOT.
+            The P4 now waits in download mode and stops resetting the C6.</li>
+        <li>Connect a <strong>3.3 V</strong> USB-serial adapter to the C6 pins on the <strong>JP1</strong>
+            header: adapter TX → <code>C6_U0RXD</code> (JP1-20), RX → <code>C6_U0TXD</code>
+            (JP1-22), GND → GND (JP1-6). Leave 3.3 V/5 V unconnected — a 5 V adapter will
+            damage the C6.</li>
+        <li>Hold <code>C6_IO9</code> (JP1-24) to GND while you pulse <code>C6_CHIP_PU</code>
+            (JP1-26, reset), then press the button below and pick the adapter's port.</li>
+      </ol>
+      <zhac-install-button manifest="manifest-rcp-c6.json"></zhac-install-button>
+      <p>Header labels are from the M3-DEV's own schematic; on the P4-NANO and other boards the C6
+         pins are on a different header, so check your board's schematic before wiring. An
+         ESP-Prog adapter (it drives the reset/boot pins itself) is more likely to work
+         cleanly here than a plain USB-serial adapter.</p>
+    </details>
+  </section>
+
   <section class="card" id="s31">
     <h2>Espressif ESP32-S31 Function-CoreBoard</h2>
     <img class="board" src="s31-board.webp" width="640" height="888"
@@ -69,70 +137,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <p>Leave the erase box unticked and your devices, rules and settings stay: only the firmware
        regions are written. Updating later happens from the web UI (the OTA page). The status LED blinks green while the join window is open and flashes blue
        on Zigbee traffic.</p>
-  </section>
-
-  <section class="card" id="wired">
-    <h2>Guition JC-ESP32P4-M3-DEV (ESP32-P4 + C6)</h2>
-    <p class="ver">checking for a release…</p>
-    <p>ESP32-P4 with 32 MB PSRAM and an on-module ESP32-C6 for the Zigbee radio, about $25
-       delivered (<a href="https://www.aliexpress.com/item/1005013278013002.html">AliExpress</a>).
-       Also runs on other ESP32-P4 boards with an Ethernet jack, such as the Waveshare
-       ESP32-P4-NANO (<a href="https://www.aliexpress.com/item/1005009295677168.html">AliExpress</a>). Two steps for a
-       fresh board: install the Zigbee radio once, then install the hub itself.</p>
-    <div class="boards">
-      <figure>
-        <img src="p4-devkit-board.webp" width="523" height="447"
-             alt="Waveshare ESP32-P4-Module-DEV-KIT: black board with the P4 module in the middle, a 40-pin header along one edge, two USB-A ports and an Ethernet jack">
-        <figcaption>Waveshare ESP32-P4-Module-DEV-KIT — same P4↔C6 and Ethernet wiring per the
-                    schematics; not yet tested on hardware</figcaption>
-      </figure>
-      <figure>
-        <img src="p4-nano-board.webp" width="560" height="454"
-             alt="Waveshare ESP32-P4-NANO: small black board with an Ethernet jack, a USB-A port, a USB-C port and pin headers on two edges">
-        <figcaption>Waveshare ESP32-P4-NANO — same P4↔C6 and Ethernet wiring; the
-                    maintainers' hub runs on one</figcaption>
-      </figure>
-    </div>
-    <p class="credit">Photos: habr.com, Waveshare</p>
-    <p class="note"><strong>Either silicon family.</strong> ESP32-P4 chips come as v0.x–v1.x or
-       v3.x, which cannot run each other's firmware. Both buttons below read the chip's
-       revision (shown as <code>ESP32-P4 (revision v3.2)</code> in the log) and write the matching
-       image. A v3.0 chip is not supported.</p>
-    <p>Use the board's <strong>CH340</strong> USB-C port (labelled USB-TTL/UART, not the OTG
-       ports) for both steps below.</p>
-
-    <h3>1. Install the Zigbee radio (one time)</h3>
-    <p>A fresh board's ESP32-C6 does not yet run the Zigbee firmware. This writes it over the
-       link already wired inside the module, so there is nothing else to connect. It takes
-       about a minute; once it has run, this board does not need it again — go straight to
-       step 2 from now on.</p>
-    <zhac-install-button manifest="manifest-rcp-installer-p4.json"></zhac-install-button>
-
-    <h3>2. Install the hub</h3>
-    <p>Plug in Ethernet before you press the button. When it is done, this page shows a link to
-       your hub, and a QR code once the hub reports its address on the cable.</p>
-    <zhac-install-button manifest="manifest-wired-p4.json" handoff="150"></zhac-install-button>
-
-    <details>
-      <summary>Advanced: flashing the C6 radio by wire (JP1), or updating it later</summary>
-      <p>Step 1 above only works once — afterwards the C6 no longer runs the firmware it needs,
-         so a later radio update, or recovering a board where step 1 does not work, means wiring
-         the C6's own serial header directly instead of using the board's USB port:</p>
-      <ol>
-        <li>Hold the board's <strong>BOOT</strong> button, tap <strong>RESET</strong>, release BOOT.
-            The P4 now waits in download mode and stops resetting the C6.</li>
-        <li>Connect a <strong>3.3 V</strong> USB-serial adapter to the C6 pins on the <strong>JP1</strong>
-            header: adapter TX → <code>C6_U0RXD</code> (JP1-20), RX → <code>C6_U0TXD</code>
-            (JP1-22), GND → GND (JP1-6). Leave 3.3 V/5 V unconnected — a 5 V adapter will
-            damage the C6.</li>
-        <li>Hold <code>C6_IO9</code> (JP1-24) to GND while you pulse <code>C6_CHIP_PU</code>
-            (JP1-26, reset), then press the button below and pick the adapter's port.</li>
-      </ol>
-      <zhac-install-button manifest="manifest-rcp-c6.json"></zhac-install-button>
-      <p>Header labels are from the M3-DEV's own schematic; check yours before wiring. An
-         ESP-Prog adapter (it drives the reset/boot pins itself) is more likely to work
-         cleanly here than a plain USB-serial adapter.</p>
-    </details>
   </section>
 
   <footer>

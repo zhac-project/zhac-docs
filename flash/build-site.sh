@@ -19,7 +19,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/flash/firmware" "$OUT/flash/vendor"
 cp "$HERE/vendor/qrcode.js" "$OUT/flash/vendor/"
 cp "$HERE/index.html" "$HERE/zhac-flash.js" "$HERE/zhac-handoff.js" \
-   "$HERE/../images/s31-board.webp" "$HERE/../images/p4-devkit-board.webp" "$HERE/../images/p4-nano-board.webp" \
+   "$HERE/../images/s31-board.webp" "$HERE/../images/guition-p4-board.webp" "$HERE/../images/p4-nano-board.webp" \
    "$OUT/flash/"
 # esptool-js, pinned: the browser flasher imports it from next door, so the
 # page depends on nothing at unpkg at run time. A failed download fails the build.
@@ -34,7 +34,7 @@ touch "$OUT/.nojekyll"
 # rounded down, so the noun after the number never changes form, and the
 # thousands grouped with a no-break space, not a comma (a decimal point there).
 mkdir -p "$OUT/assets"
-cp "$HERE/../site/assets/"*.webp "$HERE/../images/s31-board.webp" "$HERE/../images/p4-nano-board.webp" "$OUT/assets/"
+cp "$HERE/../site/assets/"*.webp "$HERE/../images/s31-board.webp" "$HERE/../images/p4-nano-board.webp" "$HERE/../images/guition-p4-board.webp" "$OUT/assets/"
 # At the root: browsers ask for /favicon.ico on pages without an icon link (flash/, devices/).
 cp "$HERE/../site/favicon.svg" "$HERE/../site/favicon.ico" "$OUT/"
 read -r MODELS BRANDS MODELS_UK BRANDS_UK < <(python3 -c '

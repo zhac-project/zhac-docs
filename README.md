@@ -4,15 +4,15 @@ ZHAC is an open, self-hosted **Zigbee hub on one ESP32 board**. It pairs your Zi
 devices, runs your rules and Lua scripts on the hub itself and serves its own web UI over
 Ethernet; Home Assistant (MQTT), Telegram and ZHAC Cloud are optional extras. The firmware
 is [zhac-wired-core](https://github.com/zhac-project/zhac-wired-core), and it runs on either
-of two boards:
+kind of board:
 
+- an **ESP32-P4 with an ESP32-C6** as the Zigbee radio: the recommended **Waveshare
+  ESP32-P4-NANO** ([below](#the-recommended-hub-waveshare-esp32-p4-nano);
+  [AliExpress](https://www.aliexpress.com/item/1005009295677168.html)), or the bigger
+  **Guition JC-ESP32P4-M3-DEV** with the same wiring
+  ([AliExpress](https://www.aliexpress.com/item/1005013278013002.html));
 - the **Espressif ESP32-S31 Function-CoreBoard**: Ethernet and the Zigbee radio on one chip
-  ([below](#the-recommended-hub-esp32-s31-function-coreboard);
-  [AliExpress](https://www.aliexpress.com/item/1005013174212520.html));
-- the **Guition JC-ESP32P4-M3-DEV**: an ESP32-P4 with Ethernet, and the ESP32-C6 on its
-  module as the Zigbee radio ([AliExpress](https://www.aliexpress.com/item/1005013278013002.html)).
-  The **Waveshare ESP32-P4-NANO** has the same wiring
-  ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)).
+  ([AliExpress](https://www.aliexpress.com/item/1005013174212520.html)).
 
 This repo (**zhac-docs**) is the entry point for the whole project: first steps, the API and
 reference docs, the browser flasher and zhac.org. It is also where
@@ -75,24 +75,31 @@ The project is young, and every report changes what gets fixed next.
 - **A question or an idea:** [Discussions](https://github.com/zhac-project/zhac-docs/discussions),
   or the [Telegram group](https://t.me/zhac_project).
 
-## The recommended hub: ESP32-S31 Function-CoreBoard
+## The recommended hub: Waveshare ESP32-P4-NANO
 
 <p align="center">
-  <img src="images/s31-board.webp" width="320"
-       alt="Espressif ESP32-S31 Function-CoreBoard V1.0: ESP32-S31-WROOM-3 module, USB-C ports labelled USB-UART and USB-DBG, USB-A, RJ45 Ethernet, RST and BOOT buttons, pin header">
+  <img src="images/p4-nano-board.webp" width="320"
+       alt="Waveshare ESP32-P4-NANO: small black board with an Ethernet jack, a USB-A port, a USB-C port and pin headers on two edges">
 </p>
 
-One Espressif board, nothing to solder or wire: Ethernet, the Zigbee radio, an RGB status LED
-and USB-C are on it. It runs [zhac-wired-core](https://github.com/zhac-project/zhac-wired-core)
-and talks to your network over Ethernet only (the firmware does not use the chip's Wi-Fi).
+A small board for about $16–20 plus $4–5 shipping ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)),
+nothing to solder or wire: an ESP32-P4 runs the hub, the ESP32-C6 next to it is the Zigbee
+radio, and Ethernet and USB-C are on the board. The maintainer's own hub has run on a board of
+this kind since October 2026, so new releases are tested on it first. It runs
+[zhac-wired-core](https://github.com/zhac-project/zhac-wired-core) and talks to your network
+over Ethernet only.
 
-1. Connect the USB-C port labelled **USB-UART** (the upper one in the photo) to a computer and
-   install from the [browser flasher](https://zhac.org/flash/#s31).
-2. Plug in Ethernet and open <http://zhac.local>. The first visit asks you to set a password.
+1. Plug in Ethernet, connect the board's USB-C port to a computer and open the
+   [browser flasher](https://zhac.org/flash/#wired). On a fresh board press **1. Install the
+   Zigbee radio** (about a minute, only once), then **2. Install the hub** (about four minutes).
+2. Open <http://zhac.local>, or the link the flasher shows. The first visit asks you to set a
+   password.
 3. Later updates come from the web UI (the **OTA** page) or the
    [zhac-wired-core releases](https://github.com/zhac-project/zhac-wired-core/releases).
 
-The status LED blinks green while the join window is open and flashes blue on Zigbee traffic.
+No status LED is wired by default: the web UI shows the join window and each device that joins.
+The Guition JC-ESP32P4-M3-DEV takes the same steps; the ESP32-S31 Function-CoreBoard needs one
+install only ([flasher](https://zhac.org/flash/#s31)).
 
 ---
 

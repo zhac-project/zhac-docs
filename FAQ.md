@@ -30,23 +30,25 @@ are open source and free.
 
 ## Hardware
 
-**What do I need to buy?** One of two boards, a USB-C cable that carries data, and an Ethernet
-cable to your router. The hub is powered through USB-C. There is no case and no PoE.
+**What do I need to buy?** One board, a USB-C cable that carries data, and an Ethernet cable to
+your router. The hub is powered through USB-C. There is no case and no PoE.
 
-- **Espressif ESP32-S31 Function-CoreBoard**: Ethernet and the Zigbee radio on one chip
-  ([AliExpress](https://www.aliexpress.com/item/1005013174212520.html)).
-- **Guition JC-ESP32P4-M3-DEV**: an ESP32-P4 with Ethernet, and the ESP32-C6 on its module as
-  the Zigbee radio ([AliExpress](https://www.aliexpress.com/item/1005013278013002.html)). The
-  Waveshare ESP32-P4-NANO has the same wiring
-  ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)).
+- **Waveshare ESP32-P4-NANO** (recommended): an ESP32-P4 runs the hub and the ESP32-C6 next to
+  it is the Zigbee radio. About $16–20 plus $4–5 shipping ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)).
+- **Guition JC-ESP32P4-M3-DEV**: a bigger board with the same chips and wiring. About $25
+  delivered ([AliExpress](https://www.aliexpress.com/item/1005013278013002.html)).
+- **Espressif ESP32-S31 Function-CoreBoard**: Ethernet and the Zigbee radio on one chip. About
+  $19 plus shipping ([AliExpress](https://www.aliexpress.com/item/1005013174212520.html)).
 
 The links are stores the maintainer knows sell the board; any other seller of the same board
 works too.
 
-**Which board should I take?** Both run the same firmware with nearly the same features. The P4 + C6
-kind is the one the maintainer runs at home every day, so new releases are tested on it first.
-The S31 is simpler: one chip, one flashing step, a status LED. It was the maintainer's hub
-until October 2026 and its releases have been built, but not re-run on hardware, since then.
+**Which board should I take?** The Waveshare ESP32-P4-NANO. All three run the same firmware with
+nearly the same features, but the maintainer's own hub has run on a P4-NANO-style board every
+day since October 2026, so new releases are tested on that kind first. The Guition gets the
+same images. The S31 is simpler: one chip, one flashing step, a status LED. It was the
+maintainer's hub until October 2026 and its releases have been built, but not re-run on
+hardware, since then.
 
 **Does it work over Wi-Fi?** No, Ethernet only. Wi-Fi through an extra ESP32-C5 board is in
 testing and is off by default.
@@ -158,9 +160,11 @@ device library is Apache-2.0, in public repositories at
 [github.com/zhac-project](https://github.com/zhac-project). You can read the code, change it
 and build your own firmware.
 
-**How is it built?** By one maintainer with heavy help from an AI coding assistant (Claude);
-most commits carry its co-author trailer. That is why this project says plainly what has been
-tested on real hardware and what has not: see the
+**Who builds it, and how?** One maintainer, who decides what goes in and uses an AI coding
+assistant (Claude) to help write the code and the docs; those commits name it as co-author.
+CI builds every firmware change for both chips and runs the device library's tests, and new
+features run on the maintainer's own hub at home before a release. What has run on real
+hardware, and what has not yet, is in the
 [status table](https://github.com/zhac-project/zhac-wired-core#status--2026-12-06).
 
 **How can I help?** Try it and tell us how it went: a
