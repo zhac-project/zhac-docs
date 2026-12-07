@@ -7,9 +7,12 @@ is [zhac-wired-core](https://github.com/zhac-project/zhac-wired-core), and it ru
 of two boards:
 
 - the **Espressif ESP32-S31 Function-CoreBoard**: Ethernet and the Zigbee radio on one chip
-  ([below](#the-recommended-hub-esp32-s31-function-coreboard));
+  ([below](#the-recommended-hub-esp32-s31-function-coreboard);
+  [AliExpress](https://www.aliexpress.com/item/1005013174212520.html));
 - the **Guition JC-ESP32P4-M3-DEV**: an ESP32-P4 with Ethernet, and the ESP32-C6 on its
-  module as the Zigbee radio.
+  module as the Zigbee radio ([AliExpress](https://www.aliexpress.com/item/1005013278013002.html)).
+  The **Waveshare ESP32-P4-NANO** has the same wiring
+  ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)).
 
 This repo (**zhac-docs**) is the entry point for the whole project: first steps, the API and
 reference docs, the browser flasher and zhac.org. It is also where

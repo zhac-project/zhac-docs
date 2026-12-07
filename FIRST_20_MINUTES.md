@@ -19,10 +19,14 @@ Nothing here needs Wi-Fi setup, a Raspberry Pi or a cloud account.
 ## What you need
 
 - One board — see [choose your board](https://github.com/zhac-project/zhac-wired-core#choose-your-board):
-  - the **Espressif ESP32-S31 Function-CoreBoard** (about $25): Ethernet, the Zigbee radio and a
-    status LED on one board;
-  - or a **Guition JC-ESP32P4-M3-DEV** (about $25 delivered), or another ESP32-P4 board with
-    Ethernet and an ESP32-C6 — see the [board list](https://github.com/zhac-project/zhac-wired-core#boards).
+  - the **Espressif ESP32-S31 Function-CoreBoard** (about $25,
+    [AliExpress](https://www.aliexpress.com/item/1005013174212520.html)): Ethernet, the Zigbee
+    radio and a status LED on one board;
+  - or a **Guition JC-ESP32P4-M3-DEV** (about $25 delivered,
+    [AliExpress](https://www.aliexpress.com/item/1005013278013002.html)), a **Waveshare
+    ESP32-P4-NANO** ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)), or
+    another ESP32-P4 board with Ethernet and an ESP32-C6 — see the
+    [board list](https://github.com/zhac-project/zhac-wired-core#boards).
 - A USB-C **data** cable (charge-only cables are a classic time sink) and an Ethernet
   cable to your router.
 - **Chrome or Edge** on a desktop computer.

@@ -33,9 +33,15 @@ are open source and free.
 **What do I need to buy?** One of two boards, a USB-C cable that carries data, and an Ethernet
 cable to your router. The hub is powered through USB-C. There is no case and no PoE.
 
-- **Espressif ESP32-S31 Function-CoreBoard**: Ethernet and the Zigbee radio on one chip.
+- **Espressif ESP32-S31 Function-CoreBoard**: Ethernet and the Zigbee radio on one chip
+  ([AliExpress](https://www.aliexpress.com/item/1005013174212520.html)).
 - **Guition JC-ESP32P4-M3-DEV**: an ESP32-P4 with Ethernet, and the ESP32-C6 on its module as
-  the Zigbee radio. The Waveshare ESP32-P4-NANO has the same wiring.
+  the Zigbee radio ([AliExpress](https://www.aliexpress.com/item/1005013278013002.html)). The
+  Waveshare ESP32-P4-NANO has the same wiring
+  ([AliExpress](https://www.aliexpress.com/item/1005009295677168.html)).
+
+The links are stores the maintainer knows sell the board; any other seller of the same board
+works too.
 
 **Which board should I take?** Both run the same firmware with nearly the same features. The P4 + C6
 kind is the one the maintainer runs at home every day, so new releases are tested on it first.

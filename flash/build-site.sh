@@ -34,7 +34,7 @@ touch "$OUT/.nojekyll"
 # rounded down, so the noun after the number never changes form, and the
 # thousands grouped with a no-break space, not a comma (a decimal point there).
 mkdir -p "$OUT/assets"
-cp "$HERE/../site/assets/"*.webp "$HERE/../images/s31-board.webp" "$HERE/../images/p4-devkit-board.webp" "$OUT/assets/"
+cp "$HERE/../site/assets/"*.webp "$HERE/../images/s31-board.webp" "$HERE/../images/p4-nano-board.webp" "$OUT/assets/"
 # At the root: browsers ask for /favicon.ico on pages without an icon link (flash/, devices/).
 cp "$HERE/../site/favicon.svg" "$HERE/../site/favicon.ico" "$OUT/"
 read -r MODELS BRANDS MODELS_UK BRANDS_UK < <(python3 -c '
