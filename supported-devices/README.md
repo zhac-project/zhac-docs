@@ -551,7 +551,7 @@ The definitions are ported from zigbee2mqtt's zigbee-herdsman-converters, and th
 | [Wyze](vendors/wyze.md) | 1 |
 | [Xal](vendors/xal.md) | 3 |
 | [Xenon Smart](vendors/xenon-smart.md) | 2 |
-| [Xiaomi](vendors/xiaomi.md) | 243 |
+| [Xiaomi](vendors/xiaomi.md) | 242 |
 | [Xinghuoyuan](vendors/xinghuoyuan.md) | 1 |
 | [XOCA](vendors/xoca.md) | 2 |
 | [Xyzroe](vendors/xyzroe.md) | 3 |

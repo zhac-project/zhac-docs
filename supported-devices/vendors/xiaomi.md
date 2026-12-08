@@ -203,7 +203,6 @@
 | ZNGZDJ16LM |  | `lumi.curtain.vagl02` | battery, voltage, device_temperature, power_outage_count |
 | ZNLDP12LM | Light bulb | `lumi.light.aqcn02`, `lumi.light.cwopcn01` | device_temperature, power_outage_count, state, brightness |
 | ZNLDP13LM<br><sub>also sold as Aqara LEDLBT1-L01</sub> | Light bulb T1 | `lumi.light.acn014`, `lumi.light.cwac02`, `lumi.light.cwopcn02` | device_temperature, power_outage_count, state, brightness |
-| ZNLDP14LM |  | `lumi.light.cwopcn03` | device_temperature, power_outage_count, state, brightness |
 | ZNLDP16LM |  | `lumi.light.acn001` | battery, voltage, device_temperature, power_outage_count, state, brightness |
 | ZNLDP17LM |  | `lumi.light.acn002` | battery, voltage, device_temperature, power_outage_count, state, brightness |
 | ZNLDP18LM |  | `lumi.light.acn003` | device_temperature, power_outage_count, state, brightness |
