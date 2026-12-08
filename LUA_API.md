@@ -509,6 +509,14 @@ battery-powered: `zhac.set_attr("<IEEE>", "off_in", 30)`. The hub implements the
 device ([TIMERS.md](TIMERS.md)). A timer it refuses (a bad number, the off before the on, 32
 timers in use) returns `false`.
 
+A light's colour and white are strings: `"color"` takes `"rgb(255,180,0)"` (red, green, blue, 0-255
+each; spaces inside the parentheses are fine) or `"#FFB400"`; `"color_temp"` takes mireds (a number,
+as before), Kelvin as `"2700K"`, or one of `"coolest"`, `"cool"`, `"neutral"`, `"warm"`, `"warmest"`.
+Write the `#`: a string of only digits (`"800000"`) is read as a number and refused. Black and a
+malformed value return `false` and send nothing; a white value is cut to the light's range. Colour
+and white are separate modes on a light that has both: the last command wins. The full list of
+forms is in [RULES_DSL.md](RULES_DSL.md#light-colour-and-white).
+
 **Returns.** `true` if the adapter accepted the write, `false`
 otherwise. A `false` return is also produced if the IEEE parses but
 isn't in the device pool, or if the adapter has no definition for
@@ -520,6 +528,8 @@ the device (logged via `ESP_LOGW`).
 local ok = zhac.set_attr("0x00158D0001020304", "state", true)
 if not ok then zhac.log("W", "write failed") end
 zhac.set_attr("0x025A484143414C00", "alarm_state", "armed_night")   -- the hub's alarm panel, see ALARM.md
+zhac.set_attr("0x00158D0001020304", "color", "rgb(255,180,0)")       -- a light: amber
+zhac.set_attr("0x00158D0001020304", "color_temp", "warm")            -- a light: warm white
 ```
 
 Source: `l_zhac_set_attr`.

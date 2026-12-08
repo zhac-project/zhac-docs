@@ -246,8 +246,8 @@ Set a device attribute by semantic key name.
   arguments split on spaces and quotes are not stripped, so a name containing spaces cannot
   be used here; rename the device (e.g. `kitchen_light`) or use its IEEE address. (Trigger
   device names before `#` *may* contain spaces.)
-- `key`: `state`, `brightness`, `color_temp`, `hue`, `saturation`, or any registered attribute name
-  (up to 31 characters; a longer key is rejected at save time with "attr key too long"). A light
+- `key`: `state`, `brightness`, `color`, `color_temp`, `hue`, `saturation`, or any registered attribute name
+  (up to 47 characters; a longer key is rejected at save time with "attr key too long"). A light
   fades by the device's `transition` option, which a rule cannot override; the move and step keys
   (`brightness_move`, …) are in [LIGHTS.md](LIGHTS.md). A device with a plain on / off `state` that is not battery-powered
   also takes the hub's timer keys `on_for`, `on_in` and `off_in` (minutes, `0` cancels; the hub
@@ -264,8 +264,9 @@ Set a device attribute by semantic key name.
   `mode[,level[,strobe[,duration]]]` (`burglar,high,1,180`; left-out fields default to
   emergency, medium, strobe on, 10 s; `stop` stops). Before 2026-11 such a word was sent as 0.
   `on` / `off` / `true` / `false`, in any case, are 1 / 0, as in cloud-made rules. A value is at
-  most 19 characters (`fire,very_high,1,60` fits); a rule with a longer one is refused when it
-  is saved.
+  most 95 characters (`police_panic,high,1,60` fits); a rule with a longer one is refused when it
+  is saved. The colour and white values of a light (`rgb(255,180,0)`, `#FFB400`, `2700K`, `warm`)
+  are described under [Light colour and white](#light-colour-and-white).
 
 ```
 zigbee.set kitchen_light state 1
@@ -277,11 +278,44 @@ zigbee.set Alarm alarm_state armed_away
 zigbee.set fan on_for 30
 zigbee.set fan on_in 60
 zigbee.set fan off_in 90
+zigbee.set led_strip color rgb(255,180,0)
+zigbee.set led_strip color #FFB400
+zigbee.set led_strip color_temp warm
+zigbee.set led_strip color_temp 2700K
 ```
 
 `on_for 30` switches `fan` on now and off after 30 minutes; `on_in 60` and `off_in 90`, in one rule,
 start it in 60 minutes and stop it in 90. A timer the hub refuses (the off before the on, 32 timers
 in use) is logged and changes nothing.
+
+#### Light colour and white
+
+`color` and `color_temp` take readable values, in a rule as well as in
+[Lua](LUA_API.md#54-zhacset_attrieee_hex-key-value--bool) and [MQTT](MQTT_API.md#controlling-devices):
+
+| Key | Value | Meaning |
+|-----|-------|---------|
+| `color` | `rgb(255,180,0)` | Red, green and blue, whole numbers 0-255 each. `rgb` in any case; spaces after `(`, around the commas and before `)` are allowed in a rule (`rgb( 255 , 180 , 0 )`). |
+| `color` | `#FFB400` | Six hex digits, either case. Always write the `#`: a value of only digits, such as `800000`, is read as a number and refused. |
+| `color_temp` | `370` | Mireds, as before. |
+| `color_temp` | `2700K` | Kelvin (`K` or `k`), converted to mireds. A ZHAC addition. |
+| `color_temp` | `coolest`, `cool`, `neutral`, `warm`, `warmest` | zigbee2mqtt's presets: `cool` is 250 mireds, `neutral` 370, `warm` 454; `coolest` and `warmest` are the two ends of the light's own range (a light that does not declare a range refuses them). |
+
+- A colour is converted like zigbee2mqtt does it (to CIE xy; a light that only takes hue and
+  saturation gets those). The brightness is not changed. Black (`rgb(0,0,0)`) is refused: switch the
+  light off with `state 0`.
+- A white value is cut to the light's colour temperature range, as a number of mireds is: on a strip
+  whose warmest white is 370 mireds, `warm` sends 370.
+- A malformed value (`rgb(256,0,0)`, `rgb(1,2)`, `#FFB4`, `0K`, `warmish`) is refused and nothing is
+  sent; it is never rounded or cut to something that looks right.
+- `%value%` is not allowed inside `rgb( … )`: a rule that has it is refused when it is saved.
+- Colour and white are separate modes on a light that has both (RGBCW): the last command wins.
+
+An evening scene: at 20:00 the strip goes warm white at 80 %.
+
+```
+ON Time#Cron=0 0 20 * * * DO zigbee.set strip color_temp warm ; zigbee.set strip brightness 80 ENDON
+```
 
 The hub's alarm panel is the device `Alarm`; [ALARM.md](ALARM.md#your-own-reactions) has
 rules that react to it (`ON Alarm#alarm_state="triggered"`, `ON Event#alarm_triggered`,
@@ -566,7 +600,7 @@ ON Event#all_lights_off DO zigbee.set kitchen state 0 ; zigbee.set living_room s
 |-------|-------|
 | Actions per rule | 4 |
 | Device name length | 29 characters, the longest name a device can have |
-| Attribute key length | 27 characters |
+| Attribute key length | 47 characters |
 | Cron expression length | 63 characters |
 | Event name length | 63 characters |
 | MQTT topic length | 63 characters |

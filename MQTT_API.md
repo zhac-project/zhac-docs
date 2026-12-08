@@ -145,6 +145,8 @@ The payload is the bare value — not JSON:
 | on / off | `1` / `0`, or `true` / `false`, or `ON` / `OFF` for keys that take words |
 | a number | `21.5` (`21.0` is sent as `21`) |
 | a choice | the option text, e.g. `high`, `3` |
+| a light's colour | `rgb(255,180,0)` or `#FFB400`; write the `#`, because digits only (`800000`) are read as a number and refused |
+| a light's white | mireds (`370`), Kelvin (`2700K`) or `coolest`, `cool`, `neutral`, `warm`, `warmest` |
 
 Examples:
 
@@ -157,7 +159,14 @@ mosquitto_pub -h broker.local -t 'zhac/devices/EC1BBDFFFE2DAD79/current_heating_
 
 # Alarm volume
 mosquitto_pub -h broker.local -t 'zhac/devices/842E14FFFEDB8619/volume/set' -m 'high'
+
+# A light: amber, then warm white
+mosquitto_pub -h broker.local -t 'zhac/devices/<IEEE>/color/set' -m 'rgb(255,180,0)'
+mosquitto_pub -h broker.local -t 'zhac/devices/<IEEE>/color_temp/set' -m 'warm'
 ```
+
+The forms of `color` and `color_temp`, and what is refused, are in
+[RULES_DSL.md](RULES_DSL.md#light-colour-and-white).
 
 Rules for the topic: 16 hex digits (either case) for the address; the key only lower-case letters,
 digits and `_`, and it must be a writable value of that device (the device page lists them, with

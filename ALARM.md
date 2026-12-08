@@ -413,8 +413,7 @@ ON Event#alarm_armed_night DO publish home/alarm night ENDON
 ON Event#alarm_arm_failed DO zigbee.set hall_light effect blink ENDON
 ```
 
-A rule's value is at most 19 characters: `fire,very_high,1,60` fits, `police_panic,high,1,60`
-does not. For a longer signal, add the siren as an output of the profile.
+A rule's value is at most 95 characters: `fire,very_high,1,60` and `police_panic,high,1,60` both fit.
 
 On a board with a speaker, rules can also play sounds: exit and entry beeps for a profile are in
 [SOUND.md](SOUND.md#exit-and-entry-beeps-for-an-alarm-profile).
