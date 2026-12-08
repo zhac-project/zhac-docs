@@ -481,7 +481,7 @@ Yield the current coroutine for approximately `ms` milliseconds. See
   This is the most common failure in practice — wrap in `pcall` if
   your script might race against others.
 
-### 5.4 `zhac.set_attr(ieee_hex, key, value) → bool`
+### 5.4 `zhac.set_attr(ieee_hex, key, value) → bool [, reason]`
 
 Write a Zigbee attribute on a paired device. The value type drives
 the underlying wire encoding:
@@ -517,16 +517,23 @@ malformed value return `false` and send nothing; a white value is cut to the lig
 and white are separate modes on a light that has both: the last command wins. The full list of
 forms is in [RULES_DSL.md](RULES_DSL.md#light-colour-and-white).
 
-**Returns.** `true` if the adapter accepted the write, `false`
-otherwise. A `false` return is also produced if the IEEE parses but
-isn't in the device pool, or if the adapter has no definition for
-the device (logged via `ESP_LOGW`).
+A string of 1,024 bytes or more is refused (`text value too long (max 1023 bytes)`).
+
+Some settings are kept by the hub and send nothing to the device, as Zigbee2MQTT does (for example a valve's
+remote linkage switched on, or a gate controller's number of limit sensors). They return `true` and change
+the device's state like a report: rules and scripts see the new value.
+
+**Returns.** `true` if the adapter accepted the write. Otherwise two values: `false` and the
+reason as a string, for example `device not found` (the IEEE parses but isn't in the device pool),
+`no zhc converter` (the device's definition does not take this key or this value), `radio refused`,
+or `text value too long (max 1023 bytes)`. A malformed IEEE returns `false` alone. Each failure is
+also logged (`ESP_LOGW`).
 
 **Example.**
 
 ```lua
-local ok = zhac.set_attr("0x00158D0001020304", "state", true)
-if not ok then zhac.log("W", "write failed") end
+local ok, why = zhac.set_attr("0x00158D0001020304", "state", true)
+if not ok then zhac.log("W", "write failed: " .. tostring(why)) end
 zhac.set_attr("0x025A484143414C00", "alarm_state", "armed_night")   -- the hub's alarm panel, see ALARM.md
 zhac.set_attr("0x00158D0001020304", "color", "rgb(255,180,0)")       -- a light: amber
 zhac.set_attr("0x00158D0001020304", "color_temp", "warm")            -- a light: warm white

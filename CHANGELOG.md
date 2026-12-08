@@ -34,6 +34,7 @@ All notable changes to **zhac-docs** are documented in this file.
 
 ### Changed
 
+- **`LUA_API.md` §5.4: `zhac.set_attr` returns `false` and the reason.** A refused write returns two values, `false` and why (`device not found`, `no zhc converter`, `radio refused`, `text value too long (max 1023 bytes)`), and the example logs it; a string of 1,024 bytes or more is refused; settings the hub keeps without a radio frame (as Zigbee2MQTT does) return `true` and change the state like a report.
 - **Rule limits: a `zigbee.set` value is up to 95 characters (was 19), an attribute key up to 47.** `RULES_DSL.md` (the `zigbee.set` section and the Constraints table, which said 27) and `ALARM.md` (the siren value `police_panic,high,1,60` now fits) carry the new numbers.
 - **Stale status lines refreshed (2026-12-06).**
   - `HOME_ASSISTANT.md`: the status says discovery runs against the maintainer's own Home Assistant (checked 2026-12-01); the note about the dropped two-chip build is gone.
