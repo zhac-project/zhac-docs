@@ -146,7 +146,7 @@ The payload is the bare value — not JSON:
 | a number | `21.5` (`21.0` is sent as `21`) |
 | a choice | the option text, e.g. `high`, `3` |
 | a light's colour | `rgb(255,180,0)` or `#FFB400`; write the `#`, because digits only (`800000`) are read as a number and refused |
-| a light's white | mireds (`370`), Kelvin (`2700K`) or `coolest`, `cool`, `neutral`, `warm`, `warmest` |
+| a light's white | mireds (`370`), Kelvin (`2700K`) or `coolest`, `cool`, `neutral`, `warm`, `warmest` (lower case) |
 
 Examples:
 
@@ -262,7 +262,7 @@ Rules see at most **63 characters of topic and 31 bytes of payload**; of a longe
 first 27. Lua's `zhac.on_mqtt` gets the payload whole up to **1 KB** (the hub keeps the last 16 long
 ones; a handler running that far behind gets the first 27 bytes). Keep rule commands short (`movie`,
 `1`, `21.5`) and put structure in the topic.
-`…/set` commands go to the device path and are not affected (values up to 63 characters).
+`…/set` commands go to the device path and are not affected (text values up to 95 characters).
 
 ---
 

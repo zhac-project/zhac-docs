@@ -309,7 +309,7 @@ enum class ActionType : uint8_t {
     KV_SET  = 6,   // ← new
     // KV_GET is implicit via $kv.<key> expansion (§7.2.3)
 };
-// RuleAction usage:  arg0 = key (≤47 chars), arg1 = value string (≤95 chars, or "$val")
+// RuleAction usage:  arg0 = key (≤19 chars), arg1 = value string (≤19 chars, or "$val")
 ```
 
 #### 7.2.2 `execute_rule` — KV_SET case

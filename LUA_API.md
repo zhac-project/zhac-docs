@@ -509,9 +509,9 @@ battery-powered: `zhac.set_attr("<IEEE>", "off_in", 30)`. The hub implements the
 device ([TIMERS.md](TIMERS.md)). A timer it refuses (a bad number, the off before the on, 32
 timers in use) returns `false`.
 
-A light's colour and white are strings: `"color"` takes `"rgb(255,180,0)"` (red, green, blue, 0-255
+A light's colour is a string and its white a number or a string: `"color"` takes `"rgb(255,180,0)"` (red, green, blue, 0-255
 each; spaces inside the parentheses are fine) or `"#FFB400"`; `"color_temp"` takes mireds (a number,
-as before), Kelvin as `"2700K"`, or one of `"coolest"`, `"cool"`, `"neutral"`, `"warm"`, `"warmest"`.
+as before), Kelvin as `"2700K"`, or one of `"coolest"`, `"cool"`, `"neutral"`, `"warm"`, `"warmest"` (lower case).
 Write the `#`: a string of only digits (`"800000"`) is read as a number and refused. Black and a
 malformed value return `false` and send nothing; a white value is cut to the light's range. Colour
 and white are separate modes on a light that has both: the last command wins. The full list of

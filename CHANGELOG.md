@@ -34,7 +34,7 @@ All notable changes to **zhac-docs** are documented in this file.
 
 ### Changed
 
-- **Rule limits: a `zigbee.set` value is up to 95 characters (was 19), an attribute key up to 47.** `RULES_DSL.md` (the `zigbee.set` section and the Constraints table, which said 27), `ALARM.md` (the siren value `police_panic,high,1,60` now fits) and the `FEATURES.md` design note carry the new numbers.
+- **Rule limits: a `zigbee.set` value is up to 95 characters (was 19), an attribute key up to 47.** `RULES_DSL.md` (the `zigbee.set` section and the Constraints table, which said 27) and `ALARM.md` (the siren value `police_panic,high,1,60` now fits) carry the new numbers.
 - **Stale status lines refreshed (2026-12-06).**
   - `HOME_ASSISTANT.md`: the status says discovery runs against the maintainer's own Home Assistant (checked 2026-12-01); the note about the dropped two-chip build is gone.
   - `TROUBLESHOOTING.md`: "Backups" covers the full backup (the whole hub, the Zigbee network included, same hub or a replacement) next to the plain one, with the web UI's own restore messages; the lost-password note no longer names the dropped builds.

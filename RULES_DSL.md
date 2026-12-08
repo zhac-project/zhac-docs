@@ -288,6 +288,10 @@ zigbee.set led_strip color_temp 2700K
 start it in 60 minutes and stop it in 90. A timer the hub refuses (the off before the on, 32 timers
 in use) is logged and changes nothing.
 
+The hub's alarm panel is the device `Alarm`; [ALARM.md](ALARM.md#your-own-reactions) has
+rules that react to it (`ON Alarm#alarm_state="triggered"`, `ON Event#alarm_triggered`,
+`ON Event#alarm_arm_failed`) and arm it.
+
 #### Light colour and white
 
 `color` and `color_temp` take readable values, in a rule as well as in
@@ -299,7 +303,7 @@ in use) is logged and changes nothing.
 | `color` | `#FFB400` | Six hex digits, either case. Always write the `#`: a value of only digits, such as `800000`, is read as a number and refused. |
 | `color_temp` | `370` | Mireds, as before. |
 | `color_temp` | `2700K` | Kelvin (`K` or `k`), converted to mireds. A ZHAC addition. |
-| `color_temp` | `coolest`, `cool`, `neutral`, `warm`, `warmest` | zigbee2mqtt's presets: `cool` is 250 mireds, `neutral` 370, `warm` 454; `coolest` and `warmest` are the two ends of the light's own range (a light that does not declare a range refuses them). |
+| `color_temp` | `coolest`, `cool`, `neutral`, `warm`, `warmest` | zigbee2mqtt's presets, written in lower case with no spaces around: `cool` is 250 mireds, `neutral` 370, `warm` 454; `coolest` and `warmest` are the two ends of the light's own range (a light that does not declare a range refuses them). |
 
 - A colour is converted like zigbee2mqtt does it (to CIE xy; a light that only takes hue and
   saturation gets those). The brightness is not changed. Black (`rgb(0,0,0)`) is refused: switch the
@@ -311,15 +315,11 @@ in use) is logged and changes nothing.
 - `%value%` is not allowed inside `rgb( … )`: a rule that has it is refused when it is saved.
 - Colour and white are separate modes on a light that has both (RGBCW): the last command wins.
 
-An evening scene: at 20:00 the strip goes warm white at 80 %.
+An evening scene: at 20:00 the strip goes warm white at about 80 % (`brightness` is a level, 0-254).
 
 ```
-ON Time#Cron=0 0 20 * * * DO zigbee.set strip color_temp warm ; zigbee.set strip brightness 80 ENDON
+ON Time#Cron=0 0 20 * * * DO zigbee.set strip color_temp warm ; zigbee.set strip brightness 204 ENDON
 ```
-
-The hub's alarm panel is the device `Alarm`; [ALARM.md](ALARM.md#your-own-reactions) has
-rules that react to it (`ON Alarm#alarm_state="triggered"`, `ON Event#alarm_triggered`,
-`ON Event#alarm_arm_failed`) and arm it.
 
 ### `zigbee.toggle <device_ref> <key>`
 
