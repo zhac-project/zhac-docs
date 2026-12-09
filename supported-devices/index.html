@@ -89,7 +89,9 @@ writes next to it. Published at /devices/ by flash/build-site.sh.
     const pairs = new Map();
     for (const [m, x] of d.fingerprints) pairs.set(m, (pairs.get(m) || []).concat(x));
     const parts = d.ids.length || makers.length || !pairs.size ? [reports] : [];
-    for (const [m, xs] of pairs) parts.push(m + " from " + list(xs, 8));
+    // A null manufacturer is a model-only fingerprint: the model ID from any manufacturer.
+    for (const [m, xs] of pairs)
+      parts.push(m + " from " + (xs.some((x) => x == null) ? "any manufacturer" : list(xs, 8)));
     div.append(line("Reports as", parts.join("; ")));
     if (d.also.length) div.append(line("Also sold as", list(d.also.map(([v, m]) => v + " " + m), 12)));
     div.append(line("Exposes", d.exposes.join(", ") || "nothing listed"));
