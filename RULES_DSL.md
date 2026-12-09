@@ -295,7 +295,7 @@ rules that react to it (`ON Alarm#alarm_state="triggered"`, `ON Event#alarm_trig
 #### Light colour and white
 
 `color` and `color_temp` take readable values, in a rule as well as in
-[Lua](LUA_API.md#54-zhacset_attrieee_hex-key-value--bool) and [MQTT](MQTT_API.md#controlling-devices):
+[Lua](LUA_API.md#54-zhacset_attrieee_hex-key-value) and [MQTT](MQTT_API.md#controlling-devices):
 
 | Key | Value | Meaning |
 |-----|-------|---------|

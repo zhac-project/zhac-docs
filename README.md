@@ -40,7 +40,7 @@ Questions first? Read the [questions and answers](FAQ.md).
 - **It keeps working when everything else is down.** Devices, rules, timers and scripts run on
   the hub itself, so the lights still switch without the internet and without a server. There
   is no account to create.
-- **More than 5,200 device definitions from over 430 manufacturers**, ported from zigbee2mqtt's
+- **More than 5,400 device definitions from over 450 manufacturers**, ported from zigbee2mqtt's
   converter library. [Look up your exact model](https://zhac.org/devices/) before you buy.
 - **Automations at every level.** [Rules](RULES_DSL.md) from ready recipes,
   [device timers](TIMERS.md) that need no rule at all, and [Lua scripts](LUA_API.md) written in

@@ -241,6 +241,14 @@ Write one value to a device. Also `POST /api/device_state`. **Auth required.**
 { "ieee": "0x00158D0001020304", "key": "state", "value": 1 }
 ```
 
+Several keys in one message: `values`, an object of up to 16 keys, instead of `key` / `value`. The keys
+reach the device's converters together, as Zigbee2MQTT sends them: `{"state": "ON", "brightness": 200}` to
+a light is one frame, and a Hue gradient with its style is one frame too.
+
+```json
+{ "ieee": "0x00158D0001020304", "values": { "gradient": ["#FF0000", "#0000FF"], "gradient_style": "linear" } }
+```
+
 A light also takes `transition`, its fade for this command in seconds (0–6553.4, one decimal):
 `{"ieee": "0x00158D0001020304", "key": "brightness", "value": 200, "transition": 2.5}`.
 Absent or `null`, the device's `transition` option applies, and with neither the light changes at
@@ -249,8 +257,14 @@ step keys: [`LIGHTS.md`](LIGHTS.md).
 
 `value` may be a boolean, an integer, a decimal (`21.5` — the device's converter scales it;
 a thermostat setpoint goes out as 2150, a Tuya datapoint with divisor 10 as 215; a converter
-that only takes integers refuses it with "no zhc converter") or a string (an enum option).
-The same rule applies to the WebSocket `device.attr.set`.
+that only takes integers refuses it with "no zhc converter") or a string (an enum option, or a text
+up to 1,023 bytes). An object or an array goes to the converter as its JSON text, for the Zigbee2MQTT
+settings that take one. The same rule applies to the WebSocket `device.attr.set`.
+
+A key that a device shows as an on / off switch takes `true` / `false`, `1` / `0`, `"1"` / `"0"`,
+`1.0` / `0.0` and the device's own words (`"ON"` / `"OFF"`, `"LOCK"` / `"UNLOCK"`, …). Everything else is
+written exactly as Zigbee2MQTT writes it, including its quirks: see the embedded-zhc CHANGELOG for the few
+that may surprise (a word some devices read as "on").
 
 The hub also implements the timer keys `on_for`, `on_in` and `off_in` (minutes, 1–1440; `0` cancels;
 `_<label>` added per channel of a multi-channel switch), for Zigbee devices with a plain on / off `state` that are not
@@ -258,11 +272,17 @@ battery-powered: `{"ieee": "<IEEE>", "key": "off_in", "value": 30}`. The device 
 hub keeps the timer and sends the Off itself. Which channels have them is in the WebSocket
 [`device.get`](WS_API.md#devices) `timers` field. Details: [`TIMERS.md`](TIMERS.md).
 
-**Response:** `{"ok": true}`. **Errors:** `400` (`missing ieee or key`, `bad ieee`, a value the
-converter refuses, a timer minutes value out of range, and `Turn-off time is before turn-on time` for
-a timer whose off would not come after the on), `404` no such device, `409` `Too many timers` (the hub
-holds 32), `500` the command could not be sent (also `no zhc converter`, such as a timer key on a
-device or channel without timers).
+**Response:** `{"ok": true}`, or `202 {"ok": true, "status": "queued"}` for a setting the hub sends in
+the background (today the Shelly Gen4 settings such as `switch_type_sw1` and `power_on_behavior_1`): it
+is taken, and the device's value changes once the device confirms it; a refusal or no answer leaves it as
+it was (logged). **Errors:** `400` (`missing ieee or key`, `bad ieee`, a value the converter refuses, a
+text of 1,024 bytes or more, a timer minutes value out of range, and `Turn-off time is before turn-on
+time` for a timer whose off would not come after the on), `404` no such device, `409` `Too many timers`
+(the hub holds 32) or a value the hub has no room to keep, `503` try again: the hub had no memory for the
+message, or four background settings are waiting already (nothing was sent), `500` the command could not
+be sent (also `no zhc converter`, such as a timer key on a device or channel without timers). With
+`values`, the answer is the first key that failed; when keys before it were queued all the same, the
+reason ends with `; queued, will still apply: <keys>`.
 
 #### `POST /api/device/options/set`
 

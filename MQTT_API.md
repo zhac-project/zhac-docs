@@ -155,7 +155,7 @@ Examples:
 mosquitto_pub -h broker.local -t 'zhac/devices/70B3D52B600316B5/state/set' -m '0'
 
 # Radiator valve setpoint
-mosquitto_pub -h broker.local -t 'zhac/devices/EC1BBDFFFE2DAD79/current_heating_setpoint/set' -m '21.5'
+mosquitto_pub -h broker.local -t 'zhac/devices/EC1BBDFFFE2DAD79/occupied_heating_setpoint/set' -m '21.5'
 
 # Alarm volume
 mosquitto_pub -h broker.local -t 'zhac/devices/842E14FFFEDB8619/volume/set' -m 'high'
@@ -172,8 +172,27 @@ Rules for the topic: 16 hex digits (either case) for the address; the key only l
 digits and `_`, and it must be a writable value of that device (the device page lists them, with
 their allowed values), or a timer key (below). The hub publishes the new value on the state topics once the device confirms
 it. Battery devices (valves, remotes) take it on their next wake-up; the hub holds the command until
-then. A light fades by the device's `transition` option; a `…/set` cannot name one
-([LIGHTS.md](LIGHTS.md)).
+then. A light fades by the device's `transition` option; a `<key>/set` cannot name one
+([LIGHTS.md](LIGHTS.md)), the device topic below can.
+
+**Several keys in one message (Zigbee2MQTT's device topic).** Publish a JSON object to
+
+```
+<root>/devices/<IEEE>/set
+```
+
+and its keys (up to 16) reach the device together, as Zigbee2MQTT sends them: `{"state": "ON",
+"brightness": 200}` to a light is one frame. `transition` in the object is the fade for this message, in
+seconds. A plain word (`ON`, `OFF`, `TOGGLE`, `OPEN`, `CLOSE`, `STOP`, `LOCK`, `UNLOCK`) instead of an object
+is `{"state": word}`. A state `OFF` with a brightness only turns the light off.
+
+```sh
+mosquitto_pub -h broker.local -t 'zhac/devices/<IEEE>/set' -m '{"state":"ON","brightness":200,"transition":2}'
+mosquitto_pub -h broker.local -t 'zhac/devices/<IEEE>/set' -m 'TOGGLE'
+```
+
+A setting the hub sends in the background (the Shelly Gen4 settings) counts as taken; its state topic
+changes once the device confirms it.
 
 They work with discovery off too. A rule or a Lua script (below) or the
 [REST/WebSocket API](REST_API.md) (`device.attr.set`) can set values as well.

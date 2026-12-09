@@ -220,6 +220,14 @@ The timer keys are not in `exposes`.
   `transition` option applies (below), and with neither the light changes at once. A value out of
   range, or not a number, is refused with `value must be bool / number / string` and nothing is
   sent. See [LIGHTS.md](LIGHTS.md) for what a fade does and the move / step keys.
+  `values: {key: value, ...}` (up to 16 keys) instead of `key` / `value` is one message of several keys,
+  sent together as Zigbee2MQTT sends them (`{"state": "ON", "brightness": 200}` is one frame); the
+  answer is the first key that failed. Values follow the rules of
+  [`POST /api/device/attr/set`](REST_API.md#post-apideviceattrset) (an object or array value goes to the
+  converter as its JSON text). A setting the hub sends in the background (the Shelly Gen4 settings)
+  answers `{"ok": true, "data": {"status": "queued"}}`: taken, and the device's value changes (with an
+  `attr.changed` push) once the device confirms it. When four such settings already wait, the set is
+  refused with "the hub is busy sending other device settings: try again in a few seconds".
   The hub also implements the timer keys `on_for`, `on_in` and `off_in` (suffixed `_<label>` per channel,
   as listed in `device.get` `timers`): minutes, 1–1440, `0` cancels. The device does not take them.
   The hub keeps the timer in its flash and sends the On or Off itself, resending up to 3 times until

@@ -69,8 +69,8 @@ npm run dev          # terminal 2: the web UI on localhost:5173
 ## Devices
 
 **Is my device supported?** Search [zhac.org/devices](https://zhac.org/devices/) by brand, model
-or the IDs the device reports. The library holds more than 5,200 device definitions from over
-430 manufacturers.
+or the IDs the device reports. The library holds more than 5,400 device definitions from over
+450 manufacturers.
 
 **It is in the list. Will it work?** Most likely, but a definition is not the same as a device
 tested on real hardware. The definitions are ported from zigbee2mqtt's converter library by a

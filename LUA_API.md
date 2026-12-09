@@ -481,16 +481,13 @@ Yield the current coroutine for approximately `ms` milliseconds. See
   This is the most common failure in practice — wrap in `pcall` if
   your script might race against others.
 
-### 5.4 `zhac.set_attr(ieee_hex, key, value) → bool [, reason]`
+### 5.4 `zhac.set_attr(ieee_hex, key, value)`
 
-Write a Zigbee attribute on a paired device. The value type drives
-the underlying wire encoding:
+Also `zhac.set_attr(ieee_hex, {key = value, ...})` for several keys in one message. Returns `true`,
+`"queued"`, or `false` and the reason.
 
-| Lua type | Route |
-|----------|-------|
-| `boolean` | `zhac_adapter_send_bool` |
-| `integer` | `zhac_adapter_send_uint` |
-| `string` | `zhac_adapter_send_string` |
+Write a value on a paired device. It takes the same path as the hub page, REST, WebSocket, MQTT and
+rules: the device's converter turns the value into the frame Zigbee2MQTT would send.
 
 **Arguments.**
 
@@ -501,7 +498,12 @@ the underlying wire encoding:
 - `value` — `boolean`, `integer`, or `string`. Other types raise
   `zhac.set_attr: value must be bool/number/string`. A number with a fraction (`21.5`) is a
   decimal write: the device's converter scales it (a setpoint goes out as 2150, a Tuya datapoint
-  with divisor 10 as 215); a converter that only takes integers returns `false`.
+  with divisor 10 as 215); a converter that only takes integers returns `false`. A key the device
+  shows as an on / off switch takes `true` / `false`, `1` / `0` and `"1"` / `"0"` alike.
+- Instead of `key` and `value`, a table of up to 16 keys: one message, sent as Zigbee2MQTT sends it.
+  `zhac.set_attr(LIGHT, {state = "ON", brightness = 200})` is one frame to a light, and a Hue
+  gradient with its style goes together. A table that is empty, has more than 16 keys, a key that is
+  not a string or a value that is not a boolean, number or string raises an error.
 
 The hub's timer keys `on_for`, `on_in` and `off_in` (suffixed `_<label>` per channel of a
 multi-channel switch) take minutes, 1–1440, `0` to cancel, on a device with a plain on / off `state` that is not
@@ -523,11 +525,16 @@ Some settings are kept by the hub and send nothing to the device, as Zigbee2MQTT
 remote linkage switched on, or a gate controller's number of limit sensors). They return `true` and change
 the device's state like a report: rules and scripts see the new value.
 
-**Returns.** `true` if the adapter accepted the write. Otherwise two values: `false` and the
-reason as a string, for example `device not found` (the IEEE parses but isn't in the device pool),
-`no zhc converter` (the device's definition does not take this key or this value), `radio refused`,
-or `text value too long (max 1023 bytes)`. A malformed IEEE returns `false` alone. Each failure is
-also logged (`ESP_LOGW`).
+**Returns.** `true` if the write was done. The string `"queued"` (truthy, so `if zhac.set_attr(...)`
+still holds) for a setting the hub sends in the background (today the Shelly Gen4 settings such as
+`switch_type_sw1`): the device's value changes once the device confirms it, and a refusal or no answer
+leaves it as it was (logged). Otherwise two values: `false` and the reason as a string, for example
+`device not found` (the IEEE parses but isn't in the device pool), `no zhc converter` (the device's
+definition does not take this key or this value), `radio refused`, `text value too long (max 1023
+bytes)`, `the hub is out of memory` or `the hub is busy sending other device settings: try again in a
+few seconds` (four background settings wait already; nothing was sent). With a table, the reason is the
+first key that failed. A malformed IEEE returns `false` alone. Each failure is also logged
+(`ESP_LOGW`).
 
 **Example.**
 
@@ -537,6 +544,7 @@ if not ok then zhac.log("W", "write failed: " .. tostring(why)) end
 zhac.set_attr("0x025A484143414C00", "alarm_state", "armed_night")   -- the hub's alarm panel, see ALARM.md
 zhac.set_attr("0x00158D0001020304", "color", "rgb(255,180,0)")       -- a light: amber
 zhac.set_attr("0x00158D0001020304", "color_temp", "warm")            -- a light: warm white
+zhac.set_attr("0x00158D0001020304", {state = "ON", brightness = 200}) -- one message, one frame
 ```
 
 Source: `l_zhac_set_attr`.

@@ -4,12 +4,27 @@ All notable changes to **zhac-docs** are documented in this file.
 
 ## [Unreleased]
 
-### Security
+Docs for the Zigbee2MQTT parity release.
 
-- **The cloud link's three levels and the alarm switch** (review 2026-11-26 HL-02, HL-03): `WS_API.md` gets "Cloud control level" (a table of what the cloud can do at `view`, `devices` and `full`, the defaults, how a save is applied), "The alarm switch" (off on every hub; off, the cloud may arm while no other profile is armed but not disarm or change the alarm, and a cloud rule save, `rule.run` or enabling `rule.enable` that writes to it is refused; what the switch does not cover; the alert goes to the cloud's `alert` event, Telegram and the hub log, not `alerts.get`, also for such a rule save, run or enabling, and names a well-formed account id) and "Refusals" (`level_view`, `level_devices`, `alarm_off`, `too_large`, and the three that exist, with what the cloud and the apps say); the 8,192-byte cloud frame is dropped whole, with a warning in the hub log and no answer; the connect message carries neither setting (`status.get` and `hub.caps` do); a level refusal comes before `scripts_off`, `script.added`, `script.updated` and `script.error` go at `full` only, Log to cloud sends at every level, and a lowering whose save fails comes back after a restart. `remote_level` and `remote_alarm` join `REST_API.md` and `openapi.yaml`; `ALARM.md` says who may disarm; `SECURITY.md` describes the link's limits.
+### Summary
+
+- The REST, WebSocket, MQTT and Lua docs describe one set message of several keys (`values`, Zigbee2MQTT's
+  device topic `<root>/devices/<IEEE>/set`, `zhac.set_attr(ieee, {…})`) and settings the hub sends in the
+  background (REST `202` `"queued"`, WebSocket `"queued"`, Lua `"queued"`, `503` when four already wait).
+- Light colour and white values (`rgb(255,180,0)`, `#FFB400`, `2700K`, `warm`) in rules, Lua and MQTT.
+- The supported-devices list is regenerated: 5,448 definitions from 458 manufacturers.
+- The Waveshare ESP32-P4-NANO is the recommended board; a FAQ, "Why ZHAC", where to buy each board.
+- The flasher links to the new hub and shows a QR code of its address.
 
 ### Added
-
+- **Several keys in one message, and settings the hub sends in the background.** `REST_API.md`
+  (`POST /api/device/attr/set`): `values: {key: value, …}` of up to 16 keys, object and array values, text up
+  to 1,023 bytes, the on / off values every switch key takes (`true` / `false`, `1` / `0`, `"1"` / `"0"`,
+  `1.0` / `0.0`), `202 {"ok":true,"status":"queued"}` for a Shelly Gen4 setting, `503` when the hub had no
+  memory or four such settings already wait, `409` when it has no room to keep a value. `WS_API.md`
+  (`device.attr.set`): `values` and the `{"status":"queued"}` answer. `MQTT_API.md`: Zigbee2MQTT's device
+  topic `<root>/devices/<IEEE>/set` with a JSON object (`transition` in it) or a plain word (`ON`, `TOGGLE`, …).
+  `LUA_API.md` §5.4: `zhac.set_attr(ieee, {key = value, …})`, and `"queued"` as a return value.
 - **Readable colour and white values for lights.** `color` takes `rgb(255,180,0)` or `#FFB400`, and `color_temp` takes mireds, Kelvin (`2700K`) or `coolest` / `cool` / `neutral` / `warm` / `warmest`, in rules, Lua and MQTT. `RULES_DSL.md` gets a "Light colour and white" section (the forms, what is refused, `%value%` not allowed inside `rgb( … )`, colour and white as separate modes where the last command wins) and an evening rule (`zigbee.set strip color_temp warm`); `LUA_API.md` (`zhac.set_attr`) and `MQTT_API.md` (`…/set`) get examples.
 - **The recommended board is now the Waveshare ESP32-P4-NANO, and where to buy each board.** AliExpress links for the P4-NANO, the Guition JC-ESP32P4-M3-DEV and the ESP32-S31 Function-CoreBoard in `README.md`, `FAQ.md`, `FIRST_20_MINUTES.md`, the flasher and both zhac.org pages, with December 2026 prices. The P4-NANO comes first everywhere: `README.md`'s "The recommended hub" section is about it (was the S31), zhac.org has three board cards with the "Recommended" badge on the P4-NANO and a "Buy" button next to "Flash this board", the hero shows the P4-NANO, and the flasher lists the ESP32-P4 + C6 card first. A photo of the Guition (`images/guition-p4-board.webp`) replaces the Waveshare ESP32-P4-Module-DEV-KIT photo, which zhac.org showed under the Guition's name. `FAQ.md`: "Who builds it, and how?" says how the AI coding assistant is used and how changes are checked.
 - **`FAQ.md`: questions and answers before you buy a board.** What ZHAC is and who it is for, what to buy, which board, Wi-Fi, trying the web UI without a board (`npm run demo` in www-spa), device support, Home Assistant, zigbee2mqtt and ZHA, offline use, updates, backups, and how the project is built. Linked from `README.md` and from the footer of zhac.org in both languages.
@@ -21,6 +36,41 @@ All notable changes to **zhac-docs** are documented in this file.
   - `FIRST_20_MINUTES.md`: Timers under "Where next".
   - `TROUBLESHOOTING.md`: a Timers section covering a missing Timers tab, "Timer running" without a time, a late timer after a restart, and a device that did not switch off.
   - `FEATURES.md`: device timers in "At a glance", and WC14 is tested on the P4 hub.
+
+### Changed
+- **Supported devices regenerated from the current embedded-zhc** (`supported-devices/`, from
+  v2026061801-503-g38ddd5de): 5,448 definitions (was 5,226) from 458 manufacturers (was 436), 9,036 brand and
+  model names (was 8,544) across 590 brands (was 559). Devices Zigbee2MQTT knows that ZHAC did not are listed,
+  ids moved to the definition Zigbee2MQTT uses appear there, and the device keys follow Zigbee2MQTT's names.
+  `README.md`, `FAQ.md` and `FEATURES.md` carry the new counts.
+- **`MQTT_API.md`: the radiator-valve example writes `occupied_heating_setpoint`**, the key Zigbee2MQTT and
+  most valves use now (was `current_heating_setpoint`).
+- **`LUA_API.md` §5.4: `zhac.set_attr` returns `false` and the reason.** A refused write returns two values, `false` and why (`device not found`, `no zhc converter`, `radio refused`, `text value too long (max 1023 bytes)`), and the example logs it; a string of 1,024 bytes or more is refused; settings the hub keeps without a radio frame (as Zigbee2MQTT does) return `true` and change the state like a report.
+- **Rule limits: a `zigbee.set` value is up to 95 characters (was 19), an attribute key up to 47.** `RULES_DSL.md` (the `zigbee.set` section and the Constraints table, which said 27) and `ALARM.md` (the siren value `police_panic,high,1,60` now fits) carry the new numbers.
+- **Stale status lines refreshed (2026-12-06).**
+  - `HOME_ASSISTANT.md`: the status says discovery runs against the maintainer's own Home Assistant (checked 2026-12-01); the note about the dropped two-chip build is gone.
+  - `TROUBLESHOOTING.md`: "Backups" covers the full backup (the whole hub, the Zigbee network included, same hub or a replacement) next to the plain one, with the web UI's own restore messages; the lost-password note no longer names the dropped builds.
+  - `FEATURES.md`: updated date; S21 (flasher, esptool-js), WC2, WC4, WC10, WC12 (Safety profiles) and WC13 (hub sounds) say what ran on hardware and when; the RainMaker option of the dropped two-chip build is gone.
+  - `MQTT_API.md`, `RULES_DSL.md`: no mention of the dropped builds.
+  - `README.md`, `CONTRIBUTING.md`: updates are on the hub's OTA page (was "Settings → Update"); the link-check step named an `npm run lint` this repository does not have; pull requests go to `master`; the web UI's demo hub has twelve devices, not six.
+  - zhac.org, in English and in Ukrainian, and the flasher page: a hub install takes about four minutes (was "about two", from before the flasher went back to 115200 baud), and the closing line says "a few minutes"; the flasher names the OTA page.
+  - The bug report form's example step says "+ Add a device".
+
+### Fixed
+- **zhac.org counted 457 brands where the supported-devices list says 436 manufacturers.** `flash/build-site.sh` counted every spelling of a vendor name ("SONOFF" and "Sonoff" as two); it now counts them as the list does.
+- **Flasher: hub installs no longer fail on Linux with a CH343 USB-serial chip** (the ESP32-P4-NANO's USB-UART port). The page switched to 921600 baud by reopening the serial port; the CH343 reset the board on reopen, and the write then stopped with "Serial data stream stopped". The flasher now stays at 115200 baud, so a hub install takes about four minutes instead of two.
+
+## [v2026120401] - 2026-12-04
+
+Everything up to and including v2026120401. This list was not split per release before, so it also
+holds earlier releases since the last version heading below.
+
+### Security
+
+- **The cloud link's three levels and the alarm switch** (review 2026-11-26 HL-02, HL-03): `WS_API.md` gets "Cloud control level" (a table of what the cloud can do at `view`, `devices` and `full`, the defaults, how a save is applied), "The alarm switch" (off on every hub; off, the cloud may arm while no other profile is armed but not disarm or change the alarm, and a cloud rule save, `rule.run` or enabling `rule.enable` that writes to it is refused; what the switch does not cover; the alert goes to the cloud's `alert` event, Telegram and the hub log, not `alerts.get`, also for such a rule save, run or enabling, and names a well-formed account id) and "Refusals" (`level_view`, `level_devices`, `alarm_off`, `too_large`, and the three that exist, with what the cloud and the apps say); the 8,192-byte cloud frame is dropped whole, with a warning in the hub log and no answer; the connect message carries neither setting (`status.get` and `hub.caps` do); a level refusal comes before `scripts_off`, `script.added`, `script.updated` and `script.error` go at `full` only, Log to cloud sends at every level, and a lowering whose save fails comes back after a restart. `remote_level` and `remote_alarm` join `REST_API.md` and `openapi.yaml`; `ALARM.md` says who may disarm; `SECURITY.md` describes the link's limits.
+
+### Added
+
 - **`TIMERS.md`: device timers.** The hub keeps three timers on every Zigbee device that is not battery-powered (a device with an unknown power source counts as mains) and has a plain on / off `state`: a plug, relay, switch or light, a relay that switches a fan, not a fan controller's `fan_state`, per channel on a multi-channel switch, Tuya ones included: `on_for` (on now, off after N minutes), `on_in` and `off_in`, whole minutes 1 to 1440, `0` cancels, with `on_at` and `off_at` to read (ISO-8601 UTC, `unknown` until the hub has the time, `""` or missing when idle); the hub implements the keys, not the device. The page covers the Timer card, how the timers combine (the off must come after the on: `Turn-off time is before turn-on time`; 32 timers: `Too many timers`), what cancels a running off and what does not (a switch-off by hand or through ZHAC does; repeated off reports, the first 10 seconds after the hub's own On and group commands do not), the resends (up to 3, after 15 s, 60 s and 5 min, until the device reports the state; a manual off after the 10 seconds ends the resends of an On, so the hub never forces a device back on), the table for a restart or update, which devices (Hub I/O outputs not yet) and the limits. `WS_API.md` (`device.get` `timers`, the `device.attr.set` note), `REST_API.md` (`400` and `409`), `MQTT_API.md`, `RULES_DSL.md`, `LUA_API.md` and `HOME_ASSISTANT.md` (the *On for*, *On in* and *Off in* numbers and the *On at* and *Off at* timestamps) say the hub implements the keys; `openapi.yaml` gets the timer note and the `409` on `/api/device/attr/set`; `FEATURES.md` row WC14; `README.md` lists the page.
 - **`LIGHTS.md`: fades, move and step keys, `color_temp_startup`.** `transition` (seconds, 0 to 6553.4, one decimal) per command and as a per-device option, and what it does to `state`, `brightness`, `color_temp` and colour; on / off with a fade (Off remembers the brightness, the next On comes back to it; Toggle goes by the state the hub holds); the move and step keys for brightness, colour temperature, hue and saturation; `color_temp_startup` with its words (`warmest`, `warm` 454, `neutral` 370, `cool` 250, `coolest`, `previous`) and its clamping. Limits: one remembered brightness per device, so a light whose definition has an endpoint map keeps plain on / off for `state`; rules, Lua, MQTT and Home Assistant take no `transition` and use the device's option; a group command with a fade goes to the members one by one. `WS_API.md` (`device.attr.set`, `device.get`, `device.options.set`, `group.cmd`), `REST_API.md` and `openapi.yaml` (`/api/device/attr/set`, `/api/device/options/set`, `/api/group/cmd`) get `transition`; `README.md`, `RULES_DSL.md`, `MQTT_API.md` and `HOME_ASSISTANT.md` link the page.
 - **zhac.org in Ukrainian**, at `zhac.org/uk/` (`site/uk/index.html`): the whole landing page, with a language link in the navigation of both pages and `hreflang` links between them. The Ukrainian page is set in Inter, as Plus Jakarta Sans has no Cyrillic, and gives the device and brand counts rounded down, as "over N" (понад N), so the noun after the number keeps one form. The flasher, the device search and the guides stay in English. `flash/build-site.sh` fills both pages.
@@ -34,16 +84,6 @@ All notable changes to **zhac-docs** are documented in this file.
 
 ### Changed
 
-- **`LUA_API.md` §5.4: `zhac.set_attr` returns `false` and the reason.** A refused write returns two values, `false` and why (`device not found`, `no zhc converter`, `radio refused`, `text value too long (max 1023 bytes)`), and the example logs it; a string of 1,024 bytes or more is refused; settings the hub keeps without a radio frame (as Zigbee2MQTT does) return `true` and change the state like a report.
-- **Rule limits: a `zigbee.set` value is up to 95 characters (was 19), an attribute key up to 47.** `RULES_DSL.md` (the `zigbee.set` section and the Constraints table, which said 27) and `ALARM.md` (the siren value `police_panic,high,1,60` now fits) carry the new numbers.
-- **Stale status lines refreshed (2026-12-06).**
-  - `HOME_ASSISTANT.md`: the status says discovery runs against the maintainer's own Home Assistant (checked 2026-12-01); the note about the dropped two-chip build is gone.
-  - `TROUBLESHOOTING.md`: "Backups" covers the full backup (the whole hub, the Zigbee network included, same hub or a replacement) next to the plain one, with the web UI's own restore messages; the lost-password note no longer names the dropped builds.
-  - `FEATURES.md`: updated date; S21 (flasher, esptool-js), WC2, WC4, WC10, WC12 (Safety profiles) and WC13 (hub sounds) say what ran on hardware and when; the RainMaker option of the dropped two-chip build is gone.
-  - `MQTT_API.md`, `RULES_DSL.md`: no mention of the dropped builds.
-  - `README.md`, `CONTRIBUTING.md`: updates are on the hub's OTA page (was "Settings → Update"); the link-check step named an `npm run lint` this repository does not have; pull requests go to `master`; the web UI's demo hub has twelve devices, not six.
-  - zhac.org, in English and in Ukrainian, and the flasher page: a hub install takes about four minutes (was "about two", from before the flasher went back to 115200 baud), and the closing line says "a few minutes"; the flasher names the OTA page.
-  - The bug report form's example step says "+ Add a device".
 - **Supported devices regenerated** (`supported-devices/`, from embedded-zhc v2026061801-208-g0abd2be): 5,226 device definitions from 436 manufacturers, 8,544 brand and model names across 559 brands (was 4,989, 400, 8,319 and 512, from 2026-09-18). A definition that lists only exact modelID + manufacturerName pairs is now listed (125 of them, such as the DOMRAEM DOM-Z-105P lights, which show all six models, and many Candeo, Heiman, Adurosmart, Müller Licht and Shelly lights and sensors): each brand page shows `model from manufacturer` per pair, and `devices.json` gets a `fingerprints` field that the device search at `supported-devices/index.html` shows and searches. The Tuya TS0219 entry is gone, Tongou is now Chayo, and 65 definitions, mostly Tuya and Moes, were merged into others or moved by the parity rounds since September, and the eight stand-alone soil sensor definitions (such as `TS0601__TZE200_myd45weu`) joined `TS0601_soil`, which now lists all nine manufacturers.
 - **Offline after an hour (mains) or 48 hours (battery)** (firmware rule, owner 2026-11-27): `MQTT_API.md`, `HOME_ASSISTANT.md`, `RULES_DSL.md`, `WS_API.md` and `FEATURES.md` (Z15, R7a) say a mains device is offline once it has sent nothing for an hour with its availability ping unanswered, and a battery device once it has sent nothing for 48 hours (was 30 seconds after an unanswered ping, and 25 hours in Home Assistant). Only routers not on battery and devices on single-phase mains are pinged; a command nothing reached counts as an unanswered ping, not as offline at once; `Offline#<device>` fires for battery devices too.
 - **`CONTRIBUTING.md`: a device definition can be changed directly** (owner 2026-11-27): definitions are ordinary C++, a pull request may change one under `generated/` too, and the maintainer moves it to a hand-kept file so the next import from z2m keeps the change (was: add a hand-written definition and repoint `registry.cpp`).
@@ -73,8 +113,3 @@ All notable changes to **zhac-docs** are documented in this file.
 - **Full backup and restore** (`REST_API.md`, `openapi.yaml`, `FEATURES.md` WC10): `POST /api/backup/full` and `POST /api/backup/restore` on the wired builds, the file's encryption, the restore's checks and error codes, and `tools/zhac_backup.py` for a computer or a USB restore.
 - **Hub GPIO control** (`RULES_DSL.md`, `LUA_API.md`): the rule actions `gpio.set`, `gpio.toggle` and `pwm.set` (with an inputs-as-trigger example), and the Lua functions `zhac.gpio_write`, `zhac.gpio_toggle`, `zhac.gpio_read`, `zhac.pwm_write`, `zhac.adc_read` and `zhac.ws_write`. Only pins configured in Settings › I/O can be used.
 - **`GPIO.md`**: configuring hub pins, the pins each board offers, the Hub I/O device, and wiring notes (3.3 V logic, current, relays, buttons, ADC range, WS2812 power and data level).
-
-### Fixed
-
-- **zhac.org counted 457 brands where the supported-devices list says 436 manufacturers.** `flash/build-site.sh` counted every spelling of a vendor name ("SONOFF" and "Sonoff" as two); it now counts them as the list does.
-- **Flasher: hub installs no longer fail on Linux with a CH343 USB-serial chip** (the ESP32-P4-NANO's USB-UART port). The page switched to 921600 baud by reopening the serial port; the CH343 reset the board on reopen, and the write then stopped with "Serial data stream stopped". The flasher now stays at 115200 baud, so a hub install takes about four minutes instead of two.
