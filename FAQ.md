@@ -146,7 +146,9 @@ each release lists checksums, but images are not signed. Install only from the O
 or the project's own releases page.
 
 **What if I flash the board again?** With **Erase the whole flash first** unticked in the
-browser flasher, devices, rules and settings stay.
+browser flasher, devices, rules and settings stay. That is also how a hub installed before
+December 2026 gets the larger firmware slots, once, when an update asks for it
+([details](TROUBLESHOOTING.md#the-flash-layout)).
 
 **Is there a backup?** Two kinds, under Settings → Backup. The **full backup** is the whole
 hub in one password-encrypted file: the Zigbee network with its keys, devices, rules, scripts,

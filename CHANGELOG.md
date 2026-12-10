@@ -4,6 +4,15 @@ All notable changes to **zhac-docs** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **TROUBLESHOOTING: the flash layout** (7 MB firmware slots since 2026-12), the "does not fit this hub's
+  6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
+  backups restoring without their Lua scripts. FAQ points to it.
+
+### Changed
+- **LUA_API: the script editor** is a plain field with highlighting, line numbers and the hub's syntax check;
+  no completions. The scripts partition moved (704 KB at 0xF50000) and old scripts are copied over once.
+
 Docs for the Zigbee2MQTT parity release.
 
 ### Summary

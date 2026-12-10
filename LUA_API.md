@@ -70,7 +70,10 @@ one-way link into them via the `zhac.*` module.
 **Storage.** SPIFFS partition labelled `scripts`, mounted at
 `/scripts`. Filenames are `<name>.lua`. Writes are atomic (`tmp`
 file + rename). Mount is lazy and idempotent — the first call to any
-`lua_script_cache_*` function mounts + format-on-empty.
+`lua_script_cache_*` function mounts + format-on-empty. The partition is
+704 KB at 0xF50000 since the 7 MB firmware slots (2026-12; 2 MB at 0xC20000
+before): on the first boot after a hub moves to that layout the old scripts
+are copied over (`lua_script_migrate.cpp`).
 Implementation: `zhac-components/components/lua_engine/src/lua_script_cache.cpp`.
 
 ---
@@ -961,9 +964,11 @@ The Scripts tab lives at `#scripts` in the Preact SPA
 5. **Run** — **Run** calls `script.run`, fire-and-forget.
 6. **Apply** — reloads every stored script (`script.reload`), no restart.
 
-The editor is CodeMirror 6 (`www-spa/src/components/LuaEditor.jsx`): Lua
-highlighting, completions for the `zhac.*` module, and a syntax check as
-you type (`script.check`; REST `…/check` for a long source). Runtime errors
+The editor (`www-spa/src/components/LuaEditor.jsx`) is a plain text field
+with Lua highlighting and line numbers; the hub checks the syntax shortly
+after you stop typing (`script.check`; REST `…/check` for a long source) and
+the editor marks the line. Tab indents; Esc, then Tab, leaves the field.
+There are no completions: the **Help** tab lists the `zhac.*` functions. Runtime errors
 go to the hub's log; the Log page polls `logs.get` every 5 s to show them.
 
 ---

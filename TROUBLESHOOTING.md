@@ -139,6 +139,13 @@ address, writes nothing, and restarts on its current firmware. Use the release's
 full-flash `zhac-wired-<board>-<tag>.bin` image, which is for the browser flasher. If it was the
 right file, the connection dropped at the start: start the update again.
 
+**"The image (… MB) does not fit this hub's 6.00 MB firmware slot."** Hubs installed before
+December 2026 have 6 MB firmware slots; newer firmware may need the 7 MB ones. Reinstall once
+with the [browser flasher](https://zhac.org/flash/), **Erase the whole flash first** unticked:
+the Zigbee network, devices, rules, settings and sign-in stay, and the hub copies your Lua
+scripts to their new place on its first start. After that, network updates work again. See
+[the flash layout](#the-flash-layout).
+
 **"The last update was undone."** The new firmware never became healthy within ten minutes,
 so the hub went back to the previous version by itself. The reason on the OTA page says which
 check failed. *Zigbee radio not ready* after an update means the radio image needs updating
@@ -204,6 +211,8 @@ network keys, so keep it and its password safe.
   other way round.
 - **"The hub is still checking its last firmware update: wait a few minutes."** A restore
   waits until the update's trial is over.
+- **A full backup from before the 7 MB firmware slots** restores everything but the Lua
+  scripts (their storage has another size now); the hub keeps the scripts it has.
 
 **The plain backup** holds device names, rules, scripts, collections and their members. It does
 not hold the Zigbee network (its keys and the devices' membership), the admin password or the
@@ -211,6 +220,24 @@ API token. After an erase or on a new board, pair every device again and then re
 names and rules attach by device address, so they come back as each device rejoins.
 
 **Ordinary firmware update**: nothing to do; devices, rules, scripts and settings stay.
+
+## The flash layout
+
+Both boards have 16 MB of flash. Since December 2026:
+
+| Part | Address | Size | Holds |
+|---|---|---|---|
+| nvs | 0xD000 | 64 KB | settings, sign-in |
+| ota_0, ota_1 | 0x20000, 0x720000 | 7 MB each | the firmware and the web UI, two slots for safe updates |
+| zb_storage | 0xE20000 | 128 KB | the Zigbee network and its keys |
+| zhac_data | 0xE40000 | 1 MB | devices, their last values, rules |
+| coredump | 0xF40000 | 64 KB | the last crash report |
+| scripts | 0xF50000 | 704 KB | Lua scripts |
+
+Hubs installed earlier have 6 MB firmware slots and the scripts at 0xC20000 (2 MB). The
+browser flasher with **Erase the whole flash first** unticked writes only the boot loader,
+this table and the firmware, so it moves a hub to the new layout and keeps everything else;
+the scripts are copied over on the first start.
 
 ## Where the details are
 
