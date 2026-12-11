@@ -10,6 +10,8 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Changed
+- **Supported devices regenerated** from embedded-zhc v2026121101 (SONOFF + MiBoxer parity): 5,451 definitions
+  (was 5,448) from 458 manufacturers, 9,061 brand and model names (was 9,036) across 591 brands (was 590).
 - **LUA_API: the script editor** is a plain field with highlighting, line numbers and the hub's syntax check;
   no completions. The scripts partition moved (704 KB at 0xF50000) and old scripts are copied over once.
 
