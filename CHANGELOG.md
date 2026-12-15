@@ -12,9 +12,9 @@ All notable changes to **zhac-docs** are documented in this file.
 ### Changed
 - **Supported devices regenerated** from embedded-zhc v2026121101 (SONOFF + MiBoxer parity): 5,451 definitions
   (was 5,448) from 458 manufacturers, 9,061 brand and model names (was 9,036) across 591 brands (was 590).
-- **Supported devices regenerated** after the Tuya parity round, and every model is now listed once: definitions
+- **Supported devices regenerated** after the Tuya parity and settings-access rounds, and every model is now listed once: definitions
   that share a model name are merged (their IDs and manufacturer names together), so the brand pages no longer
-  repeat a model. 4,970 definitions from 489 manufacturers, 5,974 brand and model names across 619 brands.
+  repeat a model. 4,971 definitions from 489 manufacturers, 5,975 brand and model names across 619 brands.
 - **LUA_API: the script editor** is a plain field with highlighting, line numbers and the hub's syntax check;
   no completions. The scripts partition moved (704 KB at 0xF50000) and old scripts are copied over once.
 
