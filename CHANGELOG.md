@@ -10,6 +10,8 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Changed
+- **REST_API: full restore** — `scripts` of another size is left out, not refused, and the reply says
+  `"scripts_skipped": true`.
 - **REST_API: writing a full backup over USB** takes the target hub's partition table
   (`zhac_backup.py decrypt FILE DIR --table table.bin`): copies of the tool from before 2026-12-16 printed fixed
   offsets that put the scripts into the second firmware slot of a hub with 7 MB slots.

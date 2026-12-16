@@ -571,9 +571,11 @@ bytes (u16, little-endian), the password (UTF-8), then the file.
 
 The hub checks the file (format, partitions and sizes, firmware version, the
 password) before it writes anything. Its NVS partitions (`nvs`, `zb_storage`,
-`zhac_data`) may be larger than the backup's, never smaller, and `scripts` must
-be the same size: a backup of a hub installed before 2026-10-25 (16 KB
-`zb_storage`) restores onto a newly flashed one (128 KB), not the other way.
+`zhac_data`) may be larger than the backup's, never smaller: a backup of a hub
+installed before 2026-10-25 (16 KB `zb_storage`) restores onto a newly flashed
+one (128 KB), not the other way. `scripts` of another size is left out (a
+backup of the 6 MB-slot layout carries 2 MB, a hub with 7 MB slots has 704 KB):
+the hub keeps its own scripts, and the reply says `"scripts_skipped": true`.
 It then decrypts it into the idle firmware slot, checking the whole file's
 tag. On `200` `{"ok": true}` it restarts and writes the backup over its
 storage before anything opens it; the restored
