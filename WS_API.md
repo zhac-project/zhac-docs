@@ -122,7 +122,8 @@ deadlines in `zhac-components/components/ws_server/`.
 - `system.restart` answers, then restarts the hub.
 - `system.storage_reset` erases the device store and the settings (partitions `zhac_data` and
   `nvs`) and restarts the hub. The Zigbee network (`zb_storage`), the coordinator's address and
-  the scripts stay.
+  the scripts stay. It is not a hand-over: before giving a hub away, erase the whole flash with
+  the browser flasher (**Erase the whole flash first**), then install it again.
 
 ### Network
 

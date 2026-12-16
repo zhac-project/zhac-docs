@@ -593,7 +593,12 @@ tag. On `200` `{"ok": true}` it restarts and writes the backup over its
 storage before anything opens it; the restored
 network then sends above every frame counter the old hub used. Keep the hub
 the backup came from switched off for good. Sign-in, the password and the API
-token come from the backup.
+token come from the backup. Once the storage holds the backup, the decrypted
+copy in the idle slot is erased (its short header stays: the frame counter
+target). A restart cut while the hub writes its storage starts over at the
+next boot, three boots at most; if the copy has gone bad meanwhile, or the
+flash keeps failing, the hub starts anyway and `start_failure` says the
+storage may be part old, part restored: restore a backup again.
 
 **Errors:** `400 not_a_backup`, `400 password_length`, `400 wrong_password`,
 `400 incomplete`, `400 damaged` (nothing armed, storage kept),
