@@ -312,7 +312,8 @@ Each output has a kind, which depends on what the device offers:
 - **Checked and sent again.** After a command to a `state` output (a relay, a valve) or an `alarm`
   output (a Tuya siren) the hub waits for the device to report the value it was told. If it does not,
   the hub sends the same command again after 15 seconds, 60 seconds and 5 minutes, then gives up;
-  with the 60-second one it sends you a notification that the device has not confirmed. A `warning`
+  for an alarm's start, the 60-second one also sends you a notification that the device has not
+  confirmed (a stop is sent again quietly). A `warning`
   output (an IAS siren) reports nothing back: the hub sends its command again only when the hub
   itself could not send it. A newer command for the device takes the place of a waiting one, and a
   disarm stops the alarm's commands from being sent again.
