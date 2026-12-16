@@ -85,6 +85,11 @@ values at once sends one message with all its values. With discovery **off** the
 it is not (see the note below) and the per-key topics hold the last values instead. A removed
 device's retained state is cleared.
 
+The hub publishes at QoS 0. A state that could not go out (the broker away, the hub's queue full)
+is sent again later, and after every connect to the broker, the first one included, the hub sends
+every device's state once, two at a time with the next reports or pings, so the broker catches up
+with what changed while it was away.
+
 Button presses (`action`) and codes typed on a keypad (`action_code`) are momentary: each goes out
 at once in a message of its own, with the state and never retained; the retained state never
 carries them.
