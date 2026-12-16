@@ -123,6 +123,11 @@ The rule behind it: a late Off is better than a device left on, and an unexpecte
 worse than a missed one. A command that was being resent when the hub went down is sent again; a
 stale On is dropped.
 
+An "On for" is in the hub's flash before the device is switched on, so a restart right after it
+still brings the Off. If the hub cannot save it, it switches nothing on and answers "the hub could
+not save the timer: nothing sent, try again". A timer you set while the hub is still waiting after
+a restart runs on time; only the saved timers wait for the clock.
+
 ## Which devices get timers
 
 - Zigbee devices with a plain on / off switch (the `state` value) that are powered from the mains, and
