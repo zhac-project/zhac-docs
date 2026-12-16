@@ -159,7 +159,11 @@ persisted and applied at once, and `GET /api/status` reports it as `ntp_server` 
 `clock_set`. A host with spaces, quotes or over 63 characters is rejected.
 
 **Response:** `{"ok": true}` — takes effect immediately without reboot. A body that does not
-parse, or a setting that could not be saved, answers `400 bad settings`.
+parse, a value the hub refuses, or a setting that could not be saved answers `400 bad settings`.
+Every value is checked before any is applied, so a refused value (a timezone that is not a POSIX
+string, an NTP host with a space, an MQTT root topic with `+` or `#`, a certificate pin that is not
+64 hex digits, a field too long) changes nothing. A save that fails after other fields were applied
+still answers 400; read the settings back to see what holds.
 
 #### `POST /api/token/rotate`
 
