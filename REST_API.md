@@ -102,10 +102,12 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 
 - `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
   timers (an event subscription or a task, e.g. `alarm: task not started`). Until a restart clears it
-  those do not run. A firmware on trial with it is undone like one whose storage or radio fails.
+  those do not run. A firmware on trial with it is undone like one whose storage or radio fails, when
+  everything started on the firmware before it.
 - `ota_state` is `pending` while a freshly updated firmware is on trial and `verified` once the
   hub has kept it; `ota_rollback_reason` appears only after an update was undone and says which
-  check failed (storage, web server or radio). See the zhac-wired-core README, "Updates".
+  check failed (storage, web server, radio, or a rules, alarm or timer start that worked before the
+  update). See the zhac-wired-core README, "Updates".
 - `ota_store_unconfirmed: true` appears while the device store's move could not be marked final
   (storage full?); the hub retries, backing off to once an hour, and keeps the old copy on `nvs`
   until then. A restart or a newer update meanwhile keeps what was saved since, as long as `nvs`
