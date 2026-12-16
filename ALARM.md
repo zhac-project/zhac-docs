@@ -15,11 +15,11 @@ happen goes in your own rules or scripts.
 
 > **Not a certified alarm.** This is a home-automation alarm, not a certified intrusion alarm or a
 > life-safety system. Keep standalone smoke, CO and gas detectors that sound on their own, and do not
-> rely on the hub alone where a missed alarm can hurt people or property. Today the hub sends each
-> output its command once when an alarm starts: it does not yet check that the valve closed or the
-> siren sounded, nor send the command again, so a command lost on the radio leaves the output as it
-> was. A sensor report lost on the radio is not seen either. Test your profiles now and then, and see
-> [Limits](#limits).
+> rely on the hub alone where a missed alarm can hurt people or property. The hub checks that a valve,
+> a relay or a Tuya siren reports what it was told, and sends the command again if not (see
+> [Outputs](#outputs)), but a device out of reach stays as it was, and an IAS siren reports nothing
+> back. A sensor report lost on the radio is not seen either. Test your profiles now and then, and
+> see [Limits](#limits).
 
 Up to 8 profiles. Each has a **class**: `intrusion`, `fire`, `water`, `gas` or `other`. Intrusion
 profiles replace each other (one is armed at a time, like the away, home and night modes of
@@ -309,6 +309,13 @@ Each output has a kind, which depends on what the device offers:
   still sounds.
 - Saving the settings checks that each output's device has something to set for its kind: a smoke
   sensor's `alarm` is only a reading, and is refused as an output of kind `alarm`.
+- **Checked and sent again.** After a command to a `state` output (a relay, a valve) or an `alarm`
+  output (a Tuya siren) the hub waits for the device to report the value it was told. If it does not,
+  the hub sends the same command again after 15 seconds, 60 seconds and 5 minutes, then gives up;
+  with the 60-second one it sends you a notification that the device has not confirmed. A `warning`
+  output (an IAS siren) reports nothing back: the hub sends its command again only when the hub
+  itself could not send it. A newer command for the device takes the place of a waiting one, and a
+  disarm stops the alarm's commands from being sent again.
 
 ## Keypads
 
@@ -540,10 +547,10 @@ profiles.
 
 ## Limits
 
-What the hub does not do (yet): it does not confirm that an output did what it was told, nor retry
-it; it cannot see a report that never reached it; while it is off or restarting it neither watches
-nor sounds. A siren or valve that matters should also work on its own (a siren's own trigger, a
-leak valve with its own sensor).
+What the hub cannot do: make a device out of reach act, see a report that never reached it, or know
+that an IAS siren sounds (it reports nothing back); while the hub is off or restarting it neither
+watches nor sounds. A siren or valve that matters should also work on its own (a siren's own
+trigger, a leak valve with its own sensor).
 
 | | |
 |---|---|
