@@ -10,6 +10,9 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Changed
+- **REST_API: writing a full backup over USB** takes the target hub's partition table
+  (`zhac_backup.py decrypt FILE DIR --table table.bin`): copies of the tool from before 2026-12-16 printed fixed
+  offsets that put the scripts into the second firmware slot of a hub with 7 MB slots.
 - **Supported devices regenerated** from embedded-zhc v2026121101 (SONOFF + MiBoxer parity): 5,451 definitions
   (was 5,448) from 458 manufacturers, 9,061 brand and model names (was 9,036) across 591 brands (was 590).
 - **Supported devices regenerated** after the Tuya parity and settings-access rounds, and every model is now listed once: definitions

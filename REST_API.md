@@ -539,8 +539,13 @@ file. Use a password you use nowhere else, on a network you trust.
 `GET /api/status` reports `"full_backup": true` on firmware
 that has these routes. Both run for seconds, during which the hub's other web
 requests wait. `tools/zhac_backup.py` (zhac-wired-core repository) reads, decrypts and
-makes the same files on a computer; `decrypt` also prints the `esptool`
-command that writes the partitions back over USB.
+makes the same files on a computer. To write them onto a hub over USB, read that
+hub's partition table first (`esptool --port PORT read-flash 0xC000 0xC00 table.bin`)
+and give it to `decrypt FILE DIR --table table.bin`: it prints the `esptool`
+command with that hub's own offsets, because hubs differ (6 MB or 7 MB firmware
+slots). Copies of the tool from before 2026-12-16 printed fixed offsets that, on a
+hub with 7 MB slots, write the scripts into the second firmware slot: do not run a
+command an older copy printed.
 
 #### `POST /api/backup/full`
 Download a full backup. **Auth required.** `Content-Type: application/json`.
