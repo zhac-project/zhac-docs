@@ -10,6 +10,8 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Changed
+- **REST_API: `start_failure`** in status (rules, alarm or device timers that did not start; a firmware on trial
+  with it is undone).
 - **REST_API: full restore** — `scripts` of another size is left out, not refused, and the reply says
   `"scripts_skipped": true`.
 - **REST_API: writing a full backup over USB** takes the target hub's partition table

@@ -96,10 +96,13 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `device_count`, `synced` |
 | MQTT | `mqtt_connected`, `mqtt_active`, `mqtt_root_topic`, `mqtt_tls_pin`, `mqtt_cleartext_credentials`, `log_mqtt_enabled`, `metrics_enabled`, `metrics_mqtt_enabled`, `metrics_mqtt_interval_s` |
 | Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server` |
-| Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error` |
+| Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
 | Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error` |
 | Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `scripts_held`, `ws_clients` |
 
+- `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
+  timers (an event subscription or a task, e.g. `alarm: task not started`). Until a restart clears it
+  those do not run. A firmware on trial with it is undone like one whose storage or radio fails.
 - `ota_state` is `pending` while a freshly updated firmware is on trial and `verified` once the
   hub has kept it; `ota_rollback_reason` appears only after an update was undone and says which
   check failed (storage, web server or radio). See the zhac-wired-core README, "Updates".
