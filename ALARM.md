@@ -13,6 +13,14 @@ you a notification. You set it all up on the hub page under **Safety**. Then you
 each profile from that page, a keypad, a button, a rule or a Lua script. Anything else that should
 happen goes in your own rules or scripts.
 
+> **Not a certified alarm.** This is a home-automation alarm, not a certified intrusion alarm or a
+> life-safety system. Keep standalone smoke, CO and gas detectors that sound on their own, and do not
+> rely on the hub alone where a missed alarm can hurt people or property. Today the hub sends each
+> output its command once when an alarm starts: it does not yet check that the valve closed or the
+> siren sounded, nor send the command again, so a command lost on the radio leaves the output as it
+> was. A sensor report lost on the radio is not seen either. Test your profiles now and then, and see
+> [Limits](#limits).
+
 Up to 8 profiles. Each has a **class**: `intrusion`, `fire`, `water`, `gas` or `other`. Intrusion
 profiles replace each other (one is armed at a time, like the away, home and night modes of
 v2026112401). Every other profile runs beside them, on its own.
@@ -531,6 +539,11 @@ profiles.
   those outputs off once more.
 
 ## Limits
+
+What the hub does not do (yet): it does not confirm that an output did what it was told, nor retry
+it; it cannot see a report that never reached it; while it is off or restarting it neither watches
+nor sounds. A siren or valve that matters should also work on its own (a siren's own trigger, a
+leak valve with its own sensor).
 
 | | |
 |---|---|

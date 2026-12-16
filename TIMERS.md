@@ -24,6 +24,11 @@ The hub implements these timers, not the device. They work on a device's on / of
 relay, a wall switch, a light), whatever the device itself can or cannot do; nothing is stored on the
 device.
 
+So they need the hub: while it is off nothing is switched (an Off that came due meanwhile is sent when
+it is back, see [After a restart or an update](#after-a-restart-or-an-update)), and a timer set in the
+very second before a power cut can be lost. For a load that must never stay on (a heater, a pump), also
+use the device's own countdown if it has one.
+
 ## The Timers tab
 
 Open the device's page and its **Timers** tab, next to **States**. The tab shows only on devices that can have timers.

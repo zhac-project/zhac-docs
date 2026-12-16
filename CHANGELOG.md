@@ -10,6 +10,9 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Changed
+- **ALARM, TIMERS: what they are not** (review 2026-12-16): the alarm is a home-automation alarm, not a certified
+  or life-safety one (keep standalone detectors; outputs are sent once, unconfirmed, for now); hub timers need the
+  hub, so a load that must never stay on also wants the device's own countdown.
 - **LUA_API: `os.clock()` and `zhac.millis()`** — `os.clock()` is seconds since boot on both boards (a 32-bit
   float, coarser with uptime); `zhac.millis()` turns negative after ~24.9 days, its deltas stay right: the interval
   clock. (It said "rolls over at ~49 days".)
