@@ -456,9 +456,11 @@ Source: `l_zhac_log` at `zhac_lua_module.cpp`.
 
 ### 5.2 `zhac.millis() → integer`
 
-Monotonic milliseconds since boot. Derived from `esp_timer_get_time()
-/ 1000`. Rolls over at ~49 days if firmware stays up that long; for
-shorter intervals use the delta between two calls.
+Monotonic milliseconds since boot, from `esp_timer_get_time() / 1000`,
+as a 32-bit integer (the hub's Lua uses 32-bit numbers): it turns
+negative after ~24.9 days of uptime and repeats every ~49.7 days. The
+difference between two calls (`zhac.millis() - t0`) stays right across
+that for any interval under ~24.8 days: measure intervals this way.
 
 **Example.**
 
@@ -861,7 +863,11 @@ The usual base library (`type`, `tostring`, `pairs`, `ipairs`,
 `select`, `pcall`, `xpcall`, `error`, `assert`, `next`, `rawget`,
 `rawset`, `setmetatable`, `getmetatable`, …), plus `table.*`,
 `string.*`, `math.*`, `coroutine.*`. `os.time`, `os.clock`,
-`os.date`, `os.difftime` stay. `debug.traceback` stays.
+`os.date`, `os.difftime` stay. `debug.traceback` stays. `os.clock()`
+is seconds since boot on the monotonic clock, the same on both boards
+(it stood still on the P4 boards before 2026-12-16). It is a 32-bit
+float, so its steps grow with uptime: about 8 ms after a day, 1/16 s
+after a week, 1/4 s after a month. Time intervals with `zhac.millis()`.
 
 ### 6.4 Replaced
 

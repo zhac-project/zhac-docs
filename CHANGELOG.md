@@ -10,6 +10,9 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Changed
+- **LUA_API: `os.clock()` and `zhac.millis()`** — `os.clock()` is seconds since boot on both boards (a 32-bit
+  float, coarser with uptime); `zhac.millis()` turns negative after ~24.9 days, its deltas stay right: the interval
+  clock. (It said "rolls over at ~49 days".)
 - **REST_API: `start_failure`** in status (rules, alarm or device timers that did not start; a firmware on trial
   with it is undone).
 - **REST_API: full restore** — `scripts` of another size is left out, not refused, and the reply says
