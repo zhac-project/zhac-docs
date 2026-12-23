@@ -404,20 +404,24 @@ On, Off and Toggle reach the members (one groupcast or one command each):
 but a boolean is refused (`400 enabled must be true or false`). See [RULES_DSL.md](RULES_DSL.md).
 
 **Response:** `{"ok": true, "id": <new id>, "enabled": <bool>}`. A rule the parser refuses answers
-`400 {"ok": false, "err": "<parser message>"}`; no `dsl`, `400 missing dsl`.
+`400 {"ok": false, "err": "<parser message>"}`; no `dsl`, `400 missing dsl`. A rule the hub could not
+write to its flash is refused the same way, and is not kept.
 
 #### `PUT /api/rules/<id>`
 
 Replace a rule's name and text: `{"name": "…", "dsl": "…"}`. **Response:** `{"ok": true}`; the
-parser's refusal as above.
+parser's refusal as above. When the hub could not write the change to its flash it answers `400` with that
+reason: the change works until the next restart, and the hub keeps trying to save it. The same goes for
+the two routes below, with `500`.
 
 #### `DELETE /api/rules/<id>`
 
-**Response:** `{"ok": true}`; `404 rule not found`.
+**Response:** `{"ok": true}`; `404 rule not found`; `500` with the reason when the change was not saved.
 
 #### `POST /api/rules/<id>/enable`
 
-Switch a rule on or off: `{"enabled": false}`. **Response:** `{"ok": true}`; `404 rule not found`.
+Switch a rule on or off: `{"enabled": false}`. **Response:** `{"ok": true}`; `404 rule not found`; `500`
+with the reason when the change was not saved.
 
 ---
 

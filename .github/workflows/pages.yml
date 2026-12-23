@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 24
       - name: Test the flasher
-        run: node --test flash/test/handoff.test.mjs
+        run: node --test flash/test/*.test.mjs
       - name: Build the site
         env:
           GH_TOKEN: ${{ github.token }}

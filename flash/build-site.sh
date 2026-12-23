@@ -61,7 +61,7 @@ cp "$HERE/../supported-devices/index.html" "$HERE/../supported-devices/devices.j
 NL=$'\n'
 build_entry() {   # <chip> <spec> <parts-json>
     local min max
-    IFS=: read -r _ min max <<<"$2"
+    IFS=: read -r _ min max _ <<<"$2"
     if [ -n "$min" ]; then
         printf '    { "chipFamily": "%s", "minRevision": %s, "maxRevision": %s, "parts": [%s] }' "$1" "$min" "$max" "$3"
     else
@@ -111,8 +111,11 @@ publish() {
 # Parts, not the merged image: the merged file pads the gap between partition
 # table and otadata with 0xFF, and that gap is NVS (devices, rules, password,
 # settings) -- writing it at 0x0 wiped everything. Four regions, nothing else.
+# A spec with a fourth field, <prefix>:<min>:<max>:<app-prefix>, writes
+# <app-prefix>-<tag>-app.bin in place of the hub app: a one-off tool built for the
+# hub's own partition table, started by the hub's own bootloader.
 publish_parts() {
-    local repo=$1 chip=$2 manifest=$3 name=$4 tag dir spec prefix f ok entries=""
+    local repo=$1 chip=$2 manifest=$3 name=$4 tag dir spec prefix app f ok entries=""
     shift 4
     if ! tag=$(gh release view --repo "$ORG/$repo" --json tagName -q .tagName 2>/dev/null); then
         echo "skip $manifest: $repo has no release"; return 0
@@ -120,10 +123,11 @@ publish_parts() {
     dir="$OUT/flash/firmware/$repo"
     mkdir -p "$dir"
     for spec in "$@"; do
-        prefix=${spec%%:*}; ok=1
-        for f in bootloader partition-table otadata ota; do
-            if ! gh release download "$tag" --repo "$ORG/$repo" --pattern "${prefix}-${tag}-${f}.bin" --dir "$dir" --clobber 2>/dev/null; then
-                echo "     $manifest: $repo $tag has no ${prefix}-${tag}-${f}.bin"; ok=0; break
+        IFS=: read -r prefix _ _ app <<<"$spec"; ok=1
+        if [ -n "$app" ]; then app="$app-$tag-app.bin"; else app="$prefix-$tag-ota.bin"; fi
+        for f in "$prefix-$tag"-{bootloader,partition-table,otadata}.bin "$app"; do
+            if ! gh release download "$tag" --repo "$ORG/$repo" --pattern "$f" --dir "$dir" --clobber 2>/dev/null; then
+                echo "     $manifest: $repo $tag has no $f"; ok=0; break
             fi
         done
         [ "$ok" = 1 ] || continue
@@ -131,7 +135,7 @@ publish_parts() {
         { \"path\": \"firmware/$repo/${prefix}-${tag}-bootloader.bin\",      \"offset\": 8192 },
         { \"path\": \"firmware/$repo/${prefix}-${tag}-partition-table.bin\", \"offset\": 49152 },
         { \"path\": \"firmware/$repo/${prefix}-${tag}-otadata.bin\",         \"offset\": 118784 },
-        { \"path\": \"firmware/$repo/${prefix}-${tag}-ota.bin\",             \"offset\": 131072 } ")"
+        { \"path\": \"firmware/$repo/$app\", \"offset\": 131072 } ")"
     done
     [ -n "$entries" ] || { echo "skip $manifest: $repo $tag has none of $*"; return 0; }
     write_manifest "$manifest" "$name" "$tag" 0 "$entries"
@@ -141,9 +145,10 @@ publish_parts() {
 publish_parts zhac-wired-core ESP32-S31 manifest-wired-s31.json "ZHAC hub (ESP32-S31 Function-CoreBoard)" zhac-wired-s31
 publish_parts zhac-wired-core ESP32-P4  manifest-wired-p4.json  "ZHAC wired (ESP32-P4)" \
     zhac-wired-p4-rev1x:0:199 zhac-wired-p4-rev3x:301:399
-# One-time C6 radio installer for a fresh Guition M3-DEV (no JP1 wiring): OTA-writes
-# ot_rcp onto the module's C6 over the SDIO pins it shares with the P4. Merged image,
-# offset 0; skipped gracefully if the release predates it (see publish()).
-publish zhac-wired-core ESP32-P4 manifest-rcp-installer-p4.json "ZHAC Zigbee radio installer (Guition P4, one-time)" 0 \
-    "zhac-c6-rcp-installer-p4-rev1x-*[0-9].bin:0:199" "zhac-c6-rcp-installer-p4-rev3x-*[0-9].bin:301:399"
+# One-time C6 radio installer (no JP1 wiring): OTA-writes ot_rcp onto the module's C6
+# over the SDIO pins it shares with the P4. It takes the hub's place in the first app
+# slot until step 2 puts the hub back; a hub that runs already keeps its devices and
+# settings (it was the merged image at 0, which wiped them).
+publish_parts zhac-wired-core ESP32-P4 manifest-rcp-installer-p4.json "ZHAC Zigbee radio installer (ESP32-P4, one-time)" \
+    zhac-wired-p4-rev1x:0:199:zhac-c6-rcp-installer-p4-rev1x zhac-wired-p4-rev3x:301:399:zhac-c6-rcp-installer-p4-rev3x
 publish zhac-wired-core ESP32-C6 manifest-rcp-c6.json "ZHAC Zigbee radio (ESP32-C6 ot_rcp)" 0 "zhac-rcp-c6-*[0-9].bin"

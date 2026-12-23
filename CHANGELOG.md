@@ -9,7 +9,15 @@ All notable changes to **zhac-docs** are documented in this file.
   6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
   backups restoring without their Lua scripts. FAQ points to it.
 
+### Fixed
+- **Flasher: "Install the Zigbee radio" no longer wipes a hub that is already set up.** On the ESP32-P4 boards that button
+  wrote one image over the whole start of the flash, the area with the paired devices, rules, password and settings
+  included. It now writes only the firmware regions, as the hub's own button does, and no longer offers to erase the flash.
+  The page says to finish with step 2, which puts the hub back.
+
 ### Changed
+- **WS_API: `device.renamed` and `attr.removed` in the event catalogue**, and `device.added` carries the whole
+  `device.list` row. **REST_API: a rule the hub could not write to its flash** is an error now, with the reason.
 - **ALARM, TIMERS: what they are not** (review 2026-12-16): the alarm is a home-automation alarm, not a certified
   or life-safety one (keep standalone detectors; outputs are sent once, unconfirmed, for now); hub timers need the
   hub, so a load that must never stay on also wants the device's own countdown.
