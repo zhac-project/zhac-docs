@@ -87,11 +87,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
        link already wired on the board, so there is nothing else to connect. It takes
        about a minute; once it has run, this board does not need it again — go straight to
        step 2 from now on.</p>
-    <zhac-install-button manifest="manifest-rcp-installer-p4.json"></zhac-install-button>
+    <p>On a board that already runs the hub, its devices, rules and settings stay. The hub itself
+       is replaced until you do step 2, so always finish with step 2.</p>
+    <zhac-install-button manifest="manifest-rcp-installer-p4.json" no-erase></zhac-install-button>
 
     <h3>2. Install the hub</h3>
     <p>Plug in Ethernet before you press the button. When it is done, this page shows a link to
        your hub, and a QR code once the hub reports its address on the cable.</p>
+    <p>Leave the erase box unticked and the devices, rules and settings of a hub stay: only the
+       firmware regions are written.</p>
     <zhac-install-button manifest="manifest-wired-p4.json" handoff="150"></zhac-install-button>
 
     <details>

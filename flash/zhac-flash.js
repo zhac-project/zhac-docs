@@ -49,6 +49,7 @@ const STYLE = `
            background:var(--accent, #1f6fd1); color:#fff; cursor:pointer; }
   button[disabled] { opacity:.55; cursor:default; }
   label { display:block; margin:8px 0 0; font-size:.95em; }
+  [hidden] { display:none !important; }
   progress { width:100%; height:10px; margin:10px 0 4px; }
   .status { font-size:.95em; margin:6px 0 0; }
   .err { color:#b42318; }
@@ -89,6 +90,7 @@ class ZhacInstallButton extends HTMLElement {
   connectedCallback() {
     const btn = this.$("button");
     btn.textContent = this.getAttribute("label") || "Install";
+    this.$("label").hidden = this.hasAttribute("no-erase");   // a hidden box stays unticked
     if (!("serial" in navigator)) {
       btn.disabled = true;
       this.say("Your browser has no Web Serial. Use Chrome or Edge on a desktop (not iOS).", "err");
