@@ -143,9 +143,9 @@ Sole scripting runtime since 2026-04-21 (Berry removed — see `docs/plans/2026-
 | L14 | `zhac.on_mqtt(topic, fn)` — MQTT handler | ✅ | Dispatch via `EventBus::MQTT_MSG` |
 | L15 | `zhac.on_boot(fn)` — one-shot at firmware boot | ✅ | Dispatch via `EventBus::CTRL_BOOT` |
 | L16 | Curated libraries behind Kconfig: `cjson`, `lpeg`, `miniz` | ⚠️ | Hooks shipped, sources vendored per flag — default `n` |
-| L17 | Prometheus metrics (`zhac_p4_lua_*`) — heap, peak, live coroutines, errors, yields | ✅ | `metric_registry.def` |
+| L17 | Internal counters — heap, peak, live coroutines, errors, yields | ⚠️ | A developer option of the firmware build, off by default (`CONFIG_METRICS_ENABLED`); no page or API shows them |
 | L18 | ZCL_RAW capture from Lua | 🔲 | Deferred; use MQTT bridge meanwhile |
-| L19 | Direct ZDO bind/unbind / group membership from Lua | 🔲 | Use the Bind tab (WebSocket `device.bind`) or `POST /api/group/cmd` |
+| L19 | Direct ZDO bind/unbind / group membership from Lua | 🔲 | Use the WebSocket command `device.bind` or `POST /api/group/cmd` |
 | L20 | Persistent KV store accessible from Lua | 🔲 | Planned alongside §7.2 |
 
 ---

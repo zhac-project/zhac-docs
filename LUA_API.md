@@ -205,8 +205,8 @@ in a script emits `I (...) lua: hi` on the serial console.
 
 ### 3.4 Observability
 
-Metrics exported via `metric_registry.def` (Prometheus scrape prefix
-`zhac_p4_lua_*`):
+Counters for your own firmware build: off by default
+(`CONFIG_METRICS_ENABLED`), and no page or API shows them.
 
 | Metric | Kind | Meaning |
 |--------|------|---------|
@@ -1355,8 +1355,7 @@ surface.
 ### 12.1 Not exposed from Lua
 
 - **ZDO bind / unbind.** `zhac_lua_module.cpp` exports no such
-  function. Use the WebSocket `device.bind` command (the device page's
-  Bind tab) instead.
+  function. Use the WebSocket `device.bind` command instead.
 - **Group multicast.** No `zhac.group_*` functions. Use REST
   `POST /api/group/cmd` or script multiple per-device
   `zhac.set_attr` calls.
