@@ -16,6 +16,11 @@ All notable changes to **zhac-docs** are documented in this file.
   The page says to finish with step 2, which puts the hub back.
 
 ### Changed
+- **RULES_DSL, AUTOMATION_EXAMPLES: rules the hub refuses** instead of saving something that never runs: one rule per
+  entry, what a schedule may hold (Sunday is 0), timers 1 to 8 in milliseconds. A rule timer is lost at a restart, `off_in`
+  is not.
+- **ALARM: a silent sensor is named when the alarm is armed**, and a removed one no longer blocks arming.
+- **WS_API: `device.bind`** has only the hub as target; commands no hub has are gone from the cloud control list.
 - **WS_API: `device.renamed` and `attr.removed` in the event catalogue**, and `device.added` carries the whole
   `device.list` row. **REST_API: a rule the hub could not write to its flash** is an error now, with the reason.
 - **ALARM, TIMERS: what they are not** (review 2026-12-16): the alarm is a home-automation alarm, not a certified

@@ -244,6 +244,9 @@ The timer keys are not in `exposes`.
   Groups tab). `device.groups.add` / `device.groups.remove {ieee, gid, ep}` put an endpoint
   (default 1) into group `gid` (1–65535) or take it out; `device.groups.refresh {ieee, ep}` reads
   the device's own list again.
+- `device.bind` takes `{ieee, src_ep, cluster, unbind?}` and makes the device report that cluster to the hub, or stop
+  with `unbind: true`. The hub is the only target: a request with another address in `dst_ieee` answers
+  `a device can be bound only to the hub`.
 - `device.bind` and `device.groups.add` / `remove` / `refresh` answer when the device did, up to
   about 10 seconds later; the hub keeps serving other requests meanwhile. They go out one at a
   time. With one running and four waiting, another is answered at once with
@@ -353,8 +356,8 @@ The cloud relay runs the same commands as this socket, with the limits below. Th
 
 | Level | The hub page says | The cloud can |
 |---|---|---|
-| `view` | View only — the cloud shows states | Read: `status.get`, `alerts.get`, `device.list`, `device.get`, `device.groups.list`, `group.list`, `group.get`, `rule.list`, `rules.status`, `wifi.status`, `wifi.scan`, `zigbee.permit_join.status`, `uplink.get`, `rainmaker.status`, `device.rainmaker.list` |
-| `devices` | Devices — the cloud can switch devices | Also control devices and groups: `device.attr.set`, `group.cmd`, `device.rename`, `device.bind`, `device.options.set`, `device.reinterview`, `device.configure`, `device.groups.add`, `device.groups.remove`, `device.groups.refresh`, `group.create`, `group.update`, `group.delete`, `rainmaker.assoc.set`, `device.rainmaker.add`, `device.rainmaker.remove` |
+| `view` | View only — the cloud shows states | Read: `status.get`, `alerts.get`, `device.list`, `device.get`, `device.groups.list`, `group.list`, `group.get`, `rule.list`, `rules.status`, `wifi.status`, `wifi.scan`, `zigbee.permit_join.status`, `uplink.get` |
+| `devices` | Devices — the cloud can switch devices | Also control devices and groups: `device.attr.set`, `group.cmd`, `device.rename`, `device.bind`, `device.options.set`, `device.reinterview`, `device.configure`, `device.groups.add`, `device.groups.remove`, `device.groups.refresh`, `group.create`, `group.update`, `group.delete` |
 | `full` | Devices and rules — the cloud can also change rules, open pairing and read logs and scripts | Also store, change and run rules (`rule.create`, `rule.update`, `rule.enable`, `rule.delete`, `rule.run`, `rule.check`), open the join window (`zigbee.permit_join`), read logs (`logs.get`, `diagnostics.unhandled.get`), and list, read, check and delete scripts (`script.list`, `script.read`, `script.check`, `script.delete`, `script.part`). Writing, running and reloading Lua and `system.restart` also need the script switch below |
 
 - **Default.** A hub that has no `remote_level` when this firmware first starts gets `full` once if a cloud token is already stored (a hub that was linked keeps working), otherwise `view`. A new hub, a hub after a storage reset and a hub linked to the cloud only later start at `view`: raise the level on the hub page before the cloud can switch a light. The migration runs once; a later start never sets the level again.
