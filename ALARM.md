@@ -261,7 +261,8 @@ event `Event#alarm_arm_failed_<id>` (also `Event#alarm_arm_failed`).
 Arming is not refused for a sensor the hub does not hear (a dead battery), but you are told, also when the
 profile does not notify when it is armed: "Armed (Away), but Front door is offline", or "… Front door and 2
 more are offline". A battery sensor counts as offline after 48 hours without a word, a mains one after an hour
-and an unanswered ping, so a battery that died this morning is not named yet.
+and an unanswered ping, so a battery that died this morning is not named yet. For an hour after a restart a
+silent mains sensor may not be named either.
 
 A sensor removed from the hub does not refuse an arm for the open state it had last. Its row stays in the
 settings, and it is named as offline, until you take it out there.

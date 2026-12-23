@@ -637,6 +637,7 @@ common ones:
 | `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |
-| `unexpected '…': names and values here are one word, without spaces` | A word too many in an action, most often a device name with a space: rename the device or use its IEEE address |
+| `unexpected '…': names and values here are one word, without spaces` | A word too many in an action, most often a device name with a space: rename the device or use its IEEE address. Or text behind a trigger's value (`>25 C`) |
+| `Event#: name missing`, `Mqtt#: name missing`, `event: name missing`, `publish: topic missing`, `zigbee.set: value missing` | A part of the trigger or action was left out |
 
 A rule saved by an older version that would be refused now stays stored and listed as it was.

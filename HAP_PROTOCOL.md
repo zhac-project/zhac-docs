@@ -17,7 +17,7 @@ rides HAP.
 
 > **Normative spec:** this page is the platform-level overview. The byte-exact,
 > authoritative wire format is the `hap_protocol` component README:
-> [`zhac-components/components/hap_protocol/README.md`](https://github.com/zhac-project/zhac-components/blob/master/components/hap_protocol/README.md).
+> [`zhac-components/components/hap_protocol/README.md`](https://github.com/zhac-project/zhac-components/blob/v2026061503/components/hap_protocol/README.md).
 > It is the only host-buildable codec and the source of truth for framing, CRCs,
 > and offsets. When this overview and that README disagree, the README wins.
 
@@ -95,7 +95,7 @@ Direction: **S3→P4** commands the engine; **P4→S3** reports state/results.
 | Logs | LOG_LINE `80` | P4 log forwarding into the S3 `/api/logs` ring |
 
 Exact per-message payload shapes are documented at the `HapMsgType` enum in
-[`hap_protocol.h`](https://github.com/zhac-project/zhac-components/blob/master/components/hap_protocol/include/hap_protocol.h)
+[`hap_protocol.h`](https://github.com/zhac-project/zhac-components/blob/v2026061503/components/hap_protocol/include/hap_protocol.h)
 and at the handlers in `zhac-main-core/main/hap_dispatch.cpp` (P4) /
 `zhac-net-core/main/hap_bridge.cpp` (S3).
 
