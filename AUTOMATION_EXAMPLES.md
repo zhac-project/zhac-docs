@@ -891,11 +891,11 @@ Accurate attribute keys per device class (from the ZHC exposes). Enum values
 (e.g. `system_mode`) are device-specific — check the device's expose in the Web
 UI. Numeric temperatures/setpoints are stored ×100.
 
-**Cover / blinds** (`position` 0–100, `state`):
+**Cover / blinds** (`position` 0–100, `state`) — open on weekdays at 07:00, close at 21:30:
 
 ```
-ON Time#Cron=0 0 7 * * 1-5 DO zigbee.set bedroom_blind position 100 ENDON   # open, weekdays 07:00
-ON Time#Cron=0 30 21 * * *  DO zigbee.set bedroom_blind position 0   ENDON   # close 21:30
+ON Time#Cron=0 0 7 * * 1-5 DO zigbee.set bedroom_blind position 100 ENDON
+ON Time#Cron=0 30 21 * * *  DO zigbee.set bedroom_blind position 0   ENDON
 ON goodnight#action="hold"    DO zigbee.set bedroom_blind position 0   ENDON
 ```
 
@@ -918,12 +918,13 @@ zhac.on_cron("0 0 6 * * *", function()
 end)
 ```
 
-**Thermostat / TRV** (`setpoint` ×100, `local_temperature` ×100, `system_mode`):
+**Thermostat / TRV** (`setpoint` ×100, `local_temperature` ×100, `system_mode`) — 21.00 °C in the morning,
+17.00 °C at night, off while the balcony door is open (check the `system_mode` values of your device):
 
 ```
-ON Time#Cron=0 0 6 * * *  DO zigbee.set living_trv setpoint 2100 ENDON   # 21.00 °C morning
-ON Time#Cron=0 0 23 * * * DO zigbee.set living_trv setpoint 1700 ENDON   # 17.00 °C night
-ON balcony_door#contact=1 DO zigbee.set living_trv system_mode 0 ENDON   # window open → off (check enum)
+ON Time#Cron=0 0 6 * * *  DO zigbee.set living_trv setpoint 2100 ENDON
+ON Time#Cron=0 0 23 * * * DO zigbee.set living_trv setpoint 1700 ENDON
+ON balcony_door#contact=1 DO zigbee.set living_trv system_mode 0 ENDON
 ```
 
 **Metering plug** (`state`, `power` W, `energy` kWh) — "washer done" from power:
@@ -946,11 +947,11 @@ zhac.on_attr_change(PLUG, "power", function(_, _, w)
 end)
 ```
 
-**Door lock** (`lock_state` / `state`):
+**Door lock** (`lock_state` / `state`) — tell when it is locked, lock it at 23:00:
 
 ```
 ON front_lock#lock_state=1 DO publish zhac/front_door locked ; event arrived_home ENDON
-ON Time#Cron=0 0 23 * * *  DO zigbee.set front_lock state 1 ENDON            # auto-lock 23:00
+ON Time#Cron=0 0 23 * * *  DO zigbee.set front_lock state 1 ENDON
 ```
 
 **Water-leak safety** (`water_leak`) → close the valve, sound the siren, alert

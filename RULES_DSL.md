@@ -48,6 +48,8 @@ ON <trigger> DO <action> [; <action> ...] ENDON
 - Everything between `DO` and `ENDON` is one or more **actions**, separated by `;`.
 - Maximum **4 actions** per rule.
 - Whitespace around tokens is ignored.
+- **One rule per entry.** A second `ON … ENDON`, a comment or any other text after `ENDON` is refused; a
+  save used to take it and run only the first rule.
 
 ---
 
@@ -157,9 +159,11 @@ ON System#Boot DO zigbee.set all_lights state 0 ENDON
 ON Time#Cron=<expr> DO ... ENDON
 ```
 
-`<expr>` is a cron expression: `sec min hour mday month wday`
+`<expr>` is a cron expression: `sec min hour mday month wday` (five fields, without `sec`, run at second 0).
 
-Fields support: single values, `*` (any), and comma-separated lists.
+A field is a number, `*` (any), a range `1-5`, a step `*/10` or `8-18/2`, or a list of numbers and ranges
+separated by commas. The weekday is 0-6 with **Sunday 0**, not 7. Names (`MON`, `@daily`) are not known. A save refuses a schedule the hub
+cannot read.
 
 ```
 ON Time#Cron=0 0 7 * * 1-5 DO zigbee.set bedroom_blinds position 100 ENDON
@@ -192,7 +196,8 @@ ON Event#motion_detected DO zigbee.set hallway_light state 1 ENDON
 ON Rules#Timer=<n> DO ... ENDON
 ```
 
-Fires when timer `n` expires (set via the `timer` action). `n` is a timer index (1–8).
+Fires when timer `n` expires (set via the `timer` action). `n` is a timer index (1–8). A restart of the hub
+loses a running timer: see [`timer`](#timer-index-ms).
 
 ```
 ON Rules#Timer=1 DO zigbee.set hallway_light state 0 ENDON
@@ -442,12 +447,15 @@ The `<value>` of `zigbee.set` and the `<payload>` of `publish` accept, besides a
 - **An integer expression over `%value%`** — evaluated when the rule fires:
 
 ```
-ON motion#occupancy   DO zigbee.set lamp state %value%            ENDON   # passthrough
-ON door#contact       DO zigbee.set lamp state !%value%           ENDON   # invert: open=1 → off
-ON sensor#illuminance DO zigbee.set lamp brightness %value%/4     ENDON   # scale
+ON motion#occupancy   DO zigbee.set lamp state %value%               ENDON
+ON door#contact       DO zigbee.set lamp state !%value%              ENDON
+ON sensor#illuminance DO zigbee.set lamp brightness %value%/4        ENDON
 ON sensor#lux         DO zigbee.set lamp brightness (%value%*10)/3+5 ENDON
-ON room#temperature   DO publish home/temp/c %value%/100          ENDON   # ×100 float → whole units
+ON room#temperature   DO publish home/temp/c %value%/100             ENDON
 ```
+
+The first passes the value through, the second inverts it (open = 1 → off), the third and fourth scale it, the
+last turns the ×100 value into whole degrees.
 
 Expression rules:
 
@@ -475,7 +483,12 @@ event lights_off
 Set a countdown timer. When it expires, fires `ON Rules#Timer=<index>`. Setting a timer that
 is already counting starts it again with the new time. `<ms>` = `0` **stops** the timer
 without firing it, as Tasmota's `RuleTimer<n> 0` does (stopping a timer that is not counting
-does nothing). The eight timers (1–8) are shared by all rules.
+does nothing). The eight timers (1–8) are shared by all rules. `<ms>` is digits only, up to 4294967295 (about
+49 days).
+
+**A restart of the hub (an update, a power cut) loses a running timer**, and what it was to switch off stays
+on. To switch a device off later, use its `off_in` key instead ([TIMERS.md](TIMERS.md)): the hub keeps that
+one in flash.
 
 ```
 timer 1 30000
@@ -548,16 +561,19 @@ wired (S31, P4 + C6) firmware; the rule objects from `rule.list`, `GET /api/rule
 ### Motion sensor → light on, off 5 minutes after the motion stops
 
 ```
-ON motion sensor#occupancy=1 DO zigbee.set hallway_light state 1 ; timer 1 0 ENDON
-ON motion sensor#occupancy=0 DO timer 1 300000 ENDON
-ON Rules#Timer=1 DO zigbee.set hallway_light state 0 ENDON
+ON motion sensor#occupancy=1 DO zigbee.set hallway_light state 1 ; zigbee.set hallway_light off_in 0 ENDON
+ON motion sensor#occupancy=0 DO zigbee.set hallway_light off_in 5 ENDON
 ```
 
-Each rule takes one change of `occupancy`: motion starts → light on, and the off-timer is
-stopped if it was counting; motion stops → the timer starts; 5 minutes later with no new motion
-→ light off. A sensor that never reports "no motion" itself gets `occupancy=0` from the hub's
-no motion interval (see "What changed" at the top). The Rules page's "Light on with motion"
-recipe builds these three rules.
+These are two rules, each saved as its own entry. Each takes one change of `occupancy`: motion starts → light
+on, and a waiting switch-off is cancelled; motion stops → the hub switches the light off in 5 minutes. A
+sensor that never reports "no motion" itself gets `occupancy=0` from the hub's no motion interval (see "What
+changed" at the top). `off_in` survives a restart of the hub; it needs a mains-powered light with a plain
+on / off `state` ([TIMERS.md](TIMERS.md)). The Rules page's "Light on with motion" recipe builds these two
+rules.
+
+For anything else than switching a device off, a rule timer does it: `timer 1 300000` in the second rule,
+`timer 1 0` in the first, and a third rule `ON Rules#Timer=1 DO … ENDON`. A restart loses that one.
 
 The same with the hub's **no motion since** (wired hub; set Devices → the sensor → Options →
 "No motion since (s)" to 300 first):
@@ -611,13 +627,16 @@ ON Event#all_lights_off DO zigbee.set kitchen state 0 ; zigbee.set living_room s
 
 ## Error Codes
 
-When `POST /api/rules` fails, the response contains a parse error. Common causes:
+A rule that cannot run is not saved; the page, `POST /api/rules` and `rule.check` answer with the reason. The
+common ones:
 
 | Error | Cause |
 |-------|-------|
-| `ERR_NO_ON` | DSL does not start with `ON ` |
-| `ERR_NO_DO` | Missing ` DO ` keyword |
-| `ERR_NO_ENDON` | Missing `ENDON` at end |
-| `ERR_BAD_TRIGGER` | Trigger string not recognized |
-| `ERR_BAD_ACTION` | Action verb not recognized or malformed |
-| `ERR_TOO_MANY_ACTIONS` | More than 4 actions separated by `;` |
+| `rule must start with ON`, `missing DO`, `missing ENDON` | The rule's frame is not complete |
+| `one rule per entry: remove what follows ENDON` | A second rule, a comment or other text after `ENDON` |
+| `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
+| `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
+| `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |
+| `unexpected '…': names and values here are one word, without spaces` | A word too many in an action, most often a device name with a space: rename the device or use its IEEE address |
+
+A rule saved by an older version that would be refused now stays stored and listed as it was.
