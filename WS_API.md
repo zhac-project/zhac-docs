@@ -537,7 +537,9 @@ link is up, to the cloud, which gets the bare payload.
 | `attr.changed` | a device reported a value | `{ieee, key, value, nwk, ep, cluster, attr_id, ts?}`: `ts` in epoch seconds, absent while the hub's clock is unset. A keypad PIN (`action_code`, `pin_code`) goes to the hub page only, never the cloud |
 | `alarm.changed` | a profile of the alarm changed state, or the config was saved | the `alarm.get` status without `config` (see [Safety](#safety)) |
 | `attr.bulk` | a device answered again after a silence, or went offline (silent too long) | `[{ieee, last_seen?, offline, attrs: {}}]` |
-| `device.added` | a device joined | `{ieee, friendly, name}` |
+| `attr.removed` | the hub dropped a stored value: after a re-interview, or when a safety profile or a Hub I/O pin was deleted or renamed | `{ieee, key}` |
+| `device.added` | a device joined, came back or was interviewed again | the device's `device.list` row; `offline`, `local` and `weak` are there only when they are so |
+| `device.renamed` | a device got another name | the device's `device.list` row, with the new name |
 | `device.removed` | a device left the network | `{ieee}` |
 | `group.added` / `group.updated` | a collection was created or changed | the collection, as `group.get` answers it |
 | `group.deleted` | a collection was deleted | `{id}` |

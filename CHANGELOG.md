@@ -16,6 +16,8 @@ All notable changes to **zhac-docs** are documented in this file.
   The page says to finish with step 2, which puts the hub back.
 
 ### Changed
+- **WS_API: `device.renamed` and `attr.removed` in the event catalogue**, and `device.added` carries the whole
+  `device.list` row. **REST_API: a rule the hub could not write to its flash** is an error now, with the reason.
 - **ALARM, TIMERS: what they are not** (review 2026-12-16): the alarm is a home-automation alarm, not a certified
   or life-safety one (keep standalone detectors; outputs are sent once, unconfirmed, for now); hub timers need the
   hub, so a load that must never stay on also wants the device's own countdown.
