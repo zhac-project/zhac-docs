@@ -256,6 +256,17 @@ A keypad, a button, a rule, Lua, MQTT or Home Assistant cannot force. When an ar
 is refused, the hub tells you: a notification ("Not armed (Away): Bathroom window is open") and the
 event `Event#alarm_arm_failed_<id>` (also `Event#alarm_arm_failed`).
 
+### A sensor that is silent, or removed
+
+Arming is not refused for a sensor the hub does not hear (a dead battery), but you are told, also when the
+profile does not notify when it is armed: "Armed (Away), but Front door is offline", or "… Front door and 2
+more are offline". A battery sensor counts as offline after 48 hours without a word, a mains one after an hour
+and an unanswered ping, so a battery that died this morning is not named yet. For an hour after a restart a
+silent mains sensor may not be named either.
+
+A sensor removed from the hub does not refuse an arm for the open state it had last. Its row stays in the
+settings, and it is named as offline, until you take it out there.
+
 ### A sensor that stays active
 
 A contact or hazard sensor that is still open or active when its alarm ends does not start a new
@@ -353,6 +364,8 @@ them under **Keypads and codes** on the Safety page.
   - An alarm always notifies; it does not depend on "Notify when it is armed or disarmed".
 - **An arm refused for open doors or windows** (see above): "Not armed (Away): Bathroom window is
   open", or "Not armed (Away): Bathroom window and 2 more are open".
+- **Armed with a silent sensor** (see [above](#a-sensor-that-is-silent-or-removed)): "Armed (Away), but Front
+  door is offline", whatever "Notify when it is armed or disarmed" says.
 - **Armed and disarmed**, for a profile that has "Notify when it is armed or disarmed" ticked:
   "Armed (Night)" when the profile reaches armed (after the arm delay, if there is one), and
   "Disarmed (Fire)" when a disarm really changed the state. The return to `armed` after the alarm

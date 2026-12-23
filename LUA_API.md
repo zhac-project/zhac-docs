@@ -93,7 +93,6 @@ SPIFFS /scripts/<name>.lua   (atomic tmp+rename)
        │
        ▼  lua_engine_load_all() on boot, lua_engine_reload() on Apply
        │  luaL_loadbufferx(..., mode="t")
-       │  lua_scheduler_spawn(L)
        ▼
 Top-level coroutine runs; registers on_* handlers
 ```
