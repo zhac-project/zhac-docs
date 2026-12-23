@@ -21,8 +21,8 @@ All notable changes to **zhac-docs** are documented in this file.
   is not.
 - **ALARM: a silent sensor is named when the alarm is armed**, also after a restart, and a removed one no longer blocks arming.
 - **WS_API: `device.bind`** has only the hub as target; commands no hub has are gone from the command lists.
-- **FEATURES, LUA_API:** the internal Lua counters are a build option, off by default, and nothing shows them; the device
-  page has no Bind tab.
+- **REST_API, FEATURES, LUA_API: `GET /metrics`** (Prometheus text) is there only in a firmware built with
+  `CONFIG_METRICS_ENABLED=y`. The device page has no Bind tab.
 - **HAP_PROTOCOL** links to the last version that has the code, which is gone from zhac-components.
 - **WS_API: `device.renamed` and `attr.removed` in the event catalogue**, and `device.added` carries the whole
   `device.list` row. **REST_API: a rule the hub could not write to its flash** is an error now, with the reason.
