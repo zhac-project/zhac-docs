@@ -278,6 +278,20 @@ paths:
                   logs: { type: array, items: { type: string } }
         '500': { $ref: '#/components/responses/Reason' }
 
+  /metrics:
+    get:
+      summary: Internal counters as Prometheus text
+      description: Not in a firmware built with CONFIG_METRICS_ENABLED=n, which opens the web UI here.
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Prometheus text format 0.0.4
+          content:
+            text/plain:
+              schema: { type: string }
+        '404': { description: Metrics is off in Settings }
+        '500': { $ref: '#/components/responses/Reason' }
+
   /api/diagnostics/unhandled:
     get:
       summary: Zigbee messages no device definition handled
