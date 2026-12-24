@@ -205,8 +205,8 @@ in a script emits `I (...) lua: hi` on the serial console.
 
 ### 3.4 Observability
 
-`GET /metrics` shows these as `zhac_lua_*`, in a firmware built with
-`CONFIG_METRICS_ENABLED=y` (off by default).
+`GET /metrics` shows these as `zhac_lua_*`, while Metrics is on in
+Settings → Misc.
 
 | Metric | Kind | Meaning |
 |--------|------|---------|

@@ -281,7 +281,7 @@ paths:
   /metrics:
     get:
       summary: Internal counters as Prometheus text
-      description: Only in a firmware built with CONFIG_METRICS_ENABLED=y; any other opens the web UI here.
+      description: Not in a firmware built with CONFIG_METRICS_ENABLED=n, which opens the web UI here.
       operationId: getMetrics
       responses:
         '200':

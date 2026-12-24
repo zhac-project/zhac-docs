@@ -180,10 +180,9 @@ The hub's recent log lines, oldest first, each prefixed with its time in millise
 
 #### `GET /metrics`
 
-The hub's internal counters as Prometheus text. **Auth required.** Only in a firmware built with
-`CONFIG_METRICS_ENABLED=y` (menuconfig → Component config → Metrics engine; off by default), and only while
-**Metrics** is on in Settings → Misc: otherwise the answer is `404`. In a firmware built without it the address
-opens the web UI, as any unknown page does.
+The hub's internal counters as Prometheus text. **Auth required.** Only while **Metrics** is on in Settings → Misc
+(off by default): otherwise the answer is `404`. A firmware built with `CONFIG_METRICS_ENABLED=n` (menuconfig →
+Component config → Metrics engine) does not have it: the address opens the web UI, as any unknown page does.
 
 Every name starts with `zhac_`: uptime, paired devices, open pages, whether the radio, the network link and MQTT work,
 free memory, decode times (`…_us_*`, microseconds), Zigbee frames, dropped MQTT messages, Lua use.
