@@ -18,6 +18,7 @@ All notable changes to **zhac-docs** are documented in this file.
 ### Changed
 - **LUA_API: a script may run 50 ms between two `zhac.sleep` calls.** The page said there was no limit.
 - **RULES_DSL: schedules in the night the clocks change** run twice or not at all between 02:00 and 04:00.
+- **MQTT_API: the hub publishes `offline` itself** before MQTT is switched off or the broker or root topic changes.
 - **REST_API: a full backup goes onto a new board through the hub's page**, not over USB: lamps and plugs ignore a hub whose
   storage was written over USB.
 - **REST_API, openapi.yaml: the device options `debounce_ms` and `throttle_ms`.**

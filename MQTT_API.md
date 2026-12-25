@@ -39,7 +39,7 @@ Device addresses in topics are the IEEE address as **16 upper-case hex digits wi
 
 | Topic | Direction | Retained | When |
 |---|---|---|---|
-| `<root>/availability` | hub → broker | yes | always: `online` on connect, `offline` as the last will |
+| `<root>/availability` | hub → broker | yes | always: `online` on connect, `offline` as the last will and before the hub leaves the broker |
 | `<root>/devices/<IEEE>/state` | hub → broker | with discovery off | always: the device's full state, once per report |
 | `<root>/devices/<IEEE>/<key>` | hub → broker | yes (except `action`) | discovery on |
 | `<root>/devices/<IEEE>/availability` | hub → broker | yes | discovery on |
@@ -53,7 +53,8 @@ Device addresses in topics are the IEEE address as **16 upper-case hex digits wi
 ## Hub availability
 
 `<root>/availability` is `online` while the hub is connected. The broker publishes `offline` (the
-hub's last will) when the connection drops without a clean goodbye.
+hub's last will) when the connection drops without a clean goodbye. The hub publishes `offline` itself
+before MQTT is switched off and before the broker address or the root topic changes.
 
 ```sh
 mosquitto_sub -h broker.local -t 'zhac/availability' -v
