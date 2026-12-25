@@ -170,6 +170,9 @@ ON Time#Cron=0 0 7 * * 1-5 DO zigbee.set bedroom_blinds position 100 ENDON
 ON Time#Cron=0 30 22 * * * DO zigbee.set all_lights state 0 ENDON
 ```
 
+Schedules are local time. In the night the clocks change, a rule in the hour that is skipped does not run and
+one in the hour that comes twice runs twice: put what must run exactly once outside 02:00-04:00.
+
 Schedules follow the hub's clock, and no ZHAC board has a battery-backed one: the hub sets it
 from the internet (`pool.ntp.org`) after it gets an address. Until then, scheduled rules and
 Lua cron handlers wait rather than fire at the wrong time, and the Rules page says so. A hub

@@ -846,36 +846,42 @@ ON hall_motion#illuminance DO publish zhac/hall/illuminance %value% ENDON
 > `ON hall_motion#occupancy=1 DO script.run "maybe_light" ENDON` (a Lua handler
 > that checks `zhac.get_attr(SENSOR, "illuminance")` first).
 
-**Thermostat weekly schedule.** A programmable TRV exposes its schedule as a
-writable string `program` (e.g. Moes/BHT: four `HH:MM/T.t` set-points per day in
-three groups — `"06:00/20.0 08:00/17.0 …  |  …  |  …"`). HA has no native schedule
-component, so surface it as an editable **`text`** entity (Lua — the string has
-spaces, which the DSL `publish`/`set` can't carry):
+**Thermostat weekly schedule.** Most programmable TRVs keep one writable string per
+day, `schedule_monday` … `schedule_sunday` (`"06:00/20.0 08:00/17.0 …"`). HA has no
+native schedule component, so surface each day as an editable **`text`** entity (Lua —
+the string has spaces, which the DSL `publish`/`set` can't carry):
 
 ```lua
-local TRV = "0x00158D0004040404"
+local TRV  = "0x00158D0004040404"
+local DAYS = { "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday" }
 
-zhac.on_attr_change(TRV, "program", function(_, _, p)
-    zhac.publish("zhac/trv/program", p, 0, true)     -- current schedule (retained)
-end)
-zhac.on_mqtt("zhac/trv/program/set", function(_, payload)
-    zhac.set_attr(TRV, "program", payload)           -- write a new schedule
-end)
+for _, day in ipairs(DAYS) do
+    local key, topic = "schedule_" .. day, "zhac/trv/" .. day
+    zhac.on_attr_change(TRV, key, function(_, _, s)
+        zhac.publish(topic, s, 0, true)              -- current schedule (retained)
+    end)
+    zhac.on_mqtt(topic .. "/set", function(_, payload)
+        zhac.set_attr(TRV, key, payload)             -- write a new schedule
+    end)
+end
 
 zhac.on_boot(function()
-    zhac.publish("homeassistant/text/zhac/trv_program/config", [[{
-      "name":"TRV Schedule","unique_id":"zhac_trv_program",
-      "state_topic":"zhac/trv/program","command_topic":"zhac/trv/program/set",
-      "mode":"text","max":128,
-      "availability_topic":"zhac/availability",
-      "device":{"identifiers":["zhac_bridge"],"name":"ZHAC"}
-    }]], 0, true)
+    for _, day in ipairs(DAYS) do
+        zhac.publish("homeassistant/text/zhac/trv_" .. day .. "/config", string.format([[{
+          "name":"TRV %s","unique_id":"zhac_trv_%s",
+          "state_topic":"zhac/trv/%s","command_topic":"zhac/trv/%s/set",
+          "mode":"text","max":128,
+          "availability_topic":"zhac/availability",
+          "device":{"identifiers":["zhac_bridge"],"name":"ZHAC"}
+        }]], day, day, day, day), 0, true)
+    end
 end)
 ```
 
-> Some TRVs split the week into per-day strings (`schedule_monday` …
-> `schedule_sunday`) instead of one `program` — publish one `text` entity per day
-> in a loop, each on its own `zhac/trv/<day>` topic.
+> The Moes BHT-002 keeps its whole week in one object, `program`, with 36 numbers
+> (`weekdays_p1_hour`, `weekdays_p1_minute`, `weekdays_p1_temperature` …
+> `sunday_p4_temperature`), as in Zigbee2MQTT. That is too long for a `text` entity:
+> edit it on the hub's device page, or send the whole object over MQTT.
 
 **Removing an entity:** publish an empty retained payload to its config topic —
 `zhac.publish("homeassistant/sensor/zhac/living_temp/config", "", 0, true)`.

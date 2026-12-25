@@ -498,7 +498,7 @@ paths:
   /api/device/options/set:
     post:
       summary: Save device options, merged into what is stored
-      description: Also at `POST /api/device/options`. The options are `occupancy_timeout`, `no_occupancy_since` and `transition`. A value out of range changes nothing and answers `500 options apply failed`.
+      description: Also at `POST /api/device/options`. The options are `occupancy_timeout`, `no_occupancy_since`, `debounce_ms`, `throttle_ms` and `transition`. A value out of range changes nothing and answers `500 options apply failed`.
       operationId: postDeviceOptions
       requestBody:
         required: true
@@ -511,6 +511,8 @@ paths:
               properties:
                 ieee: { type: string }
                 transition: { type: number, minimum: 0, maximum: 6553.4, nullable: true, description: "A light's default fade, in seconds (one decimal); null = none" }
+                debounce_ms: { type: integer, minimum: 0, maximum: 3600000, description: "Report a value only after it has been quiet for this many ms; 0 = off" }
+                throttle_ms: { type: integer, minimum: 0, maximum: 3600000, description: "At most one update of a value per this many ms, the last value is held and follows; 0 = off" }
       responses:
         '200':
           description: Saved

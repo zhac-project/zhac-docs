@@ -323,8 +323,10 @@ Save device options; merged into what is stored. Also `POST /api/device/options`
 { "ieee": "0x00158D0001020304", "occupancy_timeout": 120 }
 ```
 
-The options are `occupancy_timeout`, `no_occupancy_since` and `transition` (a light's default fade, seconds
-0–6553.4, one decimal; `null` = none, `{"ieee": "0x00158D0001020304", "transition": 2.5}`); see the WebSocket
+The options are `occupancy_timeout`, `no_occupancy_since`, `debounce_ms`, `throttle_ms` (at most one update of a
+value per this many ms, 0–3600000, 0 = off; the last value is held and follows when the time is up) and
+`transition` (a light's default fade, seconds 0–6553.4, one decimal; `null` = none,
+`{"ieee": "0x00158D0001020304", "transition": 2.5}`); see the WebSocket
 [`device.get`](WS_API.md#devices). **Response:** `{"ok": true}`; `500 options apply failed` (also for a
 value out of range: nothing is changed).
 
