@@ -16,6 +16,13 @@ All notable changes to **zhac-docs** are documented in this file.
   The page says to finish with step 2, which puts the hub back.
 
 ### Changed
+- **LUA_API: a script may run 50 ms between two `zhac.sleep` calls.** The page said there was no limit.
+- **RULES_DSL: schedules in the night the clocks change** run twice or not at all between 02:00 and 04:00.
+- **MQTT_API: the hub publishes `offline` itself** before MQTT is switched off or the broker or root topic changes.
+- **REST_API: a full backup goes onto a new board through the hub's page**, not over USB: lamps and plugs ignore a hub whose
+  storage was written over USB.
+- **REST_API, openapi.yaml: the device options `debounce_ms` and `throttle_ms`.**
+- **AUTOMATION_EXAMPLES: the thermostat schedule example** uses the per-day strings; the Moes BHT-002 keeps its week in one object.
 - **RULES_DSL, AUTOMATION_EXAMPLES: rules the hub refuses** instead of saving something that never runs: one rule per
   entry, what a schedule may hold (Sunday is 0), timers 1 to 8 in milliseconds, no name or value left out. A rule timer is lost at a restart, `off_in`
   is not.

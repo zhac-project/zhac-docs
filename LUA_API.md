@@ -58,9 +58,9 @@ one-way link into them via the `zhac.*` module.
   raises `not enough memory` and unwinds safely. Small (<512 B)
   allocations try internal RAM first; larger go straight to PSRAM.
   See `zhac-components/components/lua_engine/src/lua_alloc.c`.
-- **No global timeout.** A script that doesn't yield can monopolise
-  `TaskLua` indefinitely. There is currently no watchdog kill on
-  long-running scripts — this is called out in §12.
+- **50 ms at a time.** A script that runs for 50 ms without a
+  `zhac.sleep` is stopped with `lua_engine: resume exceeded 50000 us
+  budget` — see §12.2.
 - **Single master state.** One `lua_State*` (`g_L`) shared by the
   whole engine. Individual scripts run as coroutines off this state.
   No per-script VM isolation.
@@ -1372,10 +1372,15 @@ surface.
   message (`zhac.telegram_send`, §5.15) or an MQTT message
   (`zhac.publish`, §5.6) instead.
 
-### 12.2 Not enforced
+### 12.2 Run time and errors
 
-- **No per-script timeout.** A handler that never yields hangs
-  TaskLua until the next reboot.
+- **50 ms between two `zhac.sleep` calls.** All scripts share one task,
+  so a handler (or the top level of a script) that runs longer is
+  stopped with `lua_engine: resume exceeded 50000 us budget` in its last
+  error. `pcall` cannot catch it, and what the handler had not done yet
+  is not done. Split long work: `zhac.sleep(10)` inside the loop starts
+  a new 50 ms. The time `zhac.set_attr` waits for the radio does not
+  count.
 - **No error-rate auto-disable.** An infinitely-crashing handler
   keeps firing; only the error counter bumps.
 - **No script-to-script calls.** Coroutines spawned from different
