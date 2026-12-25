@@ -1379,7 +1379,8 @@ surface.
   stopped with `lua_engine: resume exceeded 50000 us budget` in its last
   error. `pcall` cannot catch it, and what the handler had not done yet
   is not done. Split long work: `zhac.sleep(10)` inside the loop starts
-  a new 50 ms.
+  a new 50 ms. The time `zhac.set_attr` waits for the radio does not
+  count.
 - **No error-rate auto-disable.** An infinitely-crashing handler
   keeps firing; only the error counter bumps.
 - **No script-to-script calls.** Coroutines spawned from different

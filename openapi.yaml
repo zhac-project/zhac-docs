@@ -665,6 +665,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Collection' }
         '404': { description: no such group }
+        '500': { description: "not saved: the hub's storage is full or did not answer" }
 
   /api/group/delete:
     post:
@@ -1045,7 +1046,7 @@ paths:
                   state:           { type: string }
                   connected_since: { type: integer }
                   last_event_at:   { type: integer }
-                  rtt_ms:          { type: integer }
+                  rtt_ms:          { type: integer, description: How long the last sign-in answer of the cloud took }
                   tx_drops:        { type: integer }
                   auth_fails:      { type: integer }
                   log_sent:        { type: integer }

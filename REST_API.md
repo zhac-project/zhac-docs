@@ -387,7 +387,7 @@ Create one: `{"name": "Living Room", "members": [{"ieee": "0x…", "ep": 1}]}` (
 #### `POST /api/group/update`
 
 `{"id": 1, "name": "…", "members": […]}`; a field left out stays. **Response:** the collection;
-`404 no such group`.
+`404 no such group`, or `500 not saved: …` when the hub's storage refused the change.
 
 #### `POST /api/group/delete`
 
@@ -441,8 +441,8 @@ the two routes below, with `500`.
 
 #### `POST /api/rules/<id>/enable`
 
-Switch a rule on or off: `{"enabled": false}`. **Response:** `{"ok": true}`; `404 rule not found`; `500`
-with the reason when the change was not saved.
+Switch a rule on or off: `{"enabled": false}`, a true or false. **Response:** `{"ok": true}`; `400` for
+anything else, such as `1`; `404 rule not found`; `500` with the reason when the change was not saved.
 
 ---
 
@@ -549,7 +549,7 @@ The hub's link to ZHAC Cloud. **Auth required.**
 #### `GET /api/remote/status`
 
 **Response:** `{"enabled", "state", "connected_since", "last_event_at", "rtt_ms", "tx_drops",
-"auth_fails", "log_sent", "log_dropped"}`.
+"auth_fails", "log_sent", "log_dropped"}`. `rtt_ms` is how long the last sign-in answer took.
 
 #### `POST /api/remote/connect`
 
@@ -576,13 +576,11 @@ file. Use a password you use nowhere else, on a network you trust.
 `GET /api/status` reports `"full_backup": true` on firmware
 that has these routes. Both run for seconds, during which the hub's other web
 requests wait. `tools/zhac_backup.py` (zhac-wired-core repository) reads, decrypts and
-makes the same files on a computer. To write them onto a hub over USB, read that
-hub's partition table first (`esptool --port PORT read-flash 0xC000 0xC00 table.bin`)
-and give it to `decrypt FILE DIR --table table.bin`: it prints the `esptool`
-command with that hub's own offsets, because hubs differ (6 MB or 7 MB firmware
-slots). Copies of the tool from before 2026-12-16 printed fixed offsets that, on a
-hub with 7 MB slots, write the scripts into the second firmware slot: do not run a
-command an older copy printed.
+makes the same files on a computer. Do not write the decrypted partitions onto a
+hub over USB, also not with the command an older copy of the tool prints: lamps
+and plugs then ignore the hub, because only the hub's own restore raises the
+network's frame counter. For a new board, flash the firmware and restore the file
+on its page (Settings › Backup).
 
 #### `POST /api/backup/full`
 Download a full backup. **Auth required.** `Content-Type: application/json`.
