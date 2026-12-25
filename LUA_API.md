@@ -342,7 +342,8 @@ end)
 second against the hub's local clock and starts `fn` on a match. A
 5-field expression (`min hour mday month wday`) fires at second 0. Nothing
 fires until the clock is set (NTP or the web UI); a clock jump does not
-replay the skipped seconds. An invalid expression is a Lua error when the
+replay the skipped seconds. What came due while other handlers were
+busy still runs, once each, up to ten minutes late. An invalid expression is a Lua error when the
 script registers it. `zhac.on_cron(fn)` without an expression is ignored
 with a warning (older firmware accepted it and never called it).
 
@@ -1380,7 +1381,7 @@ surface.
   error. `pcall` cannot catch it, and what the handler had not done yet
   is not done. Split long work: `zhac.sleep(10)` inside the loop starts
   a new 50 ms. The time `zhac.set_attr` waits for the radio does not
-  count.
+  count, up to 30 s in all between two sleeps.
 - **No error-rate auto-disable.** An infinitely-crashing handler
   keeps firing; only the error counter bumps.
 - **No script-to-script calls.** Coroutines spawned from different
