@@ -51,6 +51,9 @@ All notable changes to **zhac-docs** are documented in this file.
 - **Supported devices regenerated** after the Tuya parity and settings-access rounds, and every model is now listed once: definitions
   that share a model name are merged (their IDs and manufacturer names together), so the brand pages no longer
   repeat a model. 4,971 definitions from 489 manufacturers, 5,975 brand and model names across 619 brands.
+- **Supported devices regenerated** from embedded-zhc of 2026-12-26: 4,875 definitions from 489 manufacturers, 5,881 brand
+  and model names across 619 brands. Gone are 71 ids no real device reports (61 made-up Tuya names, ten Aqara ids); many
+  Moes models now carry their real name, and Aqara sensors list temperature, humidity, pressure and contact.
 - **LUA_API: the script editor** is a plain field with highlighting, line numbers and the hub's syntax check;
   no completions. The scripts partition moved (704 KB at 0xF50000) and old scripts are copied over once.
 
