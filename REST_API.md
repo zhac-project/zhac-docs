@@ -422,16 +422,17 @@ On, Off and Toggle reach the members (one groupcast or one command each):
 ```
 
 `enabled` is optional (absent or `null`: On). `false` creates the rule Off in one step; anything
-but a boolean is refused (`400 enabled must be true or false`). See [RULES_DSL.md](RULES_DSL.md).
+but a boolean is refused. A request is at most 4 KB (`413` over it). See [RULES_DSL.md](RULES_DSL.md).
 
 **Response:** `{"ok": true, "id": <new id>, "enabled": <bool>}`. A rule the parser refuses answers
-`400 {"ok": false, "err": "<parser message>"}`; no `dsl`, `400 missing dsl`. A rule the hub could not
-write to its flash is refused the same way, and is not kept.
+`400 {"ok": false, "err": "<parser message>"}`, and so do a missing `dsl` and a wrong `enabled`. A rule the
+hub could not write to its flash is refused the same way, and is not kept.
 
 #### `PUT /api/rules/<id>`
 
-Replace a rule's name and text: `{"name": "…", "dsl": "…"}`. **Response:** `{"ok": true}`; the
-parser's refusal as above. When the hub could not write the change to its flash it answers `400` with that
+Replace a rule's name and text: `{"name": "…", "dsl": "…", "base": "…"}`. `base` is optional: the SHA-256
+(hex) of the text you opened; when the stored text is another one by now, the answer is `409` with `err`
+`changed` and nothing is written. **Response:** `{"ok": true}`; the parser's refusal as above. When the hub could not write the change to its flash it answers `400` with that
 reason: the change works until the next restart, and the hub keeps trying to save it. The same goes for
 the two routes below, with `500`.
 
@@ -467,7 +468,8 @@ source, no JSON wrapper.
 **Response:** `{"ok": true}`. A body over 16,384 bytes is answered `413`, one that does not arrive
 in full `408` (timeout) or `400`, and a chunked upload (`Transfer-Encoding` without
 `Content-Length`) `411`; the stored script is kept in each case. `500 write failed` when it could
-not be stored.
+not be stored, `500 the hub keeps at most 16 scripts` for one more than that. The text is stored as it
+is: use `/check` first to know whether it compiles.
 
 #### `DELETE /api/scripts/<name>`
 
