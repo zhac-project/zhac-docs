@@ -5,6 +5,8 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Rules at sunrise and sunset**: RULES_DSL (`Time#Sunrise`, `Time#Sunset`, minutes before or after), LUA_API (`zhac.sun()`),
+  REST_API and openapi (`location`, `sunrise`, `sunset`).
 - **WS_API, REST_API: a new Zigbee network key or another channel without pairing the devices again**
   (`zigbee.settings.set`, the status fields `zigbee_channel`, `zigbee_change`, `zigbee_key_old`, `token_old`).
 - **`HUBS.md`: events between hubs in one network.** Setting up a group, the rules on both sides, what happens when a hub does
