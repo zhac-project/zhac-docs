@@ -479,7 +479,8 @@ Yield the current coroutine for approximately `ms` milliseconds. See
 
 **Failure modes.**
 
-- Called outside a coroutine: raises `zhac.sleep must be called from a coroutine`.
+- Called outside a coroutine, or inside a callback of `string.gsub` or `table.sort`: raises
+  `zhac.sleep must be called from a coroutine`.
 - Negative delay: raises `zhac.sleep: negative delay`.
 - Out of registry refs: raises `zhac.sleep: out of registry`.
 - Timer pool exhausted: raises `zhac.sleep: timer pool exhausted`.
@@ -860,7 +861,8 @@ if zhac.sound_playing() == "beep" then zhac.sound_stop("beep") end
 ### 5.28 `zhac.http_get(url [, opts]) → status, body, err`
 
 Ask a web server and wait for the answer. The script pauses as in `zhac.sleep`; the others go on. Call it from a coroutine
-(any handler is one).
+(any handler is one), not from inside a callback of `string.gsub` or `table.sort`, nor from the top level of a script that
+another one loads with `require`: Lua cannot wait there and the call raises an error.
 
 The host has to be on the list in **Settings › Misc** (`http_allow`, empty on a new hub).
 
