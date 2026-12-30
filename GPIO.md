@@ -51,6 +51,11 @@ again on another GPIO.
 lists them as `adc_pins`. Readings are millivolts on the P4 (calibrated) and raw counts
 (0–4095) on the S31, whose IDF release has no ADC calibration yet; `adc_unit` says which.
 
+**ESP32-P4 chips before v3:** the ADC is also the chip's source of random numbers. With an `adc` pin in
+use the hub makes weaker keys and tokens. It then refuses a new Zigbee network key and marks a new API
+token. Remove the pin and restart the hub first, change the key or the admin password, then add the pin
+again. Chips from v3 on and the ESP32-S31 have a second source.
+
 Limits: 8 PWM pins at most, using at most 4 different frequencies. Each strip takes one RMT
 channel (the S31 status LED takes one too); a strip that finds none shows the error on its row.
 
