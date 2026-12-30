@@ -188,7 +188,7 @@ ON Time#Sunrise[+<minutes>|-<minutes>] DO ... ENDON
 ON Time#Sunset[+<minutes>|-<minutes>] DO ... ENDON
 ```
 
-Fires once a day at that minute, or up to 720 minutes before (`-`) or after (`+`) it. No spaces: `Time#Sunset-30`.
+Fires once a day at that minute, or up to 720 minutes before (`-`) or after (`+`) it. `Time#Sunset - 30` with spaces is the same.
 
 ```
 ON Time#Sunset DO zigbee.set porch_light state 1 ENDON
@@ -659,7 +659,7 @@ common ones:
 |-------|-------|
 | `rule must start with ON`, `missing DO`, `missing ENDON` | The rule's frame is not complete |
 | `one rule per entry: remove what follows ENDON` | A second rule, a comment or other text after `ENDON` |
-| `Time#Sunrise, Time#Sunset: +minutes or -minutes may follow, up to 720` | Something else behind the word, a space, or more than 720 minutes |
+| `Time#Sunrise, Time#Sunset: +minutes or -minutes may follow, up to 720` | Something else behind the word, or more than 720 minutes |
 | `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |
