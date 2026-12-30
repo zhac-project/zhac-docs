@@ -470,6 +470,31 @@ publish home/temp/c %value%/100
 The topic is under the hub's root topic: `publish home/status online` goes out as `zhac/home/status`. A leading `/` leaves the
 root out: `publish /home/status online` goes out as `home/status`.
 
+### `http.get <url>`, `http.post <url> [<body>]`
+
+Send a request to a server, for example a device or a home server on your network.
+
+```
+ON Event#gate_open     DO http.get http://192.168.1.60/relay/0?turn=on ENDON
+ON door#contact        DO http.post http://nas.lan:8080/hook {"door": "%value%"} ENDON
+ON Mqtt#home/note      DO http.post https://example.com/log?from=hub %value% ENDON
+```
+
+- The host has to be on the list in **Settings › Misc** (`http_allow`, empty on a new hub); a rule with another host is not
+  saved, and a rule whose host was taken off the list later fails when it runs.
+- `url` is `http://` or `https://`, a name or an IPv4 address, at most 255 characters, no spaces and no `user:password@`. For
+  https the hub checks the server's certificate against the public authorities.
+- `body` is the rest of the action as it is written, spaces included, up to the next `;` or `ENDON`, so it can hold neither.
+  It is sent as JSON when it starts with `{` or `[`, else as plain text.
+- `%value%` in either is replaced by the trigger value: percent-encoded in the address, escaped for a string in a JSON body, as it
+  is in other text. Expressions such as `%value%/100` are not worked out here.
+- The rule does not wait for the answer and cannot use it; a script can, see `zhac.http_get` in
+  [LUA_API.md](LUA_API.md#528-zhachttp_geturl--opts--status-body-err). The hub gives up after 10 seconds and does not try again. A request that found no
+  server, or an answer of 400 or more, is a line in the log with the host only, never the address or the body.
+- One request runs at a time and four more can wait; one more is dropped, and the rule's last skip reads `action_error:http.get`.
+- A redirect of `http.get` is followed up to three times, only to hosts on the list and never from https to http. A `http.post` is not sent
+  on.
+
 ### Value substitution & expressions
 
 The `<value>` of `zigbee.set` and the `<payload>` of `publish` accept, besides a literal:
@@ -684,6 +709,7 @@ common ones:
 | `rule must start with ON`, `missing DO`, `missing ENDON` | The rule's frame is not complete |
 | `one rule per entry: remove what follows ENDON` | A second rule, a comment or other text after `ENDON` |
 | `Time#Sunrise, Time#Sunset: +minutes or -minutes may follow, up to 720` | Something else behind the word, a space, or more than 720 minutes |
+| `host '…' is not allowed: add it in Settings > Misc` | `http.get` or `http.post` to a host that is not on the list |
 | `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |

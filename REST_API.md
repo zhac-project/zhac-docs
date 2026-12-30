@@ -98,7 +98,7 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server`, `location`, `sunrise`, `sunset` |
 | Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
 | Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error`, `token_old` |
-| Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `scripts_held`, `ws_clients` |
+| Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `http_allow`, `scripts_held`, `ws_clients` |
 
 - `token_old` (only when true) and `zigbee_key_old` say that the API token and the Zigbee network key
   were made by an older version, whose random numbers could be guessed. A changed admin password makes
@@ -142,7 +142,7 @@ WebSocket `settings.set` takes the same object (one code path, `system_apply_set
 
 Fields: `broker_url`, `mqtt_enabled`, `mqtt_client_id`, `mqtt_root_topic`, `mqtt_tls_pin`,
 `ha_discovery`, `ha_prefix` (MQTT and Home Assistant discovery, kept in NVS); `ntp_server`,
-`timezone`, `location`; `auth_enabled`, `ap_disabled`; `metrics_enabled`, `metrics_mqtt_enabled`,
+`timezone`, `location`; `http_allow`; `auth_enabled`, `ap_disabled`; `metrics_enabled`, `metrics_mqtt_enabled`,
 `metrics_mqtt_interval_s`; `log_mqtt_enabled` / `log_mqtt_level` and `log_ws_enabled` /
 `log_ws_level` (log lines to MQTT and to the hub's sockets until the next restart; the level is
 the least severe one sent, `E`, `W`, `I`, `D` or `V`); `remote_scripts`, `remote_level` (`"view"`, `"devices"` or `"full"`), `remote_alarm`, `log_to_cloud` (the cloud link: what the
@@ -170,6 +170,11 @@ between them (`"50.45,30.52"`; south and west are negative), or an empty string 
 kilometre, and never writes it to the log. `GET /api/status` reports it to signed-in callers on the local network only, as `location` (`""`: not set),
 with today's `sunrise` and `sunset` as `HH:MM` in the hub's time. Those two are absent without a location or a set clock, and on days when the
 sun does not rise or set.
+
+`http_allow` lists the hosts that rules (`http.get`, `http.post`) and scripts (`zhac.http_*`) may call: names or IPv4 addresses with
+commas or spaces between them, at most 255 characters. `nas.lan` allows every port, `nas.lan:8080` that one, `*.example.com` every name
+under it but not `example.com`, `*` every host. An empty string, as on a new hub, allows none. Only the hub's own page and API change it: the cloud relay answers
+`local_only`, and `GET /api/status` reports it to signed-in callers on the local network only.
 
 **Response:** `{"ok": true}` — takes effect immediately without reboot. A body that does not
 parse, a value the hub refuses, or a setting that could not be saved answers `400 bad settings`.

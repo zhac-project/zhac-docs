@@ -5,6 +5,8 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **HTTP requests**: RULES_DSL (`http.get`, `http.post`), LUA_API (`zhac.http_get`, `zhac.http_post`), REST_API, WS_API and openapi
+  (`http_allow`).
 - **Rules at sunrise and sunset**: RULES_DSL (`Time#Sunrise`, `Time#Sunset`, minutes before or after), LUA_API (`zhac.sun()`),
   REST_API and openapi (`location`, `sunrise`, `sunset`).
 - **WS_API, REST_API: a new Zigbee network key or another channel without pairing the devices again**

@@ -107,6 +107,7 @@ components:
         ntp_server:              { type: string, maxLength: 63, description: "Empty for pool.ntp.org" }
         timezone:                { type: string, example: "CET-1CEST,M3.5.0,M10.5.0/3" }
         location:                { type: string, example: "50.45,30.52", description: "Latitude and longitude in degrees, for rules at sunrise and sunset; empty for none" }
+        http_allow:              { type: string, maxLength: 255, example: "192.168.1.60, nas.lan:8080", description: "Hosts that rules and scripts may call; empty for none, * for every host. Hub page only" }
         auth_enabled:            { type: boolean }
         ap_disabled:             { type: boolean }
         metrics_enabled:         { type: boolean }
