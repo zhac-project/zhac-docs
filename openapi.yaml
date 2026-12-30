@@ -1065,6 +1065,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/HubsState' }
+        '503': { description: Safe mode }
     post:
       summary: Make, join, change or leave a group of hubs
       operationId: postHubs
@@ -1094,6 +1095,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '503': { description: Safe mode }
 
   /api/hub-link:
     post:

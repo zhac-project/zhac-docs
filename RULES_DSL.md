@@ -501,7 +501,8 @@ hub.event * fire
 
 Both words are needed, and the hub must be in the list when the rule is saved. The action does not wait for the other hub: it
 fails (`action_error:hub.event`) when the event could not be sent off at all, while an event that nobody confirmed within
-10 seconds is a warning in the log. A rule started by a neighbour's event cannot send to `*`.
+10 seconds is a warning in the log. A rule started by a neighbour's event, directly or through `event`, cannot
+send to `*`.
 
 ### `timer <index> <ms>`
 

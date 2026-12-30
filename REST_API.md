@@ -581,7 +581,7 @@ A JSON object of up to 191 bytes with `op`:
 
 **Response:** the state of `GET /api/hubs` (but for `code`). It does not wait for the other hubs: `searching` is true until they
 were asked. `400 {"error": "<word>"}`: `bad_request`, `bad_name`, `bad_code`, `bad_ip`, `in_group`, `no_group`, `name_taken`,
-`unknown_hub`, `not_saved`.
+`unknown_hub`, `not_saved`. In safe mode both methods answer `503 {"error": "safe_mode"}`.
 
 #### `POST /api/hub-link`
 

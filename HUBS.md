@@ -58,8 +58,9 @@ ON Event#house_a/yard_motion DO zigbee.set porch_light state 1 ENDON
   `DO hub.event * fire ; event fire`.
 - A hub that joins the group later gets the `*` events at once. The rules need no change.
 - An event name is one word of up to 47 characters. It carries no value: use two events (`gate_open`, `gate_closed`).
-- **Two hubs cannot send an event round and round.** A rule that a neighbour's event started may send an event on to a named hub
-  but not to `*`, and a chain of events ends after 8 steps.
+- **Events do not go round and round between hubs.** A rule that a neighbour's event started may send an event on to a named hub
+  but not to `*`, and a chain of events ends after 8 steps. This covers events only. With a timer, a script or a device's state
+  in between, a new chain begins: do not write rules that copy a lamp's state from each hub to the other.
 
 An alarm that sounds in every building, with one rule on each hub to send and one to receive:
 
@@ -81,13 +82,15 @@ With `*` every hub is sent its own copy, so one that is switched off does not ho
 An event that arrives fires once, also when it had to be sent again. The exception is a receiving hub that restarts in the
 middle: it may then fire the event a second time.
 
+A hub in safe mode (after several failed starts) neither sends nor takes events.
+
 The rule's status on the Rules page shows `action_error:hub.event` when the event could not be sent at all, for example because
 the named hub was removed from the list or renamed.
 
 ## Changing the group
 
 - **Rename** changes this hub's name. The other hubs learn it by themselves, but their rules do not: change
-  `hub.event <old name>` and `Event#<old name>/…` there.
+  `hub.event <old name>` and `Event#<old name>/…` there. To swap the names of two hubs, give one of them a third name first.
 - **✕** takes a hub off the list. It is meant for a hub that is gone. One that is still in the group comes back by itself: to
   take a working hub out, press **Leave the group** on that hub.
 - **A replaced board** set up from new has a new number. Remove the old entry on each hub first if you want to give the new board
@@ -97,7 +100,8 @@ the named hub was removed from the list or renamed.
 ## Security
 
 - The code is the group's key, 128 random bits. Every message is signed with it (HMAC-SHA-256), and a hub proves that it knows
-  the key without sending it. A device without the key cannot send an event, and a recorded message does not work a second time.
+  the key without sending it. A device without the key cannot send an event, a recorded message does not work a second
+  time, and one that was held up for more than 20 seconds does not work at all.
 - **The key only allows events.** It is no password to the hub: whoever has it can fire `Event#…` rules, but cannot read or
   switch devices, change rules or settings, or sign in.
 - **What an event does is up to your rules.** Every hub of the group has the same key, so the hubs trust each other fully: any of
