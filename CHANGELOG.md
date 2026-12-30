@@ -11,6 +11,8 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Fixed
+- **Supported devices: "Reports as" no longer names one manufacturer code for a device that works with any** (168 rows;
+  Nous A1Z, for example, listed only `_TZ3000_okaz9tjs`).
 - **FAQ: a zigbee2mqtt or ZHA network can be imported.** The page still said there was no import.
 - **Flasher: "Install the Zigbee radio" no longer wipes a hub that is already set up.** On the ESP32-P4 boards that button
   wrote one image over the whole start of the flash, the area with the paired devices, rules, password and settings
