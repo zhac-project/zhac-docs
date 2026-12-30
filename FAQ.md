@@ -20,6 +20,25 @@ their own: no server to maintain, no internet needed, no account. It suits a fir
 network, a flat or a house where nobody wants to look after a home server, and a tinkerer who
 wants the Zigbee part of a larger set-up on its own small box.
 
+**What does it not do?** Anything that does not speak Zigbee: cameras, robot vacuums, inverters,
+Wi-Fi gadgets. ZHAC covers the Zigbee part of a home, such as leak and gas sensors, plugs, relays
+and lights, and the automations between them. If you want everything in one place, let ZHAC hand
+its devices to that place over MQTT, to Home Assistant for example. It is not a certified alarm
+either. When a leak sensor gets wet it can close a valve, and it sends the command again if the
+valve does not confirm. Where a missed alarm can hurt people or property, keep detectors and a
+valve that work on their own ([ALARM.md](ALARM.md)).
+
+**How is it different from SLZB-OS?** SLZB-OS is the firmware of SMLIGHT's network adapters. Its
+main job is to be the radio for zigbee2mqtt or ZHA. It also has a Zigbee hub of its own, which
+[SMLIGHT's manual](https://smlight.tech/support/manuals/books/slzb-os/page/zigbee-hub-overview)
+marks as beta (read in December 2026; we have not tried one). ZHAC is only a hub: rules, Lua
+scripts, timers and an alarm for intrusion, water, fire and gas run on the board, and the code is
+open.
+
+- Take an SLZB adapter if you already run Home Assistant with zigbee2mqtt or ZHA, or want a
+  finished device in a case, Wi-Fi, PoE or Thread.
+- Take ZHAC if the hub should do everything itself, on a board you flash yourself.
+
 **Is it finished?** No. It is young, one person maintains it, and you will meet rough edges.
 What it cannot do is listed under
 [limits](https://github.com/zhac-project/zhac-wired-core#limits-honestly), and what has run on
@@ -103,8 +122,14 @@ is down. See [HOME_ASSISTANT.md](HOME_ASSISTANT.md).
 network next to the one you have. A device belongs to one network at a time, so a device you
 pair to ZHAC leaves the network it was on. Start with a few spare devices, not the whole house.
 
-**Can I move my zigbee2mqtt or ZHA network to ZHAC?** Not today. There is no import: every
-device has to be paired again.
+**Can I move my zigbee2mqtt or ZHA network to ZHAC?** There is an import, but it has
+not been tried on real hardware yet. The card **Move a network to this hub** in the hub's settings
+reads the files of the old install and takes over its network, so the devices should come back
+without pairing; a battery device may need a button press. Before you start:
+
+- Switch the old coordinator off. Two on one network break it.
+- The hub forgets the Zigbee devices it had, so take a full backup first.
+- Groups and bindings do not come over, and a network whose key was ever changed is refused.
 
 **How is ZHAC related to zigbee2mqtt?** The device definitions are ported from its converter
 library, zigbee-herdsman-converters (MIT, by Koen Kanters and contributors). The rest is ZHAC's
