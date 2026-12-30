@@ -100,13 +100,15 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error`, `token_old` |
 | Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `http_allow`, `scripts_held`, `ws_clients` |
 
-- `token_old` (only when true) and `zigbee_key_old` say that the API token and the Zigbee network key
-  were made by an older version, whose random numbers could be guessed. A changed admin password makes
-  a new token; `zigbee.settings.set` a new key.
+- `token_old` (only when true) and `zigbee_key_old` say that the API token and the Zigbee network key can
+  be guessed: an older version made them, or they were made with an `adc` pin in use on an ESP32-P4 chip
+  before v3 ([GPIO.md](GPIO.md)). A changed admin password makes a new token; `zigbee.settings.set` a new
+  key. `zigbee_key_old` is also true for a network that an older version imported from another hub.
 - `zigbee_change`, absent until the first one since the start: the last new key or channel,
   `{what: "key"|"channel", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
   `not_sent` (nothing changed), `restart_needed` (the devices use the new key; the hub does after a
-  restart), `hub_did_not_move` (choose the channel again).
+  restart), `hub_did_not_move` (choose the channel again), `devices_not_told` (the hub moved alone:
+  choose the old channel again).
 - `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
   timers (an event subscription or a task, e.g. `alarm: task not started`). Until a restart clears it
   those do not run. It also appears when the hub's supervisor restarted the hub three times in a row

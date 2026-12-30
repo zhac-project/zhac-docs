@@ -14,6 +14,7 @@ All notable changes to **zhac-docs** are documented in this file.
 - **`HUBS.md`: events between hubs in one network.** Setting up a group, the rules on both sides, what happens when a hub does
   not answer, and what the group code allows. `RULES_DSL.md` has the action `hub.event` and the triggers `Event#<hub>/<event>` and
   `Event#*/<event>`; `REST_API.md` and `openapi.yaml` have `/api/hubs`; `SECURITY.md` the new open route.
+- **GPIO: what an `adc` pin costs on an ESP32-P4 chip before v3** (the ADC is its source of random numbers).
 - **TROUBLESHOOTING: the flash layout** (7 MB firmware slots since 2026-12), the "does not fit this hub's
   6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
   backups restoring without their Lua scripts. FAQ points to it.

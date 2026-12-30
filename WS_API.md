@@ -178,7 +178,9 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
 - `zigbee.settings.set` gives the running network a new key or another channel and keeps its devices:
   `{new_key: true}` (the hub makes the key; one sent to it is refused) or `{channel: 11..26}`, one of
   them at a time. `ok` means started. A key takes about 40 seconds, a channel about 10; the status
-  field `zigbee_change` says how it ends. Errors: `pairing is open: close it first`, `busy`,
+  field `zigbee_change` says how it ends. A restart on the way finishes it. Pairing stays
+  closed while the key changes. Errors: `pairing is open: close it first`, `no good random numbers…`
+  (an `adc` pin on an ESP32-P4 chip before v3: remove it and restart), `busy`,
   `not_ready` (no network), `bad_channel`, `oom`, `new_key: true, or channel 11-26`. Devices that
   sleep through the change follow when they wake, or have to be paired again: they keep their name and
   rules. A network export (`GET /api/network/backup`) made after a new key carries the key's number, and
