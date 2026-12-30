@@ -614,6 +614,31 @@ zhac.on_attr_change("0x00158D0001111111", "action", function(_, _, v)
 end)
 ```
 
+### 5.7a `zhac.sun() → table | nil`
+
+Today's sunrise and sunset at the hub's location (**Settings › Time**), worked out on the hub.
+
+**Returns** `nil` when no location is set or the clock is not set yet, otherwise a table:
+
+| Field | Meaning |
+|---|---|
+| `up` | `true` while the sun is up |
+| `sunrise`, `sunset` | Seconds since 1970, as `os.time()`; both absent on a day when the sun does not rise or set |
+
+The times belong to the day whose noon is nearest, so in the night they change around midnight.
+
+**Example.**
+
+```lua
+-- Motion turns the light on only while it is dark
+zhac.on_attr_change("0x00158D0001111111", "occupancy", function(_, _, v)
+    local sun = zhac.sun()
+    if v and sun and not sun.up then
+        zhac.set_attr("0x00158D0002222222", "state", true)
+    end
+end)
+```
+
 ### 5.8 `zhac.on_attr_change(ieee_hex, key, fn)` — see §4.2
 
 ### 5.9 `zhac.on_cron(expr, fn)` — see §4.3
@@ -636,6 +661,7 @@ static const luaL_Reg kZhacLib[] = {
     {"publish",          l_zhac_publish},
     {"mqtt_publish",     l_zhac_publish},
     {"event",            l_zhac_event},
+    {"sun",              l_zhac_sun},
     {"on_attr_change",   l_zhac_on_attr_change},
     {"on_cron",          l_zhac_on_cron},
     {"on_mqtt",          l_zhac_on_mqtt},

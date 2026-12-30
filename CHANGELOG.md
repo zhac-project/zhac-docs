@@ -5,6 +5,8 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Rules at sunrise and sunset**: RULES_DSL (`Time#Sunrise`, `Time#Sunset`, minutes before or after), LUA_API (`zhac.sun()`),
+  REST_API and openapi (`location`, `sunrise`, `sunset`).
 - **TROUBLESHOOTING: the flash layout** (7 MB firmware slots since 2026-12), the "does not fit this hub's
   6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
   backups restoring without their Lua scripts. FAQ points to it.

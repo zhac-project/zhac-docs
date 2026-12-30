@@ -104,6 +104,7 @@ Static-memory C++20 library replacing the retired `zcl_converter` /
 | R6 | **Trigger — MQTT topic message** | ✅ | `TriggerType::MQTT_TOPIC` |
 | R7 | **Trigger — cron schedule** | ✅ | `TriggerType::TIME_CRON`, 1-min task |
 | R7a | **Trigger — device offline** (`Offline#<device>`: mains silent 1 h with its availability ping unanswered, battery silent 48 h) | ✅ | `TriggerType::DEVICE_OFFLINE` |
+| R7b | **Trigger — sunrise, sunset** (`Time#Sunset-30`: minutes before or after; worked out on the hub from its location) | ✅ | `TriggerType::SUN`, `cron_parser/sun.cpp` |
 | R8 | **Action — zigbee.set** (write device attribute) | ✅ | `ActionType::ZIGBEE_SET` |
 | R9 | **Action — publish** (MQTT) | ✅ | `ActionType::PUBLISH` |
 | R10 | **Action — event** (fire named event) | ✅ | `ActionType::EVENT` |
@@ -138,6 +139,7 @@ Sole scripting runtime since 2026-04-21 (Berry removed — see `docs/plans/2026-
 | L9 | `zhac.get_attr(ieee_hex, key)` — shadow read | ✅ | `device_shadow_get_attrs` |
 | L10 | `zhac.publish(topic, payload [, qos [, retain]])` — MQTT publish | ✅ | `mqtt_gw_publish`; alias `zhac.mqtt_publish` |
 | L11 | `zhac.event(name)` — fire `RULE_EVENT` | ✅ | `event_bus_publish` |
+| L11a | `zhac.sun()` — today's sunrise and sunset, and whether the sun is up | ✅ | `cron_parser/sun.cpp` |
 | L12 | `zhac.on_attr_change(ieee_hex, key, fn)` — attr-change handler | ✅ | Registry-backed dispatch from EventBus `ATTR_CHANGE` |
 | L13 | `zhac.on_cron(expr, fn)` — cron handler | ✅ | Registered; fired by the simple_rules cron task via `EventBus` |
 | L14 | `zhac.on_mqtt(topic, fn)` — MQTT handler | ✅ | Dispatch via `EventBus::MQTT_MSG` |

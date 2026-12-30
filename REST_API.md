@@ -95,7 +95,7 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Network | `ip`, `mac`, `ip6`, `ip6_ll`, `ip6_global`, `has_ip6`, `hostname`, `link_up`, `link_speed`, `link_duplex`, `net_transport`, `net_link_up`, `net_speed`, `net_duplex`, `wifi`, `wifi_mode`, `wifi_hosted`, `ap_disabled` |
 | Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `device_count`, `synced` |
 | MQTT | `mqtt_connected`, `mqtt_active`, `mqtt_root_topic`, `mqtt_tls_pin`, `mqtt_cleartext_credentials`, `log_mqtt_enabled`, `metrics_enabled`, `metrics_mqtt_enabled`, `metrics_mqtt_interval_s` |
-| Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server` |
+| Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server`, `location`, `sunrise`, `sunset` |
 | Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
 | Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error` |
 | Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `scripts_held`, `ws_clients` |
@@ -135,7 +135,7 @@ WebSocket `settings.set` takes the same object (one code path, `system_apply_set
 
 Fields: `broker_url`, `mqtt_enabled`, `mqtt_client_id`, `mqtt_root_topic`, `mqtt_tls_pin`,
 `ha_discovery`, `ha_prefix` (MQTT and Home Assistant discovery, kept in NVS); `ntp_server`,
-`timezone`; `auth_enabled`, `ap_disabled`; `metrics_enabled`, `metrics_mqtt_enabled`,
+`timezone`, `location`; `auth_enabled`, `ap_disabled`; `metrics_enabled`, `metrics_mqtt_enabled`,
 `metrics_mqtt_interval_s`; `log_mqtt_enabled` / `log_mqtt_level` and `log_ws_enabled` /
 `log_ws_level` (log lines to MQTT and to the hub's sockets until the next restart; the level is
 the least severe one sent, `E`, `W`, `I`, `D` or `V`); `remote_scripts`, `remote_level` (`"view"`, `"devices"` or `"full"`), `remote_alarm`, `log_to_cloud` (the cloud link: what the
@@ -157,6 +157,12 @@ its user name and password; send `broker_url` only to change it.
 internet access, or send an empty string for the public default (`pool.ntp.org`). It is
 persisted and applied at once, and `GET /api/status` reports it as `ntp_server` alongside
 `clock_set`. A host with spaces, quotes or over 63 characters is rejected.
+
+`location` is where the hub is, for rules at sunrise and sunset: latitude and longitude in degrees with a point, a comma
+between them (`"50.45,30.52"`; south and west are negative), or an empty string for none. The hub keeps two decimals, about a
+kilometre, and never writes it to the log. `GET /api/status` reports it to signed-in callers on the local network only, as `location` (`""`: not set),
+with today's `sunrise` and `sunset` as `HH:MM` in the hub's time. Those two are absent without a location or a set clock, and on days when the
+sun does not rise or set.
 
 **Response:** `{"ok": true}` — takes effect immediately without reboot. A body that does not
 parse, a value the hub refuses, or a setting that could not be saved answers `400 bad settings`.

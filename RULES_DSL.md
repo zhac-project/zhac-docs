@@ -181,6 +181,28 @@ is the only way its clock returns after a power cut on its own; otherwise it tak
 from the browser that opens its web UI, and needs that again after every power cut. All other
 triggers work without the clock.
 
+### Sunrise and sunset
+
+```
+ON Time#Sunrise[+<minutes>|-<minutes>] DO ... ENDON
+ON Time#Sunset[+<minutes>|-<minutes>] DO ... ENDON
+```
+
+Fires once a day at that minute, or up to 720 minutes before (`-`) or after (`+`) it. No spaces: `Time#Sunset-30`.
+
+```
+ON Time#Sunset DO zigbee.set porch_light state 1 ENDON
+ON Time#Sunrise+15 DO zigbee.set porch_light state 0 ENDON
+ON Time#Sunset-30 DO zigbee.set bedroom_blinds position 0 ENDON
+```
+
+The hub works the times out itself, without internet, from its clock and the location in **Settings › Time**. With no
+location, or before the clock is set, these rules wait, and the Rules page says so about the location. The times are for a flat horizon
+and good to about three minutes up to 60° north or south; nearer the poles the error grows. On days when the sun does not
+rise or set, the rules do not run.
+
+A hub that is off or restarting in that minute misses it, like a `Time#Cron` rule.
+
 ### Named event
 
 ```
@@ -637,6 +659,7 @@ common ones:
 |-------|-------|
 | `rule must start with ON`, `missing DO`, `missing ENDON` | The rule's frame is not complete |
 | `one rule per entry: remove what follows ENDON` | A second rule, a comment or other text after `ENDON` |
+| `Time#Sunrise, Time#Sunset: +minutes or -minutes may follow, up to 720` | Something else behind the word, a space, or more than 720 minutes |
 | `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |
