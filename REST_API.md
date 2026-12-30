@@ -93,13 +93,20 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Firmware | `fw_version`, `fw`, `target`, `revision`, `cores`, `uptime`, `uptime_s`, `reset_reason`, `last_crash`, `safe_mode` |
 | Memory, CPU | `heap`, `heap_min`, `int_free`, `int_min`, `int_blk`, `psram_free`, `psram_min`, `psram_blk`, `psram_total`, `heap_internal_free`, `heap_internal_min`, `heap_internal_blk`, `heap_total_free`, `psram_size`, `stack_hwm`, `stack_hwm_task`, `cpu_c0`, `cpu_c1` |
 | Network | `ip`, `mac`, `ip6`, `ip6_ll`, `ip6_global`, `has_ip6`, `hostname`, `link_up`, `link_speed`, `link_duplex`, `net_transport`, `net_link_up`, `net_speed`, `net_duplex`, `wifi`, `wifi_mode`, `wifi_hosted`, `ap_disabled` |
-| Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `device_count`, `synced` |
+| Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `zigbee_channel`, `zigbee_key_old`, `zigbee_change`, `device_count`, `synced` |
 | MQTT | `mqtt_connected`, `mqtt_active`, `mqtt_root_topic`, `mqtt_tls_pin`, `mqtt_cleartext_credentials`, `log_mqtt_enabled`, `metrics_enabled`, `metrics_mqtt_enabled`, `metrics_mqtt_interval_s` |
 | Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server` |
 | Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
-| Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error` |
+| Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error`, `token_old` |
 | Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `scripts_held`, `ws_clients` |
 
+- `token_old` (only when true) and `zigbee_key_old` say that the API token and the Zigbee network key
+  were made by an older version, whose random numbers could be guessed. A changed admin password makes
+  a new token; `zigbee.settings.set` a new key.
+- `zigbee_change`, absent until the first one since the start: the last new key or channel,
+  `{what: "key"|"channel", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
+  `not_sent` (nothing changed), `restart_needed` (the devices use the new key; the hub does after a
+  restart), `hub_did_not_move` (choose the channel again).
 - `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
   timers (an event subscription or a task, e.g. `alarm: task not started`). Until a restart clears it
   those do not run. It also appears when the hub's supervisor restarted the hub three times in a row
