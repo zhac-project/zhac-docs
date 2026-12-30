@@ -245,12 +245,16 @@ paths:
                   ip:                   { type: string }
                   hostname:             { type: string }
                   zigbee_ok:            { type: boolean }
+                  zigbee_channel:       { type: integer, description: "11-26, while a network runs" }
+                  zigbee_key_old:       { type: boolean, description: "the network key is from a version whose random numbers could be guessed" }
+                  zigbee_change:        { type: object, description: "the last new key or channel since the start: what, state, error" }
                   device_count:         { type: integer }
                   ota_state:            { type: string, description: "pending while a new firmware is on trial; verified once kept" }
                   auth_enabled:         { type: boolean }
                   auth_setup_required:  { type: boolean }
                   auth_setup_secs_left: { type: integer }
                   auth_storage_error:   { type: boolean }
+                  token_old:            { type: boolean, description: "true: the API token is from such a version; absent otherwise" }
                   storage_error:        { type: boolean }
                   full_backup:          { type: boolean }
                   device_ota:           { type: boolean }

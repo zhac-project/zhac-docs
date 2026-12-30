@@ -5,6 +5,8 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **WS_API, REST_API: a new Zigbee network key or another channel without pairing the devices again**
+  (`zigbee.settings.set`, the status fields `zigbee_channel`, `zigbee_change`, `zigbee_key_old`, `token_old`).
 - **`HUBS.md`: events between hubs in one network.** Setting up a group, the rules on both sides, what happens when a hub does
   not answer, and what the group code allows. `RULES_DSL.md` has the action `hub.event` and the triggers `Event#<hub>/<event>` and
   `Event#*/<event>`; `REST_API.md` and `openapi.yaml` have `/api/hubs`; `SECURITY.md` the new open route.

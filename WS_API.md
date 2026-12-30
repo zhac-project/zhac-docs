@@ -175,8 +175,14 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
   route sets.
 - `zigbee.reset` marks the Zigbee network for erasure at the next boot, forgets every device and
   restarts the hub, which then forms a new network: every device has to pair again.
-- `zigbee.settings.set` always answers the error `channel and network key settings are not
-  available on this hub yet -- nothing was saved`.
+- `zigbee.settings.set` gives the running network a new key or another channel and keeps its devices:
+  `{new_key: true}` (the hub makes the key; one sent to it is refused) or `{channel: 11..26}`, one of
+  them at a time. `ok` means started. A key takes about 40 seconds, a channel about 10; the status
+  field `zigbee_change` says how it ends. Errors: `pairing is open: close it first`, `busy`,
+  `not_ready` (no network), `bad_channel`, `oom`, `new_key: true, or channel 11-26`. Devices that
+  sleep through the change follow when they wake, or have to be paired again: they keep their name and
+  rules. A network export (`GET /api/network/backup`) made after a new key carries the key's number, and
+  a hub refuses to import such a file (`key_seq_unsupported`); a full backup restores as before.
 - `net.map.scan` starts a network-map scan and replies `{started: true}`; errors `busy`,
   `not_ready`, `oom`. `net.map.get` answers `{scanning, progress: {done, total, current}, map}`;
   `map` is `null` before the first scan.
