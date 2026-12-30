@@ -109,6 +109,7 @@ Static-memory C++20 library replacing the retired `zcl_converter` /
 | R10 | **Action — event** (fire named event) | ✅ | `ActionType::EVENT` |
 | R11 | **Action — timer** (start/reset FreeRTOS timer) | ✅ | `ActionType::TIMER` |
 | R12 | **Action — log** (ESP_LOGI) | ✅ | `ActionType::LOG` |
+| R12a | **Action — http.get, http.post** (a request to a host on the owner's list) | ✅ | `ActionType::HTTP_GET`, `HTTP_POST`; component `http_out` |
 | R13 | Rule conditions (`=`, `!=`, `>`, `<`, `>=`, `<=`) | ✅ | `CondOp` enum, `compare_value` |
 | R14 | Device name resolution (friendly name → IEEE at eval) | ✅ | `simple_rules_resolve_names`; full 29-character names since 2026-09 |
 | R15 | Rule store (NVS, survives reboot) | ✅ | `rule_store.cpp` |
@@ -138,6 +139,7 @@ Sole scripting runtime since 2026-04-21 (Berry removed — see `docs/plans/2026-
 | L9 | `zhac.get_attr(ieee_hex, key)` — shadow read | ✅ | `device_shadow_get_attrs` |
 | L10 | `zhac.publish(topic, payload [, qos [, retain]])` — MQTT publish | ✅ | `mqtt_gw_publish`; alias `zhac.mqtt_publish` |
 | L11 | `zhac.event(name)` — fire `RULE_EVENT` | ✅ | `event_bus_publish` |
+| L11b | `zhac.http_get(url [, opts])`, `zhac.http_post(url, body [, opts])` — a web request; the script waits, the others go on | ✅ | component `http_out` |
 | L12 | `zhac.on_attr_change(ieee_hex, key, fn)` — attr-change handler | ✅ | Registry-backed dispatch from EventBus `ATTR_CHANGE` |
 | L13 | `zhac.on_cron(expr, fn)` — cron handler | ✅ | Registered; fired by the simple_rules cron task via `EventBus` |
 | L14 | `zhac.on_mqtt(topic, fn)` — MQTT handler | ✅ | Dispatch via `EventBus::MQTT_MSG` |

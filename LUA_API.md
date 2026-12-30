@@ -636,6 +636,8 @@ static const luaL_Reg kZhacLib[] = {
     {"publish",          l_zhac_publish},
     {"mqtt_publish",     l_zhac_publish},
     {"event",            l_zhac_event},
+    {"http_get",         lua_zhac_http_get},
+    {"http_post",        lua_zhac_http_post},
     {"on_attr_change",   l_zhac_on_attr_change},
     {"on_cron",          l_zhac_on_cron},
     {"on_mqtt",          l_zhac_on_mqtt},
@@ -828,6 +830,53 @@ Return the name of the sound that plays now, or `nil`. A tone is `"tone"` and a 
 ```lua
 if zhac.sound_playing() == "beep" then zhac.sound_stop("beep") end
 ```
+
+### 5.28 `zhac.http_get(url [, opts]) → status, body, err`
+
+Ask a web server and wait for the answer. The script pauses as in `zhac.sleep`; the others go on. Call it from a coroutine
+(any handler is one).
+
+The host has to be on the list in **Settings › Misc** (`http_allow`, empty on a new hub).
+
+- `url`: `http://` or `https://`, a name or an IPv4 address, at most 255 characters, no spaces and no `user:password@`. Https
+  servers need a certificate from a public authority.
+- `opts.timeout_ms`: 1000 to 30000 for the whole request, 10000 when not given.
+- `opts.headers`: a table `{Name = "value"}`, at most 8 headers and 1 KB. Not `Host`, `Content-Length`, `Transfer-Encoding` or
+  `Connection`.
+
+**Returns** the HTTP status (any: 404 is an answer too), the body as a string, and `nil`. A body over 8 KB is cut there and `err` is
+`"truncated"`. Without an answer: `nil, nil, err`, where `err` says why (`"timeout"`, `"could not connect"`, `"connection lost"`,
+`"host '…' is not allowed: …"`, `"busy: 4 requests are already waiting"`). Wrong argument types raise an error.
+
+Redirects are followed up to three times, only to hosts on the list and never from https to http; `opts.headers` are not sent to another host
+or port. One request runs at a time for all scripts and rules, and four more can wait. The log gets the host and the outcome, never the
+address, the headers or a body.
+
+```lua
+-- Every 15 minutes: read a price and switch the boiler
+local cjson = require "cjson"
+zhac.on_cron("0 */15 * * * *", function()
+    local status, body, err = zhac.http_get("http://192.168.1.60:8080/price", { timeout_ms = 5000 })
+    if status ~= 200 then
+        zhac.log("W", "price: " .. tostring(err or status))
+        return
+    end
+    local ok, now = pcall(cjson.decode, body)
+    if ok and now.price then zhac.set_attr("0x00158D0001111111", "state", now.price < 5) end
+end)
+```
+
+### 5.29 `zhac.http_post(url, body [, opts]) → status, body, err`
+
+The same with a body, a string of at most 4 KB. `Content-Type` is `application/json` when the body starts with `{` or `[`, else
+`text/plain`, unless `opts.headers` has its own. A redirect is not followed: its status is the answer.
+
+```lua
+local status, _, err = zhac.http_post("http://192.168.1.60:8080/hook", cjson.encode({ door = "open" }),
+                                      { headers = { Authorization = "Bearer ..." } })
+```
+
+A key in a script is in the hub's backups and, on a cloud-linked hub, readable from the cloud, like the rest of the script.
 
 ---
 
@@ -1375,7 +1424,7 @@ surface.
 
 ### 12.2 Run time and errors
 
-- **50 ms between two `zhac.sleep` calls.** All scripts share one task,
+- **50 ms between two `zhac.sleep` calls** (`zhac.http_get` and `zhac.http_post` count as one). All scripts share one task,
   so a handler (or the top level of a script) that runs longer is
   stopped with `lua_engine: resume exceeded 50000 us budget` in its last
   error. `pcall` cannot catch it, and what the handler had not done yet

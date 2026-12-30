@@ -348,7 +348,7 @@ also erases the stored address and token.
 
 ### Remote editing from ZHAC Cloud
 
-The cloud relay runs the same commands as this socket, with the limits below. Three settings on the hub's own page (Settings → Remote) decide how far the cloud reaches: the cloud control level, the alarm switch and the script switch. Only that page can change them: the relay answers `settings.set` carrying `remote_level`, `remote_alarm` or `remote_scripts` with `local_only`. Each setting is checked again for every command the relay passes, so a change applies to the next command.
+The cloud relay runs the same commands as this socket, with the limits below. Three settings on the hub's own page (Settings → Remote) decide how far the cloud reaches: the cloud control level, the alarm switch and the script switch. Only that page can change them: the relay answers `settings.set` carrying `remote_level`, `remote_alarm` or `remote_scripts` with `local_only`, and so `http_allow`, the hosts that the hub's rules and scripts may call, which `status` does not show it either. Each setting is checked again for every command the relay passes, so a change applies to the next command.
 
 #### Cloud control level
 
