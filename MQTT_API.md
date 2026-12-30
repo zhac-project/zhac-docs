@@ -257,8 +257,10 @@ mosquitto_pub -h broker.local -t 'zhac/cmd/lamp' -m '1'
 ON front door#contact=0 DO publish zhac/alerts/door opened ENDON
 ```
 
-Rules may publish to any topic (inside or outside the root). Topic and payload are single tokens
-(no spaces) or a `%value%` expression; topics up to 63 characters. See [RULES_DSL.md](RULES_DSL.md).
+Rules may publish to any topic. One without the root gets it in front (`alerts/door` goes out as
+`zhac/alerts/door`); a leading `/` leaves the root out (`/alerts/door` goes out as `alerts/door`). The
+topic is one word of up to 31 characters, the payload one word or a `%value%` expression. See
+[RULES_DSL.md](RULES_DSL.md#publish-topic-payload).
 
 ### Lua
 

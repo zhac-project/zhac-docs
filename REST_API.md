@@ -17,8 +17,8 @@ See [Error responses](#error-responses).
 
 ## Authentication
 
-While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login` and
-`POST /api/auth/setup` needs the header:
+While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login`,
+`POST /api/auth/setup` and `POST /api/hub-link` (between hubs, signed) needs the header:
 
 ```
 X-Api-Key: <token>
@@ -541,6 +541,52 @@ reasons: `unknown sound` (also for a missing name), `muted`, `an urgent sound is
 #### `POST /api/sound/stop`
 
 Stop whatever plays. **Response:** `{"ok": true}`, also when nothing plays.
+
+---
+
+## Neighbour hubs
+
+The other ZHAC hubs in the network that this hub exchanges events with: see [HUBS.md](HUBS.md). Local only;
+**Auth required**. Since API 1.4.
+
+#### `GET /api/hubs`
+
+**Response:** `{"group": false}` while the hub is in no group, else:
+
+```json
+{"group": true, "name": "house_a", "searching": false,
+ "hubs": [{"name": "house_b", "ip": "192.168.1.21", "up": true, "error": "", "lost": 0, "ago_s": 12}],
+ "note": {"ip": "192.168.1.40", "error": "other_group"}}
+```
+
+`up` is whether the hub answered the last time it was asked, `null` before the first time; `error` is why it did not, or what
+it refused; `lost` counts the events that did not reach it since this hub started; `ago_s` is the age of its last answer and
+missing without one. `note` is there when an address that was added or found turned out to be no neighbour. The error words:
+`no_answer`, `other_group`, `not_a_hub`, `name_taken`, `full`, `self`.
+
+#### `POST /api/hubs`
+
+A JSON object of up to 191 bytes with `op`:
+
+| `op` | More | What it does |
+|------|------|--------------|
+| `create` | `name` | makes a group with a new code; `name` is this hub's name in it |
+| `join` | `code`, `name` | joins the group of the code |
+| `rename` | `name` | gives this hub another name |
+| `add` | `ip` | asks the hub at this IPv4 address |
+| `remove` | `name` | takes a neighbour off the list |
+| `search` | | looks for the other hubs again and asks the known ones |
+| `leave` | | forgets the group, its code and the neighbours |
+| `code` | | shows the group's code: `{"code": "zhac-group-…"}` |
+
+**Response:** the state of `GET /api/hubs` (but for `code`). It does not wait for the other hubs: `searching` is true until they
+were asked. `400 {"error": "<word>"}`: `bad_request`, `bad_name`, `bad_code`, `bad_ip`, `in_group`, `no_group`, `name_taken`,
+`unknown_hub`, `not_saved`.
+
+#### `POST /api/hub-link`
+
+What the hubs send to each other. It needs no API key: every message carries a signature made with the group's key, and a hub in
+no group refuses them all (`403`). Not meant for other programs.
 
 ---
 

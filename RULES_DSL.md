@@ -193,6 +193,10 @@ Reacts to an event fired by `zhac.event(name)` from a Lua script or another rule
 ON Event#motion_detected DO zigbee.set hallway_light state 1 ENDON
 ```
 
+An event from a neighbour hub has that hub's name in front: `ON Event#house_a/gate_open` fires on `gate_open` from the
+hub `house_a`, and `ON Event#*/gate_open` on the same event from any neighbour hub. See
+[`hub.event`](#hubevent-hub-event).
+
 ### Timer
 
 ```
@@ -441,6 +445,9 @@ publish home/temp 22
 publish home/temp/c %value%/100
 ```
 
+The topic is under the hub's root topic: `publish home/status online` goes out as `zhac/home/status`. A leading `/` leaves the
+root out: `publish /home/status online` goes out as `home/status`.
+
 ### Value substitution & expressions
 
 The `<value>` of `zigbee.set` and the `<payload>` of `publish` accept, besides a literal:
@@ -480,6 +487,21 @@ Fire a named event on the internal bus. Triggers rules with `ON Event#<name>`.
 ```
 event lights_off
 ```
+
+### `hub.event <hub> <event>`
+
+Send an event to another ZHAC hub in the same network. There it fires `ON Event#<this hub>/<event>`. `<hub>` is a name from
+**Settings › Neighbour hubs**, or `*` for every other hub of the group. How to set the hubs up, and what happens when one does
+not answer: [HUBS.md](HUBS.md).
+
+```
+hub.event house_b gate_open
+hub.event * fire
+```
+
+Both words are needed, and the hub must be in the list when the rule is saved. The action does not wait for the other hub: it
+fails (`action_error:hub.event`) when the event could not be sent off at all, while an event that nobody confirmed within
+10 seconds is a warning in the log. A rule started by a neighbour's event cannot send to `*`.
 
 ### `timer <index> <ms>`
 
@@ -621,8 +643,9 @@ ON Event#all_lights_off DO zigbee.set kitchen state 0 ; zigbee.set living_room s
 | Device name length | 29 characters, the longest name a device can have |
 | Attribute key length | 47 characters |
 | Cron expression length | 63 characters |
-| Event name length | 63 characters |
-| MQTT topic length | 63 characters |
+| Event name length | 63 characters in a trigger, 31 in `event`, 47 in `hub.event` |
+| Hub name length | 15 characters |
+| MQTT topic length | 63 characters in a trigger, 31 in `publish` |
 | Timer indices | 1–8 |
 | Rule DSL source length | 499 bytes |
 
@@ -641,6 +664,7 @@ common ones:
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |
 | `unexpected '…': names and values here are one word, without spaces` | A word too many in an action, most often a device name with a space: rename the device or use its IEEE address. Or text behind a trigger's value (`>25 C`) |
-| `Event#: name missing`, `Mqtt#: name missing`, `event: name missing`, `publish: topic missing`, `zigbee.set: value missing` | A part of the trigger or action was left out |
+| `Event#: name missing`, `Mqtt#: name missing`, `event: name missing`, `publish: topic missing`, `zigbee.set: value missing`, `hub.event: event missing after '…'` | A part of the trigger or action was left out |
+| `hub.event: no neighbour hub named '…'`, `hub.event: this hub is in no group …`, `hub.event: '…' is this hub: use event <name>` | The hub is not in the list of **Settings › Neighbour hubs** |
 
 A rule saved by an older version that would be refused now stays stored and listed as it was.

@@ -5,11 +5,16 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **`HUBS.md`: events between hubs in one network.** Setting up a group, the rules on both sides, what happens when a hub does
+  not answer, and what the group code allows. `RULES_DSL.md` has the action `hub.event` and the triggers `Event#<hub>/<event>` and
+  `Event#*/<event>`; `REST_API.md` and `openapi.yaml` have `/api/hubs`; `SECURITY.md` the new open route.
 - **TROUBLESHOOTING: the flash layout** (7 MB firmware slots since 2026-12), the "does not fit this hub's
   6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Fixed
+- **MQTT_API, RULES_DSL: the topic of a rule's `publish` takes 31 characters**, not 63, and a leading `/` leaves the root topic
+  out. The event name of the `event` action takes 31 as well.
 - **Flasher: "Install the Zigbee radio" no longer wipes a hub that is already set up.** On the ESP32-P4 boards that button
   wrote one image over the whole start of the flash, the area with the paired devices, rules, password and settings
   included. It now writes only the firmware regions, as the hub's own button does, and no longer offers to erase the flash.

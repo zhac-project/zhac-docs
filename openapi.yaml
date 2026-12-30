@@ -8,8 +8,8 @@ info:
     REST API of the ZHAC hub firmware (zhac-wired-core). REST_API.md is the reference text;
     this file follows it.
 
-    While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login` and
-    `POST /api/auth/setup` needs the `X-Api-Key` header (401 `unauthorized` without it).
+    While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login`,
+    `POST /api/auth/setup` and `POST /api/hub-link` (between hubs, signed) needs the `X-Api-Key` header (401 `unauthorized` without it).
     With sign-in off no token is needed, but a request from another site's page, or through
     a host name that is not the hub's, is refused (403 `cross_site`).
 servers:
@@ -177,6 +177,31 @@ components:
         adc_pins: { type: array, items: { type: integer } }
         pins:     { type: array, items: { type: object, additionalProperties: true } }
 
+    HubsState:
+      type: object
+      required: [group]
+      properties:
+        group:     { type: boolean, description: "false = in no group; then nothing else is there" }
+        name:      { type: string }
+        searching: { type: boolean }
+        hubs:
+          type: array
+          maxItems: 15
+          items:
+            type: object
+            properties:
+              name:  { type: string }
+              ip:    { type: string, format: ipv4 }
+              up:    { type: boolean, nullable: true, description: "null = not asked yet" }
+              error: { type: string }
+              lost:  { type: integer, description: Events that did not reach it since this hub started }
+              ago_s: { type: integer, description: Seconds since its last answer }
+        note:
+          type: object
+          description: An address that turned out to be no neighbour
+          properties:
+            ip:    { type: string, format: ipv4 }
+            error: { type: string }
     SoundState:
       type: object
       properties:
@@ -1029,6 +1054,58 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
+
+  /api/hubs:
+    get:
+      summary: The neighbour hubs (HUBS.md)
+      operationId: getHubs
+      responses:
+        '200':
+          description: The group, this hub's name in it and the other hubs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HubsState' }
+    post:
+      summary: Make, join, change or leave a group of hubs
+      operationId: postHubs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [op]
+              properties:
+                op:   { type: string, enum: [create, join, rename, add, remove, search, leave, code] }
+                name: { type: string, maxLength: 15, description: "create, join, rename: this hub's name; remove: the neighbour's" }
+                code: { type: string, description: "join: the group's code, `zhac-group-` and 32 hex digits" }
+                ip:   { type: string, format: ipv4, description: "add: the address of the other hub" }
+      responses:
+        '200':
+          description: The new state; for `code` the group's code
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/HubsState' }
+                  - { type: object, required: [code], properties: { code: { type: string } } }
+        '400':
+          description: "`bad_request`, `bad_name`, `bad_code`, `bad_ip`, `in_group`, `no_group`, `name_taken`, `unknown_hub` or `not_saved`"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/hub-link:
+    post:
+      summary: Messages between the hubs of a group, signed with its key; not for other programs
+      operationId: postHubLink
+      security: []
+      responses:
+        '200': { description: A signed answer }
+        '400': { description: Not a message of a hub }
+        '403': { description: Another group's signature, or this hub is in no group }
+        '409': { description: "Signed, but refused: `hello`, `other`, `self`, `name_taken` or `full`" }
+        '503': { description: Safe mode }
 
   /api/remote/status:
     get:

@@ -53,6 +53,7 @@ The following endpoints intentionally require no authentication:
 | `GET /api/status` | What the sign-in page needs. With sign-in on, a request without the token gets only `sku` and the `auth_*` fields; monitoring tools send the token for the rest |
 | `POST /api/auth/login`, `POST /api/auth/setup` | The password exchange. Setup answers only while no password exists, and for 10 minutes after power-on |
 | `GET /*` (static files) | Web UI assets are public |
+| `POST /api/hub-link` | Events from the [neighbour hubs](HUBS.md). Each message is signed with the group's key; a hub in no group refuses them all |
 | WebSocket `/ws` | With sign-in on, a socket must send `auth` with the token within 5 s or it is closed; until it does, every other command is refused (`auth required`) |
 
 ### Response headers
@@ -93,6 +94,7 @@ broker address sends its user name and password in clear (`mqtt://`).
 | HTTP REST API | Sign-in gates every route but those listed above; with sign-in off, the cross-site check. The web UI is served from a pack inside the firmware image: a path is looked up in its table, never on a file system |
 | WebSocket | Sign-in as above; a frame over 32 KB (32,768 bytes) closes the session |
 | MQTT | Publishes device state and takes commands under its root topic. `mqtts://` checks the broker as above |
+| Neighbour hubs | Off until the owner makes or joins a group. HTTP between the hubs, every message and answer signed (HMAC-SHA-256 with a 128-bit group key), a repeated one refused; readable in the network. The key lets its holder fire `Event#…` rules and nothing else. With sign-in off, anyone in the network can read the key on the hub page. See [HUBS.md](HUBS.md#security) |
 | ZHAC Cloud link | Outbound `wss://` only, off until the owner connects it. What the cloud may do is set on the hub page (Settings → Remote → Cloud control): *View only* reads; *Devices* also controls devices and groups; *Devices and rules* also changes rules, opens pairing and reads logs and scripts. A hub that was already linked when it took this firmware keeps *Devices and rules*; every other hub starts at *View only*. The cloud may arm the alarm while no other profile is armed, but not disarm it or change it otherwise until "Allow the cloud to disarm the alarm" is on (off on every hub), and each cloud change to the Alarm device, and each cloud rule save, run or enabling of a rule that writes to it, raises a hub alert naming the account. Changing Lua needs "Allow script changes from the cloud" on top. A frame over 8,192 bytes from the cloud is dropped whole. The relay may not change these settings or `log_to_cloud`. Details: [`WS_API.md`](WS_API.md#remote-editing-from-zhac-cloud) |
 
 ### Physical
@@ -101,7 +103,7 @@ broker address sends its user name and password in clear (`mqtt://`).
 |---------|-------|
 | UART (serial) | Exposes ESP-IDF log output including boot messages; the API token in full only on the boots described above. No shell. |
 | USB flashing | Anyone with physical USB access can reflash. Standard ESP32 threat model. |
-| NVS | Unencrypted. Flash extraction exposes the API token, the password hash, MQTT credentials and the cloud token. |
+| NVS | Unencrypted. Flash extraction exposes the API token, the password hash, MQTT credentials, the cloud token and the group key of the neighbour hubs. |
 
 ### Firmware
 
