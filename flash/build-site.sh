@@ -142,6 +142,20 @@ publish_parts() {
     echo "ok   $manifest -> $repo $tag (4 parts per build)"
 }
 
+# Wall panels: the boards of the newest HomeTiles release, cut into parts by panel-parts.py.
+# Without a release (or while that repo is private) the page has no panel section.
+publish_panels() {
+    local repo=HomeTiles tag tmp
+    if ! tag=$(gh release view --repo "$ORG/$repo" --json tagName -q .tagName 2>/dev/null); then
+        echo "skip panels.json: $repo has no release"; return 0
+    fi
+    tmp=$(mktemp -d)
+    gh api -H "Accept: application/vnd.github.raw" "repos/$ORG/$repo/contents/tools/device-profiles.json?ref=$tag" > "$tmp/device-profiles.json"
+    gh release download "$tag" --repo "$ORG/$repo" --pattern "*_factory.bin" --dir "$tmp"
+    python3 "$HERE/panel-parts.py" "$tmp/device-profiles.json" "$tag" "$tmp" "$OUT/flash"
+    rm -rf "$tmp"
+}
+
 publish_parts zhac-wired-core ESP32-S31 manifest-wired-s31.json "ZHAC hub (ESP32-S31 Function-CoreBoard)" zhac-wired-s31
 publish_parts zhac-wired-core ESP32-P4  manifest-wired-p4.json  "ZHAC wired (ESP32-P4)" \
     zhac-wired-p4-rev1x:0:199 zhac-wired-p4-rev3x:301:399
@@ -152,3 +166,4 @@ publish_parts zhac-wired-core ESP32-P4  manifest-wired-p4.json  "ZHAC wired (ESP
 publish_parts zhac-wired-core ESP32-P4 manifest-rcp-installer-p4.json "ZHAC Zigbee radio installer (ESP32-P4, one-time)" \
     zhac-wired-p4-rev1x:0:199:zhac-c6-rcp-installer-p4-rev1x zhac-wired-p4-rev3x:301:399:zhac-c6-rcp-installer-p4-rev3x
 publish zhac-wired-core ESP32-C6 manifest-rcp-c6.json "ZHAC Zigbee radio (ESP32-C6 ot_rcp)" 0 "zhac-rcp-c6-*[0-9].bin"
+publish_panels

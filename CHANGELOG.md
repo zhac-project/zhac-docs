@@ -5,6 +5,8 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Flasher: wall panels.** Choose the model of your panel and install HomeTiles over USB; an update keeps its tiles and
+  settings. The section appears once there is a HomeTiles release. Not tried on a panel yet.
 - **`PANELS.md`: HomeTiles wall panels connected straight to the hub.** Setting one up, what it shows, what its token allows.
   `REST_API.md` and `openapi.yaml` have `/api/panels`; `SECURITY.md` the new port.
 - **Conditions and a hold time in rules**: RULES_DSL (`IF`, `FOR`, their errors, `waiting` and `if_false` in the rule status).

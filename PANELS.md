@@ -10,7 +10,9 @@ devices you choose for it and switches them. There is no broker, no server and n
 stays as it is.
 
 It is off until you switch it on. Up to four panels, each with up to 64 devices. It needs a hub with API 1.4 or later
-(`api_version` in `GET /api/status`) and a panel with a HomeTiles firmware that has the fields **Cloud URL** and **Panel token**.
+(`api_version` in `GET /api/status`) and a panel with a HomeTiles firmware that has the section **ZHAC connection**.
+The [browser flasher](https://zhac.org/flash/#panels) installs that firmware over USB: choose the exact model of your panel. The
+original HomeTiles releases do not have it.
 
 ## Set up
 
@@ -18,9 +20,8 @@ It is off until you switch it on. Up to four panels, each with up to 64 devices.
    the address for the panel, for example `ws://192.168.0.20:8090`.
 2. Press **Add a panel**, give it a name, tick its devices and press **Save**. The card shows the panel's token. Leave it on the
    screen: it is shown only now.
-3. **On the panel's own web page** open the connection settings, change the connection from MQTT to the other one, and enter the
-   hub's address as **Cloud URL** and the token as **Panel token**. The panel's firmware calls the far end of this connection a
-   cloud; here it is your hub.
+3. **On the panel's own web page** open **ZHAC connection** in the connection settings, set **Connection** to **ZHAC**, and enter
+   the hub's address as **URL** and the token as **Panel token**. Then press **Save**.
 4. After a few seconds the card says **connected**, and the panel's tile editor offers the devices.
 
 A panel is connected to one place at a time: tiles that you made with another connection have to be bound to the hub's devices
