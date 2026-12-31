@@ -23,6 +23,7 @@ All notable changes to **zhac-docs** are documented in this file.
   not answer, and what the group code allows. `RULES_DSL.md` has the action `hub.event` and the triggers `Event#<hub>/<event>` and
   `Event#*/<event>`; `REST_API.md` and `openapi.yaml` have `/api/hubs`; `SECURITY.md` the new open route.
 - **GPIO: what an `adc` pin costs on an ESP32-P4 chip before v3** (the ADC is its source of random numbers).
+- **FAQ: "What does it not do?" and "How is it different from SLZB-OS?"**
 - **TROUBLESHOOTING: the flash layout** (7 MB firmware slots since 2026-12), the "does not fit this hub's
   6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
   backups restoring without their Lua scripts. FAQ points to it.
@@ -30,6 +31,9 @@ All notable changes to **zhac-docs** are documented in this file.
 ### Fixed
 - **MQTT_API, RULES_DSL: the topic of a rule's `publish` takes 31 characters**, not 63, and a leading `/` leaves the root topic
   out. The event name of the `event` action takes 31 as well.
+- **Supported devices: "Reports as" no longer names one manufacturer code for a device that works with any** (168 rows;
+  Nous A1Z, for example, listed only `_TZ3000_okaz9tjs`).
+- **FAQ: a zigbee2mqtt or ZHA network can be imported.** The page still said there was no import.
 - **Flasher: "Install the Zigbee radio" no longer wipes a hub that is already set up.** On the ESP32-P4 boards that button
   wrote one image over the whole start of the flash, the area with the paired devices, rules, password and settings
   included. It now writes only the firmware regions, as the hub's own button does, and no longer offers to erase the flash.
