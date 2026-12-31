@@ -8,6 +8,7 @@ All notable changes to **zhac-docs** are documented in this file.
 - **Conditions and a hold time in rules**: RULES_DSL (`IF`, `FOR`, their errors, `waiting` and `if_false` in the rule status).
 - **`HOME_MODES.md`: home modes** such as `home`, `away`, `night`: setting them up, using them in rules and scripts. REST_API and
   openapi have `/api/modes`.
+- **AUTOMATION_EXAMPLES: rules for other services over HTTP**: ntfy, Discord, Slack, WLED, Tasmota.
 - **HTTP requests**: RULES_DSL (`http.get`, `http.post`), LUA_API (`zhac.http_get`, `zhac.http_post`), REST_API, WS_API and openapi
   (`http_allow`).
 - **Rules at sunrise and sunset**: RULES_DSL (`Time#Sunrise`, `Time#Sunset`, minutes before or after), LUA_API (`zhac.sun()`),
