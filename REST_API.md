@@ -104,11 +104,14 @@ WebSocket `status` command answers the same object (`api_status_fill`).
   be guessed: an older version made them, or they were made with an `adc` pin in use on an ESP32-P4 chip
   before v3 ([GPIO.md](GPIO.md)). A changed admin password makes a new token; `zigbee.settings.set` a new
   key. `zigbee_key_old` is also true for a network that an older version imported from another hub.
-- `zigbee_change`, absent until the first one since the start: the last new key or channel,
-  `{what: "key"|"channel", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
+- `zigbee_change`, absent until the first one since the start: the last new key, new channel or noise scan,
+  `{what: "key"|"channel"|"scan", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
   `not_sent` (nothing changed), `restart_needed` (the devices use the new key; the hub does after a
   restart), `hub_did_not_move` (choose the channel again), `devices_not_told` (the hub moved alone:
-  choose the old channel again).
+  choose the old channel again), `no_answer` (the radio gave no values for a scan). A scan that is done
+  has `noise`, 16 values in dBm for channels 11–26 (the strongest signal in each of ten short rounds,
+  averaged; `null` = none), and `best`, the channel to use: one of 11, 15, 20 and 25 when it is 10 dB
+  quieter than the one in use, else the one in use.
 - `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
   timers (an event subscription or a task, e.g. `alarm: task not started`). Until a restart clears it
   those do not run. It also appears when the hub's supervisor restarted the hub three times in a row

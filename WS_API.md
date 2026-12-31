@@ -167,6 +167,7 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
 | `zigbee.permit_join.status` | — |
 | `zigbee.reset` | — |
 | `zigbee.settings.set` | — |
+| `zigbee.channel_scan` | — |
 | `net.map.scan` | — |
 | `net.map.get` | — |
 
@@ -185,6 +186,10 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
   sleep through the change follow when they wake, or have to be paired again: they keep their name and
   rules. A network export (`GET /api/network/backup`) made after a new key carries the key's number, and
   a hub refuses to import such a file (`key_seq_unsupported`); a full backup restores as before.
+- `zigbee.channel_scan` measures how loud channels 11–26 are; about 25 seconds. `ok` means started, and
+  `zigbee_change` in the status has the values when it is done. The hub listens to one channel for 46 ms
+  and is back on its own in between, so the network goes on. Errors: `busy` (a new key or channel is on
+  its way, or another scan), `not_ready`, `oom`.
 - `net.map.scan` starts a network-map scan and replies `{started: true}`; errors `busy`,
   `not_ready`, `oom`. `net.map.get` answers `{scanning, progress: {done, total, current}, map}`;
   `map` is `null` before the first scan.
