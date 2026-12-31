@@ -200,6 +200,7 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
 |-----|------------|
 | `device.list` | `GET /api/devices` |
 | `device.get` | — |
+| `device.history` | — |
 | `device.rename` | — |
 | `device.delete` | — |
 | `device.attr.set` | `POST /api/device/attr/set` |
@@ -222,6 +223,13 @@ definition matches, an `exposes` array of `{name, type, access, unit, values}` e
 `zhac_adapter_build_exposes_json` from the definition (`PreparedDefinition`). The web UI's States
 tab uses the `access` bitmask (bit 0 = STATE, bit 1 = SET, bit 2 = GET) to render read-only
 labels, editable inputs or enum dropdowns.
+
+`device.history` `{ieee, key?}` answers the last 24 hours of the device's numbers: `{step, phase, keys, key, before,
+points}`. `keys` are the values the hub has numbers of; `key`, `before` and `points` come only when `key` names one. A
+point is `[ago, lowest, highest, last]` of the ten minutes (`step`, seconds) that lie `ago` steps back; `ago` 0 is the
+current one, which began `phase` seconds ago. Ten minutes without a report have no point: the last value still holds.
+`before` is the last value from before the oldest point, absent when there is none. Texts and on/off values are not
+kept, and the hub keeps at most 512 values, in memory: it begins anew after a restart. Not relayed from the remote link.
 
 `device.get` also has `timers`, the list of the device's on / off channels that take the hub's timers,
 by their state key (`["state"]`, or `["state_l1","state_l2"]`); the field is missing when the device

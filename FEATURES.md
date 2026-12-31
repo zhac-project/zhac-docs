@@ -247,6 +247,7 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | WC16 | Home modes: up to 16 values of the whole home (a choice such as `home`, `away`, `night`, an on/off, a number) on a device of their own, `Home`; rules, Lua, MQTT, Home Assistant and the clients read and set them, and they survive a restart | ⚠️ | Settings › Home modes, `/api/modes`. Tested on a PC, not yet on a board ([HOME_MODES.md](HOME_MODES.md)) |
 | WC17 | Zigbee channel noise: the hub measures channels 11–26 while the network runs and names a clearly quieter one | ⚠️ | Settings › Zigbee network, `zigbee.channel_scan`. Tested on a PC, not yet on a board |
 | WC18 | Ready lines on the device page: for each value a rule, a condition, an action, the script calls and the MQTT topics, with a copy button | ✅ | Device page › States. Page only, no firmware needed |
+| WC19 | 24 hour charts: the hub keeps every number the devices report, per ten minutes the lowest, the highest and the last, and the device page draws it | ⚠️ | Device page › States, `device.history`. In memory, up to 512 values; it begins anew after a restart. Tested on a PC, not yet on a board |
 
 ---
 

@@ -280,6 +280,7 @@ paths:
                   storage_error:        { type: boolean }
                   full_backup:          { type: boolean }
                   device_ota:           { type: boolean }
+                  device_history:       { type: boolean, description: "the WS command device.history is there" }
         '403': { $ref: '#/components/responses/CrossSite' }
         '500': { $ref: '#/components/responses/Reason' }
 

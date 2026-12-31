@@ -98,7 +98,7 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server`, `location`, `sunrise`, `sunset` |
 | Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
 | Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error`, `token_old` |
-| Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `http_allow`, `scripts_held`, `ws_clients` |
+| Features | `full_backup`, `device_ota`, `device_history`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `http_allow`, `scripts_held`, `ws_clients` |
 
 - `token_old` (only when true) and `zigbee_key_old` say that the API token and the Zigbee network key can
   be guessed: an older version made them, or they were made with an `adc` pin in use on an ESP32-P4 chip
