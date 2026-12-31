@@ -6,8 +6,9 @@ const TABLE = [['nvs', 1, 2, 0x9000, 0x5000], ['otadata', 1, 0, 0xe000, 0x2000],
 // A small image with the panels' real layout: boot loader, partition table, otadata, app, icon file system.
 export function factory(chip, { icons = true, nvs = false } = {}) {
   const b = Buffer.alloc(0xa0000, 0xff);
-  b.fill(1, chip === 'ESP32-P4' ? 0x2000 : 0, 0x7000);
-  b[chip === 'ESP32-P4' ? 0x2000 : 0] = 0xe9;
+  const boot = chip === 'ESP32-S3' ? 0 : 0x2000;
+  b.fill(1, boot, 0x7000);
+  b[boot] = 0xe9;
   TABLE.forEach(([name, type, sub, offset, size], i) => {
     const e = b.subarray(0x8000 + i * 32);
     e.writeUInt16LE(0x50aa, 0); e[2] = type; e[3] = sub; e.writeUInt32LE(offset, 4); e.writeUInt32LE(size, 8);
