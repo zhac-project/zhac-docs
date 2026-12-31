@@ -93,7 +93,7 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Firmware | `fw_version`, `fw`, `target`, `revision`, `cores`, `uptime`, `uptime_s`, `reset_reason`, `last_crash`, `safe_mode` |
 | Memory, CPU | `heap`, `heap_min`, `int_free`, `int_min`, `int_blk`, `psram_free`, `psram_min`, `psram_blk`, `psram_total`, `heap_internal_free`, `heap_internal_min`, `heap_internal_blk`, `heap_total_free`, `psram_size`, `stack_hwm`, `stack_hwm_task`, `cpu_c0`, `cpu_c1` |
 | Network | `ip`, `mac`, `ip6`, `ip6_ll`, `ip6_global`, `has_ip6`, `hostname`, `link_up`, `link_speed`, `link_duplex`, `net_transport`, `net_link_up`, `net_speed`, `net_duplex`, `wifi`, `wifi_mode`, `wifi_hosted`, `ap_disabled` |
-| Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `zigbee_channel`, `zigbee_key_old`, `zigbee_change`, `device_count`, `synced` |
+| Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `zigbee_channel`, `zigbee_key_old`, `zigbee_change`, `zigbee_noise`, `device_count`, `synced` |
 | MQTT | `mqtt_connected`, `mqtt_active`, `mqtt_root_topic`, `mqtt_tls_pin`, `mqtt_cleartext_credentials`, `log_mqtt_enabled`, `metrics_enabled`, `metrics_mqtt_enabled`, `metrics_mqtt_interval_s` |
 | Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server`, `location`, `sunrise`, `sunset` |
 | Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
@@ -104,12 +104,14 @@ WebSocket `status` command answers the same object (`api_status_fill`).
   be guessed: an older version made them, or they were made with an `adc` pin in use on an ESP32-P4 chip
   before v3 ([GPIO.md](GPIO.md)). A changed admin password makes a new token; `zigbee.settings.set` a new
   key. `zigbee_key_old` is also true for a network that an older version imported from another hub.
-- `zigbee_change`, absent until the first one since the start: the last new key, new channel or noise scan,
-  `{what: "key"|"channel"|"scan", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
+- `zigbee_change`, absent until the first one since the start: the last new key or new channel,
+  `{what: "key"|"channel", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
   `not_sent` (nothing changed), `restart_needed` (the devices use the new key; the hub does after a
   restart), `hub_did_not_move` (choose the channel again), `devices_not_told` (the hub moved alone:
-  choose the old channel again), `no_answer` (the radio gave no values for a scan). A scan that is done
-  has `noise`, 16 values in dBm for channels 11–26 (the strongest signal in each of ten short rounds,
+  choose the old channel again).
+- `zigbee_noise`, absent until the first noise scan since the start: `{state: "running"|"done"|"failed",
+  error?, values?, best?}`. `error`: `no_answer` (the radio gave no values). A scan that is done
+  has `values`, 16 of them in dBm for channels 11–26 (the strongest signal in each of ten short rounds,
   averaged; `null` = none), and `best`, the channel to use: one of 11, 15, 20 and 25 when it is 10 dB
   quieter than the one in use, else the one in use.
 - `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
@@ -268,7 +270,7 @@ does not use what was asked for:
 #### `PUT /api/net/address`
 
 `{"mode": "dhcp"}`, or `{"mode": "fixed", "ip", "netmask", "gateway", "dns"}`; without `gateway` the hub reaches its own network
-only, without `dns` it asks the gateway. Body under 512 bytes. **Response:** `{"trial_s": 300}`, sent before the address changes;
+only and cannot notice that it was moved to another one, without `dns` it asks the gateway. Body under 512 bytes. **Response:** `{"trial_s": 300}`, sent before the address changes;
 `{"trial_s": 0}` when nothing changes; `400 {"error": "<why>"}`.
 
 A change is on trial for five minutes, counted while the cable is in, and stored only when it works: a fixed address when a request

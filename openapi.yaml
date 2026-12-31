@@ -279,7 +279,8 @@ paths:
                   zigbee_ok:            { type: boolean }
                   zigbee_channel:       { type: integer, description: "11-26, while a network runs" }
                   zigbee_key_old:       { type: boolean, description: "the network key is from a version whose random numbers could be guessed" }
-                  zigbee_change:        { type: object, description: "the last new key, new channel or noise scan since the start: what, state, error; a scan has noise (16 values) and best" }
+                  zigbee_change:        { type: object, description: "the last new key or new channel since the start: what, state, error" }
+                  zigbee_noise:         { type: object, description: "the last noise scan since the start: state, error; once done values (16, dBm) and best" }
                   device_count:         { type: integer }
                   ota_state:            { type: string, description: "pending while a new firmware is on trial; verified once kept" }
                   auth_enabled:         { type: boolean }
