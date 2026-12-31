@@ -25,7 +25,7 @@ A new mode starts with its first choice, off, or its lowest number. When you cha
 long as the new setup allows it.
 
 With the first mode a device named **Home** appears among your devices; it goes when you remove the last one. Its page has a
-control for each mode. You may rename it: rules then use the new name.
+control for each mode. You may rename it; your rules and scripts must then use the new name.
 
 ## In rules
 
@@ -60,4 +60,5 @@ The Home device is published over MQTT and to Home Assistant as every other devi
 each mode, and can be set from there. The setup itself is `GET` and `PUT /api/modes`: see
 [REST_API.md](REST_API.md#home-modes).
 
-The hub writes a changed value to its flash at once, so a power cut does not bring the old one back.
+The hub writes a changed choice or on/off to its flash at once, so a power cut does not bring the old one back. A number, which
+may follow a sensor, is written with the states of the other devices: after a power cut it can be up to half an hour old.

@@ -313,7 +313,9 @@ rule does not run, and it does not run later either: a condition that becomes tr
 - Time conditions do not hold before the hub's clock is set, and sun conditions not without a location. On days when the sun
   does not rise, `Sunset..Sunrise` holds all day; when it does not set, `Sunrise..Sunset` does; no other sun range holds then.
 - When a sun time makes the first end later than the second on that day, as `17:00..Sunset` in winter, the range is empty that
-  day. `Sunset..Sunrise` and other ranges that are meant to cross midnight do.
+  day. A range crosses midnight when it does so with the sun at 6:00 and 18:00 and goes back by four hours or more:
+  `Sunset..Sunrise`, `Sunset..13:00` and `22:00..Sunrise` do, `17:00..Sunset` and `Sunset..17:00` stay within the day.
+- A device whose name holds ` IF `, or ` FOR ` before a number (`Lamp FOR 2`), must be written with its address in a trigger.
 - **Run now** ignores `FOR` and `IF`.
 
 The state of the whole home, such as `Home#mode`, comes from **Settings › Home modes**: see [HOME_MODES.md](HOME_MODES.md).
