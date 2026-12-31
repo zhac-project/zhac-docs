@@ -242,6 +242,42 @@ The hub is Ethernet-only.
 **Auth required.** `{"transport": "ethernet", "link_up", "has_ip", "ip", "netmask", "gateway",
 "mac", "speed_mbps", "duplex", "hostname"}`.
 
+#### `GET /api/net/address`
+
+Where the hub's address comes from. **Auth required.** API 1.4, REST only.
+
+```json
+{"mode": "fixed", "ip": "192.168.0.20", "netmask": "255.255.255.0", "gateway": "192.168.0.1", "dns": "192.168.0.1",
+ "now": {"mode": "fixed", "ip": "192.168.0.20", "netmask": "255.255.255.0", "gateway": "192.168.0.1", "dns": "192.168.0.1"},
+ "note": ""}
+```
+
+The outer fields are the setting (`{"mode": "dhcp"}` alone when the router gives the address), `now` is what the hub uses at
+the moment. `trial` is there while a change is on trial: its fields as above, and `left`, the seconds it has. `note` says why the hub
+does not use what was asked for:
+
+| `note` | Meaning |
+|---|---|
+| `""` | nothing to say |
+| `not_opened` | the last change was undone: no signed-in request came to the new address in time |
+| `no_gateway` | the last change was undone: the new gateway did not answer |
+| `no_lease` | the last change was undone: the router gave no address |
+| `moved` | the fixed address is still set, but its gateway does not answer and the router gives an address of another network: the hub uses that one |
+| `not_stored` | the address is in use but could not be stored: it lasts until the next restart |
+
+#### `PUT /api/net/address`
+
+`{"mode": "dhcp"}`, or `{"mode": "fixed", "ip", "netmask", "gateway", "dns"}`; without `gateway` the hub reaches its own network
+only, without `dns` it asks the gateway. Body under 512 bytes. **Response:** `{"trial_s": 300}`, sent before the address changes;
+`{"trial_s": 0}` when nothing changes; `400 {"error": "<why>"}`.
+
+A change is on trial for five minutes, counted while the cable is in, and stored only when it works: a fixed address when a request
+with a valid sign-in arrives on it and its gateway answers, `dhcp` when the router gives an address. Otherwise the
+hub goes back to what it had. A restart ends a trial too.
+
+A stored address is watched as well: when its gateway has not answered for five minutes after the cable was plugged in or the hub started,
+the hub asks the router for an address and stays findable there. If the router hands out the same gateway, the fixed address comes back.
+
 #### `GET /api/wifi/status`
 
 Also `GET /api/wifi`. **Auth required.** A compatibility answer for older clients:

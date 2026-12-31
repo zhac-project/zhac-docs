@@ -11,6 +11,7 @@ All notable changes to **zhac-docs** are documented in this file.
 - **AUTOMATION_EXAMPLES: rules for other services over HTTP**: ntfy, Discord, Slack, WLED, Tasmota.
 - **WS_API: the last 24 hours of a device's numbers** (`device.history`; `device_history` in the status).
 - **MQTT_API, AUTOMATION_EXAMPLES: where the device page has ready lines** for a rule, a script and MQTT.
+- **REST_API, openapi, TROUBLESHOOTING: a fixed address of the hub** (`/api/net/address`).
 - **HTTP requests**: RULES_DSL (`http.get`, `http.post`), LUA_API (`zhac.http_get`, `zhac.http_post`), REST_API, WS_API and openapi
   (`http_allow`).
 - **Rules at sunrise and sunset**: RULES_DSL (`Time#Sunrise`, `Time#Sunset`, minutes before or after), LUA_API (`zhac.sun()`),

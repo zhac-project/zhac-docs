@@ -20,6 +20,11 @@ its address (for example `http://192.168.1.47`). Bookmark that address.
 network the name may point at either. Use the address from the router's list, and give each
 hub a different name under Settings → Network (hostname) so the router shows which is which.
 
+**The hub has a fixed address, and the network changed** (a new router, another house). Plug the hub in and wait about six
+minutes: when the gateway it knows does not answer, it asks the new router for an address. Look for it there as **zhac**, then set the
+address anew under Settings → Ethernet. The same helps after a full backup was restored in another network: the backup holds the
+fixed address too. A fixed address without a gateway has no such way back; there the hub can only be reached from its own network.
+
 **The page loads but stays empty.** The browser reached the hub but the WebSocket did not
 connect. Reload once. If it stays empty, another browser may be signed in with an old
 password: sign out there, or open Settings → Auth on a browser that works and rotate the

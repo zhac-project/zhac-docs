@@ -188,6 +188,16 @@ components:
         options: { type: array, items: { type: string }, minItems: 2, maxItems: 12, description: "list only" }
         min:     { type: integer, description: "number only" }
         max:     { type: integer, description: "number only" }
+    NetAddress:
+      type: object
+      required: [mode]
+      properties:
+        mode:    { type: string, enum: [dhcp, fixed] }
+        ip:      { type: string, example: 192.168.0.20 }
+        netmask: { type: string, example: 255.255.255.0 }
+        gateway: { type: string, example: 192.168.0.1 }
+        dns:     { type: string, example: 192.168.0.1 }
+
     ModesState:
       type: object
       properties:
@@ -977,6 +987,45 @@ paths:
                   err:  { type: string }
                   line: { type: integer }
 
+  /api/net/address:
+    get:
+      summary: Where the hub's address comes from, and the one it has now
+      operationId: getNetAddress
+      responses:
+        '200':
+          description: The setting, the address in use, a change on trial
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/NetAddress'
+                  - type: object
+                    properties:
+                      now: { $ref: '#/components/schemas/NetAddress' }
+                      trial:
+                        allOf:
+                          - $ref: '#/components/schemas/NetAddress'
+                          - { type: object, properties: { left: { type: integer, description: seconds } } }
+                      note: { type: string, enum: ["", not_opened, no_gateway, no_lease, moved, not_stored] }
+    put:
+      summary: Change it; on trial until a signed-in request reaches the new address
+      operationId: putNetAddress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NetAddress' }
+      responses:
+        '200':
+          description: Accepted; the address changes right after this answer
+          content:
+            application/json:
+              schema: { type: object, properties: { trial_s: { type: integer, example: 300 } } }
+        '400':
+          description: The address is refused; nothing changed
+          content:
+            application/json:
+              schema: { type: object, properties: { error: { type: string } } }
   /api/modes:
     get:
       summary: What the whole home is set to (HOME_MODES.md)

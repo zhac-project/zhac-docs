@@ -230,6 +230,7 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | # | Feature | Status | Notes |
 |---|---------|--------|-------|
 | WC1 | Ethernet: IP101 over RMII (P4), YT8531 over RGMII (S31) | ✅ | DHCP hostname `zhac` |
+| WC20 | Fixed IP address: set in Settings › Ethernet, kept only after a sign-in on it; in another network the hub goes back to an address from the router | ⚠️ | `/api/net/address`. Tested on a PC, not yet on a board |
 | WC2 | Zigbee through an ESP32-C6 running `ot_rcp` (esp-zigbee-lib) | ✅ | The maintainer's P4 + C6 hub since 2026-10-13. The S31 uses its own radio instead |
 | WC3 | Web UI embedded in the firmware image | ✅ | One file to flash |
 | WC4 | OTA from a URL, with rollback if the new image does not come up | ✅ | The trial ran on hardware with a published image (P4 + C6, 2026-10-17); an install from the OTA page of a published release, end to end, is not confirmed yet |
