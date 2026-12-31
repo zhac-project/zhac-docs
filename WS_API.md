@@ -167,6 +167,7 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
 | `zigbee.permit_join.status` | — |
 | `zigbee.reset` | — |
 | `zigbee.settings.set` | — |
+| `zigbee.channel_scan` | — |
 | `net.map.scan` | — |
 | `net.map.get` | — |
 
@@ -175,8 +176,21 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
   route sets.
 - `zigbee.reset` marks the Zigbee network for erasure at the next boot, forgets every device and
   restarts the hub, which then forms a new network: every device has to pair again.
-- `zigbee.settings.set` always answers the error `channel and network key settings are not
-  available on this hub yet -- nothing was saved`.
+- `zigbee.settings.set` gives the running network a new key or another channel and keeps its devices:
+  `{new_key: true}` (the hub makes the key; one sent to it is refused) or `{channel: 11..26}`, one of
+  them at a time. `ok` means started. A key takes about 40 seconds, a channel about 10; the status
+  field `zigbee_change` says how it ends. A restart on the way finishes it. Pairing stays
+  closed while the key changes. Errors: `pairing is open: close it first`, `no good random numbers…`
+  (an `adc` pin on an ESP32-P4 chip before v3: remove it and restart), `busy`,
+  `not_ready` (no network), `bad_channel`, `oom`, `new_key: true, or channel 11-26`. Devices that
+  sleep through the change follow when they wake, or have to be paired again: they keep their name and
+  rules. A network export (`GET /api/network/backup`) made after a new key carries the key's number, and
+  a hub refuses to import such a file (`key_seq_unsupported`); a full backup restores as before.
+- `zigbee.channel_scan` measures how loud channels 11–26 are; about 25 seconds. `ok` means started, and
+  `zigbee_noise` in the status has the values when it is done. The hub listens to one channel for 46 ms
+  and is back on its own for 100 ms in between: the network goes on, but in that time messages from devices may come
+  late or be lost. Errors: `pairing is open: close it first`, `busy` (a new key or channel is on its way, or
+  another scan), `not_ready`, `oom`.
 - `net.map.scan` starts a network-map scan and replies `{started: true}`; errors `busy`,
   `not_ready`, `oom`. `net.map.get` answers `{scanning, progress: {done, total, current}, map}`;
   `map` is `null` before the first scan.
@@ -187,6 +201,7 @@ goes over REST: [Device firmware update](REST_API.md#device-firmware-update).
 |-----|------------|
 | `device.list` | `GET /api/devices` |
 | `device.get` | — |
+| `device.history` | — |
 | `device.rename` | — |
 | `device.delete` | — |
 | `device.attr.set` | `POST /api/device/attr/set` |
@@ -209,6 +224,13 @@ definition matches, an `exposes` array of `{name, type, access, unit, values}` e
 `zhac_adapter_build_exposes_json` from the definition (`PreparedDefinition`). The web UI's States
 tab uses the `access` bitmask (bit 0 = STATE, bit 1 = SET, bit 2 = GET) to render read-only
 labels, editable inputs or enum dropdowns.
+
+`device.history` `{ieee, key?}` answers the last 24 hours of the device's numbers: `{step, phase, keys, key, before,
+points}`. `keys` are the values the hub has numbers of; `key`, `before` and `points` come only when `key` names one. A
+point is `[ago, lowest, highest, last]` of the ten minutes (`step`, seconds) that lie `ago` steps back; `ago` 0 is the
+current one, which began `phase` seconds ago. Ten minutes without a report have no point: the last value still holds.
+`before` is the last value from before the oldest point, absent when there is none. Texts and on/off values are not
+kept, and the hub keeps at most 512 values, in memory: it begins anew after a restart. Not relayed from the remote link.
 
 `device.get` also has `timers`, the list of the device's on / off channels that take the hub's timers,
 by their state key (`["state"]`, or `["state_l1","state_l2"]`); the field is missing when the device
@@ -298,7 +320,7 @@ or not a number refuses the whole call and changes nothing (`options apply faile
 `rules.status` answers `[{"id","last_fired","runs","last_skip","ago"}, …]`, one entry per active
 rule: runs since boot, the last run as epoch seconds (seconds since boot while the clock is unset),
 `ago` = seconds since it (present when `runs` > 0), and why the rule last did not run or which
-action failed (`""`, `unchanged`, `condition_false`, `action_error:<action>`). RAM only, reset on
+action failed (`""`, `unchanged`, `condition_false`, `waiting`, `if_false`, `action_error:<action>`). RAM only, reset on
 reboot. `rule.run` `{"id"}` ("Run now") runs a rule's actions at once with `%value%` = the trigger
 attribute's current value; the reply comes after they ran. Both are separate from `rule.list` and
 the `rule.*` pushes on purpose: the cloud mirrors the rule objects, and volatile fields there would
@@ -348,7 +370,7 @@ also erases the stored address and token.
 
 ### Remote editing from ZHAC Cloud
 
-The cloud relay runs the same commands as this socket, with the limits below. Three settings on the hub's own page (Settings → Remote) decide how far the cloud reaches: the cloud control level, the alarm switch and the script switch. Only that page can change them: the relay answers `settings.set` carrying `remote_level`, `remote_alarm` or `remote_scripts` with `local_only`. Each setting is checked again for every command the relay passes, so a change applies to the next command.
+The cloud relay runs the same commands as this socket, with the limits below. Three settings on the hub's own page (Settings → Remote) decide how far the cloud reaches: the cloud control level, the alarm switch and the script switch. Only that page can change them: the relay answers `settings.set` carrying `remote_level`, `remote_alarm` or `remote_scripts` with `local_only`, and so `http_allow`, the hosts that the hub's rules and scripts may call, which `status` does not show it either. Each setting is checked again for every command the relay passes, so a change applies to the next command.
 
 #### Cloud control level
 

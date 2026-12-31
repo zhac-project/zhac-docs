@@ -41,10 +41,11 @@ The Rules DSL lets you define event-driven automations without writing a Lua scr
 ## Syntax
 
 ```
-ON <trigger> DO <action> [; <action> ...] ENDON
+ON <trigger> [FOR <time>] [IF <condition> [AND|OR <condition> ...]] DO <action> [; <action> ...] ENDON
 ```
 
-- Everything between `ON` and `DO` is the **trigger**.
+- What follows `ON` is the **trigger**: what starts the rule.
+- `FOR` and `IF` may be left out; with both, `FOR` comes first. See [Hold time and conditions](#hold-time-and-conditions).
 - Everything between `DO` and `ENDON` is one or more **actions**, separated by `;`.
 - Maximum **4 actions** per rule.
 - Whitespace around tokens is ignored.
@@ -67,7 +68,7 @@ Fires when a Zigbee device's attribute **changes** — see
 The value after the operator is a number (`=1`, `>25.5`) or, for text values such as a
 button's `action` or a thermostat's `system_mode`, a string in **double quotes**
 (`#action="single"`). An unquoted word is read as a number and the rule is rejected with
-`invalid numeric literal`.
+`invalid numeric literal '…': text goes in double quotes`.
 
 A number's meaning depends on whether it has a decimal point:
 
@@ -181,6 +182,28 @@ is the only way its clock returns after a power cut on its own; otherwise it tak
 from the browser that opens its web UI, and needs that again after every power cut. All other
 triggers work without the clock.
 
+### Sunrise and sunset
+
+```
+ON Time#Sunrise[+<minutes>|-<minutes>] DO ... ENDON
+ON Time#Sunset[+<minutes>|-<minutes>] DO ... ENDON
+```
+
+Fires once a day at that minute, or up to 720 minutes before (`-`) or after (`+`) it. `Time#Sunset - 30` with spaces is the same.
+
+```
+ON Time#Sunset DO zigbee.set porch_light state 1 ENDON
+ON Time#Sunrise+15 DO zigbee.set porch_light state 0 ENDON
+ON Time#Sunset-30 DO zigbee.set bedroom_blinds position 0 ENDON
+```
+
+The hub works the times out itself, without internet, from its clock and the location in **Settings › Time**. With no
+location, or before the clock is set, these rules wait, and the Rules page says so about the location. The times are for a flat horizon
+and good to about three minutes up to 60° north or south; nearer the poles the error grows. On days when the sun does not
+rise or set, the rules do not run.
+
+A hub that is off or restarting in that minute misses it, like a `Time#Cron` rule.
+
 ### Named event
 
 ```
@@ -192,6 +215,10 @@ Reacts to an event fired by `zhac.event(name)` from a Lua script or another rule
 ```
 ON Event#motion_detected DO zigbee.set hallway_light state 1 ENDON
 ```
+
+An event from a neighbour hub has that hub's name in front: `ON Event#house_a/gate_open` fires on `gate_open` from the
+hub `house_a`, and `ON Event#*/gate_open` on the same event from any neighbour hub. See
+[`hub.event`](#hubevent-hub-event).
 
 ### Timer
 
@@ -239,6 +266,62 @@ device trigger; there is no `#<attr>`. `%value%` is empty.
 ```
 ON Offline#kitchen_plug DO publish home/alert kitchen_plug_offline ENDON
 ```
+
+---
+
+## Hold time and conditions
+
+The trigger says **when** the hub looks at a rule. `FOR` and `IF` say whether the rule then runs.
+
+### `FOR <time>`: the trigger must hold that long
+
+```
+ON fridge_door#contact=0 FOR 2m DO sound.play chime ENDON
+ON washer#power<5.0 FOR 5m DO publish home/washer done ENDON
+```
+
+The rule runs once the comparison has held for that time without a break. A value that changes back earlier stops the
+count, and nothing runs. After the rule ran, the comparison must stop holding before it can run again.
+
+- The time is a whole number with `s`, `m` or `h`, up to 24 hours: `30s`, `10m`, `2h`.
+- `FOR` needs a device trigger with a comparison. It does not go with `action`, `click`, `event` and `scene`, which are
+  moments, or with triggers that are no device value.
+- `%value%` in the actions is the value at the moment the rule runs.
+- The count is not kept over a restart. When the comparison holds at the start, the hub counts from zero, so a rule that ran
+  before may run once more. The same goes for a new rule, one whose trigger or time was changed, and one switched off and on.
+- While the count runs, the Rules page says so (`waiting`).
+
+### `IF <condition>`: ask about something else
+
+```
+ON hall_motion#occupancy=1 IF Time#Sunset..Sunrise DO zigbee.set hall_light state 1 ENDON
+ON front_door#contact=0 IF Home#mode="away" OR Home#mode="night" DO sound.play siren ENDON
+ON Time#Cron=0 30 6 * * * IF Time#Days=1-5 AND workroom#temperature<19.0 DO zigbee.set heater state 1 ENDON
+```
+
+The conditions are read at the moment the rule would run (with `FOR`, at the end of the count). When they do not hold, the
+rule does not run, and it does not run later either: a condition that becomes true starts nothing by itself.
+
+| Condition | Holds |
+|---|---|
+| `<device>#<attribute><comparison>` | while the last value the hub knows compares so. Numbers and text are written as in a [trigger](#device-attribute-change): `=1`, `>25.5`, `="away"`. With no known value it does not hold, `!=` included. |
+| `Time#22:00..06:00` | from the first time up to the second, over midnight here. The first minute belongs to it, the last does not. |
+| `Time#Sunset..Sunrise`, `Time#Sunset-30..23:00` | the same with the sun; up to 720 minutes before or after it. Needs the location in **Settings › Time**. |
+| `Time#Days=1-5` | on these weekdays, as in a schedule: `1-5`, `0,6`. Sunday is 0. |
+
+- Up to 4 conditions, joined with all `AND` or with all `OR`. There are no parentheses: write two rules.
+- Time conditions do not hold before the hub's clock is set, and sun conditions not without a location. On days when the sun
+  does not rise, `Sunset..Sunrise` holds all day; when it does not set, `Sunrise..Sunset` does; no other sun range holds then.
+- When a sun time makes the first end later than the second on that day, as `17:00..Sunset` in winter, the range is empty that
+  day. A range crosses midnight when it does so with the sun at 6:00 and 18:00 and goes back by four hours or more:
+  `Sunset..Sunrise`, `Sunset..13:00` and `22:00..Sunrise` do, `17:00..Sunset` and `Sunset..17:00` stay within the day.
+- A device whose name holds ` IF `, or ` FOR ` before a number (`Lamp FOR 2`), must be written with its address in a trigger.
+- **Run now** ignores `FOR` and `IF`.
+
+The state of the whole home, such as `Home#mode`, comes from **Settings › Home modes**: see [HOME_MODES.md](HOME_MODES.md).
+
+An older firmware does not know these words. After going back to one, rules with `FOR` or `IF` do not run there, rather than
+running without their condition; they are still stored for the way forward.
 
 ---
 
@@ -441,6 +524,34 @@ publish home/temp 22
 publish home/temp/c %value%/100
 ```
 
+The topic is under the hub's root topic: `publish home/status online` goes out as `zhac/home/status`. A leading `/` leaves the
+root out: `publish /home/status online` goes out as `home/status`.
+
+### `http.get <url>`, `http.post <url> [<body>]`
+
+Send a request to a server, for example a device or a home server on your network.
+
+```
+ON Event#gate_open     DO http.get http://192.168.1.60/relay/0?turn=on ENDON
+ON door#contact        DO http.post http://nas.lan:8080/hook {"door": "%value%"} ENDON
+ON Mqtt#home/note      DO http.post https://example.com/log?from=hub %value% ENDON
+```
+
+- The host has to be on the list in **Settings › Misc** (`http_allow`, empty on a new hub); a rule with another host is not
+  saved, and a rule whose host was taken off the list later fails when it runs.
+- `url` is `http://` or `https://`, a name or an IPv4 address, at most 255 characters, no spaces and no `user:password@`. For
+  https the hub checks the server's certificate against the public authorities.
+- `body` is the rest of the action as it is written, spaces included, up to the next `;` or `ENDON`, so it can hold neither.
+  It is sent as JSON when it starts with `{` or `[`, else as plain text.
+- `%value%` in either is replaced by the trigger value: percent-encoded in the address, escaped for a string in a JSON body, as it
+  is in other text. Expressions such as `%value%/100` are not worked out here.
+- The rule does not wait for the answer and cannot use it; a script can, see `zhac.http_get` in
+  [LUA_API.md](LUA_API.md#528-zhachttp_geturl--opts--status-body-err). The hub gives up after 10 seconds and does not try again. A request that found no
+  server, or an answer of 400 or more, is a line in the log with the host only, never the address or the body.
+- One request runs at a time and four more can wait; one more is dropped, and the rule's last skip reads `action_error:http.get`.
+- A redirect of `http.get` is followed up to three times, only to hosts on the list and never from https to http. A `http.post` is not sent
+  on.
+
 ### Value substitution & expressions
 
 The `<value>` of `zigbee.set` and the `<payload>` of `publish` accept, besides a literal:
@@ -480,6 +591,22 @@ Fire a named event on the internal bus. Triggers rules with `ON Event#<name>`.
 ```
 event lights_off
 ```
+
+### `hub.event <hub> <event>`
+
+Send an event to another ZHAC hub in the same network. There it fires `ON Event#<this hub>/<event>`. `<hub>` is a name from
+**Settings › Neighbour hubs**, or `*` for every other hub of the group. How to set the hubs up, and what happens when one does
+not answer: [HUBS.md](HUBS.md).
+
+```
+hub.event house_b gate_open
+hub.event * fire
+```
+
+Both words are needed, and the hub must be in the list when the rule is saved. The action does not wait for the other hub: it
+fails (`action_error:hub.event`) when the event could not be sent off at all, while an event that nobody confirmed within
+10 seconds is a warning in the log. A rule started by a neighbour's event, directly or through `event`, cannot
+send to `*`.
 
 ### `timer <index> <ms>`
 
@@ -531,13 +658,14 @@ The hub keeps, per rule, in RAM (reset on reboot):
 - **Runs**: how many times it ran since boot;
 - **Last skip**: why it last did not run, or which action failed when it ran:
   `unchanged` (a report of its trigger changed nothing), `condition_false` (a report did not
-  match the comparison) or `action_error:<action>` (for example `action_error:zigbee.set`: the
+  match the comparison), `waiting` (the time after `FOR` is running), `if_false` (the trigger fired and
+  the `IF` part did not hold) or `action_error:<action>` (for example `action_error:zigbee.set`: the
   device was not found or the command was not sent; `action_error:publish`: MQTT is off or not
   connected). A clean run clears it.
 
 The Rules page shows them next to each rule and refreshes them every 5 seconds while it is
 open. Its **Run now** button runs a rule's actions at once, as if the trigger had fired: the
-comparison is not checked, a disabled rule runs too, and `%value%` is the trigger attribute's
+comparison, `FOR` and `IF` are not checked, a disabled rule runs too, and `%value%` is the trigger attribute's
 current value (empty for a trigger that is not a device attribute). Run now counts as a run and
 leaves the rule's memory alone, so the next real change still fires it.
 
@@ -560,6 +688,17 @@ wired (S31, P4 + C6) firmware; the rule objects from `rule.list`, `GET /api/rule
 ---
 
 ## Complete Examples
+
+### Leaving the home
+
+```
+ON hall_button#action="double" DO zigbee.set Home mode away ENDON
+ON Home#mode="away" DO zigbee.set living_light state 0 ; zigbee.set tv_plug state 0 ENDON
+ON hall_motion#occupancy=1 IF Home#mode="away" DO publish home/alert motion ENDON
+ON front_door#contact=0 IF Home#mode="away" AND Time#07:00..22:00 DO zigbee.set Home mode home ENDON
+```
+
+Four rules, saved one by one. `Home` is the device from **Settings › Home modes** ([HOME_MODES.md](HOME_MODES.md)).
 
 ### Motion sensor → light on, off 5 minutes after the motion stops
 
@@ -618,11 +757,15 @@ ON Event#all_lights_off DO zigbee.set kitchen state 0 ; zigbee.set living_room s
 | Limit | Value |
 |-------|-------|
 | Actions per rule | 4 |
+| Conditions per rule | 4 |
+| Hold time (`FOR`) | 1 second to 24 hours |
+| Trigger length, without `FOR` and `IF` | 127 characters |
 | Device name length | 29 characters, the longest name a device can have |
 | Attribute key length | 47 characters |
 | Cron expression length | 63 characters |
-| Event name length | 63 characters |
-| MQTT topic length | 63 characters |
+| Event name length | 63 characters in a trigger, 31 in `event`, 47 in `hub.event` |
+| Hub name length | 15 characters |
+| MQTT topic length | 63 characters in a trigger, 31 in `publish` |
 | Timer indices | 1–8 |
 | Rule DSL source length | 499 bytes |
 
@@ -637,10 +780,18 @@ common ones:
 |-------|-------|
 | `rule must start with ON`, `missing DO`, `missing ENDON` | The rule's frame is not complete |
 | `one rule per entry: remove what follows ENDON` | A second rule, a comment or other text after `ENDON` |
+| `Time#Sunrise, Time#Sunset: +minutes or -minutes may follow, up to 720` | Something else behind the word, or more than 720 minutes |
+| `host '…' is not allowed: add it in Settings > Misc` | `http.get` or `http.post` to a host that is not on the list |
+| `invalid numeric literal '…': text goes in double quotes` | `Home#mode=away` instead of `Home#mode="away"` |
+| `FOR goes before IF`, `FOR takes a number with s, m or h, up to 24h: FOR 10m`, `FOR needs a comparison that can last, …` | See [`FOR`](#for-time-the-trigger-must-hold-that-long) |
+| `IF: condition missing`, `IF takes up to 4 conditions`, `IF: join the conditions with all AND or all OR`, `IF takes …` | See [`IF`](#if-condition-ask-about-something-else) |
+| `IF: '…' is a moment and no state to compare` | A condition on `action`, `click`, `event` or `scene`: the hub keeps no value of them |
+| `Time#<from>..<to>: …`, `Time#Days= takes weekdays …` | A time or a weekday in a form the hub does not know |
 | `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |
 | `unexpected '…': names and values here are one word, without spaces` | A word too many in an action, most often a device name with a space: rename the device or use its IEEE address. Or text behind a trigger's value (`>25 C`) |
-| `Event#: name missing`, `Mqtt#: name missing`, `event: name missing`, `publish: topic missing`, `zigbee.set: value missing` | A part of the trigger or action was left out |
+| `Event#: name missing`, `Mqtt#: name missing`, `event: name missing`, `publish: topic missing`, `zigbee.set: value missing`, `hub.event: event missing after '…'` | A part of the trigger or action was left out |
+| `hub.event: no neighbour hub named '…'`, `hub.event: this hub is in no group …`, `hub.event: '…' is this hub: use event <name>` | The hub is not in the list of **Settings › Neighbour hubs** |
 
 A rule saved by an older version that would be refused now stays stored and listed as it was.

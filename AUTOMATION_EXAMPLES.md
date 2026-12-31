@@ -15,6 +15,8 @@ names (`kitchen_motion`, `hallway_light`, …) and IEEE addresses
 **Rules → + New Rule → Recipe** tab, which builds the first six of these
 (motion light with auto-off, light follows motion, button toggle, door light,
 scheduled off, leak valve) from device pickers and writes the addresses for you.
+For a single value, **device page → States → Ready lines** has a rule, the script calls and
+the MQTT topic to copy, with the name and address already in them.
 
 > **Rules or Lua?** Reach for a **rule** first — it's simpler, survives reboots
 > in NVS, and is visible in the Web UI. Drop to **Lua** when you need to hold
@@ -154,6 +156,35 @@ full event context in one table:
 ```
 ON front_door#contact=1 DO script.run "arrival" ENDON
 ```
+
+### 1.5 Other services over HTTP: ntfy, Discord, Slack, WLED, Tasmota
+
+`http.post` and `http.get` reach whatever answers a web request. First put the host on the list in **Settings › Misc**: a rule with
+another host is not saved. **Rules → + New Rule** has these five as templates.
+
+| Service | Host for the list | Where the address comes from |
+|---------|-------------------|------------------------------|
+| [ntfy](https://ntfy.sh), messages on the phone | `ntfy.sh`, or your own server | Choose a topic and subscribe to it in the app. Whoever knows the topic can read it: take a long random name |
+| Discord | `discord.com` | Channel settings › Integrations › Webhooks |
+| Slack | `hooks.slack.com` | A Slack app with Incoming Webhooks, one address per channel |
+| WLED | the strip's address | Its page or your router; give it a fixed address there |
+| Tasmota | the plug's address | The same |
+
+```
+ON front_door#contact=0 DO http.post https://ntfy.sh/zhac-k3v9x2q7?title=ZHAC&priority=high The front door is open ENDON
+ON kitchen_leak#water_leak=1 DO http.post https://discord.com/api/webhooks/ID/TOKEN {"content": "Water in the kitchen"} ENDON
+ON Offline#freezer_plug DO http.post https://hooks.slack.com/services/T000/B000/TOKEN {"text": "The freezer plug does not answer"} ENDON
+ON hall_motion#occupancy=1 DO http.post http://192.168.1.61/json/state {"on": true, "bri": 128} ENDON
+ON hall_button#action="single" DO http.get http://192.168.1.62/cm?cmnd=Power%20TOGGLE ENDON
+```
+
+- `%value%` puts the reported value into the text: `The door says %value%`. Temperatures come as integers ×100; for "21.5 °C" use a
+  script with `zhac.http_post` ([LUA_API.md](LUA_API.md)).
+- The address of a Discord or Slack webhook is a password: whoever has it can write to the channel. It is stored in the hub's rules
+  and backups.
+- WLED: `{"on": "t"}` toggles. Tasmota with a web password needs `cm?user=admin&password=…&cmnd=…`.
+- The messages need internet access; WLED and Tasmota only the local network. The hub does not try again when a server does not
+  answer, so do not let an alarm depend on one message.
 
 > **Rule gotchas** (see `RULES_DSL.md` for the full list):
 > - In **actions**, a device reference is a single space-delimited token and

@@ -168,8 +168,11 @@ To build one yourself, put `zhac-components`, `embedded-zhc` and `www-spa` next 
 | [ALARM.md](ALARM.md) | Safety: the hub's built-in alarm profiles for intrusion, water, fire and gas — how it works, sensors, outputs, keypads, notifications |
 | [LIGHTS.md](LIGHTS.md) | Lights: `transition` (fades, per command and per device), on / off with a fade, brightness / colour move and step keys, `color_temp_startup` |
 | [TIMERS.md](TIMERS.md) | Timers: the hub's `on_for`, `on_in` and `off_in` keys (on for a while, on in X minutes, off in Y minutes) from the device page, rules, Lua, MQTT or Home Assistant; what cancels a timer, resends, restarts |
+| [HOME_MODES.md](HOME_MODES.md) | Home modes: `home`, `away`, `night` and your own values that rules and scripts read and set |
 | [GPIO.md](GPIO.md) | The board's own pins (Hub I/O): relays, LEDs, buttons, voltages, WS2812 strips |
 | [SOUND.md](SOUND.md) | The hub's speaker: generated sounds from rules, Lua and the hub page, volume and mute, the Hub Sound siren output |
+| [HUBS.md](HUBS.md) | Neighbour hubs: events between several hubs in one network, without a server; the group code, rules, what happens when one does not answer |
+| [PANELS.md](PANELS.md) | HomeTiles wall panels connected straight to the hub: setting one up, what it shows, what its token allows |
 | [HAP_PROTOCOL.md](HAP_PROTOCOL.md) | P4 ↔ S3 SPI binary protocol of the archived two-chip build — framing, message catalog, reliability |
 | [ZNP_API_CONTRACT.md](ZNP_API_CONTRACT.md) | P4 ↔ CC2652 ZNP/MT contract of the archived two-chip build |
 | [supported-devices/](supported-devices/README.md) · [search](https://zhac.org/devices/) | Supported devices by brand, and a search page |

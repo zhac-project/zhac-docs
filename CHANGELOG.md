@@ -5,12 +5,34 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **`PANELS.md`: HomeTiles wall panels connected straight to the hub.** Setting one up, what it shows, what its token allows.
+  `REST_API.md` and `openapi.yaml` have `/api/panels`; `SECURITY.md` the new port.
+- **Conditions and a hold time in rules**: RULES_DSL (`IF`, `FOR`, their errors, `waiting` and `if_false` in the rule status).
+- **`HOME_MODES.md`: home modes** such as `home`, `away`, `night`: setting them up, using them in rules and scripts. REST_API and
+  openapi have `/api/modes`.
+- **AUTOMATION_EXAMPLES: rules for other services over HTTP**: ntfy, Discord, Slack, WLED, Tasmota.
+- **WS_API: the last 24 hours of a device's numbers** (`device.history`; `device_history` in the status).
+- **MQTT_API, AUTOMATION_EXAMPLES: where the device page has ready lines** for a rule, a script and MQTT.
+- **REST_API, openapi, TROUBLESHOOTING: a fixed address of the hub** (`/api/net/address`).
+- **HTTP requests**: RULES_DSL (`http.get`, `http.post`), LUA_API (`zhac.http_get`, `zhac.http_post`), REST_API, WS_API and openapi
+  (`http_allow`).
+- **Rules at sunrise and sunset**: RULES_DSL (`Time#Sunrise`, `Time#Sunset`, minutes before or after), LUA_API (`zhac.sun()`),
+  REST_API and openapi (`location`, `sunrise`, `sunset`).
+- **WS_API, REST_API: how loud the Zigbee channels are** (`zigbee.channel_scan`; `zigbee_noise` in the status).
+- **WS_API, REST_API: a new Zigbee network key or another channel without pairing the devices again**
+  (`zigbee.settings.set`, the status fields `zigbee_channel`, `zigbee_change`, `zigbee_key_old`, `token_old`).
+- **`HUBS.md`: events between hubs in one network.** Setting up a group, the rules on both sides, what happens when a hub does
+  not answer, and what the group code allows. `RULES_DSL.md` has the action `hub.event` and the triggers `Event#<hub>/<event>` and
+  `Event#*/<event>`; `REST_API.md` and `openapi.yaml` have `/api/hubs`; `SECURITY.md` the new open route.
+- **GPIO: what an `adc` pin costs on an ESP32-P4 chip before v3** (the ADC is its source of random numbers).
 - **FAQ: "What does it not do?" and "How is it different from SLZB-OS?"**
 - **TROUBLESHOOTING: the flash layout** (7 MB firmware slots since 2026-12), the "does not fit this hub's
   6.00 MB firmware slot" update message and its one-time reinstall from the browser flasher, and old full
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Fixed
+- **MQTT_API, RULES_DSL: the topic of a rule's `publish` takes 31 characters**, not 63, and a leading `/` leaves the root topic
+  out. The event name of the `event` action takes 31 as well.
 - **Supported devices: "Reports as" no longer names one manufacturer code for a device that works with any** (168 rows;
   Nous A1Z, for example, listed only `_TZ3000_okaz9tjs`).
 - **FAQ: a zigbee2mqtt or ZHA network can be imported.** The page still said there was no import.

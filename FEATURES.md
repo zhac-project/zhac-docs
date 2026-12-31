@@ -1,6 +1,6 @@
 # ZHAC — Feature Status & Roadmap
 
-**Updated:** 2026-12-06  
+**Updated:** 2026-12-30  
 **Scope:** The hub firmware (wired) and the two archived builds (dual-chip, single-chip), the device library, rules, Lua,
 the APIs, the web UI and the browser flasher. Rows name the build when a feature is not on all
 three.
@@ -104,11 +104,14 @@ Static-memory C++20 library replacing the retired `zcl_converter` /
 | R6 | **Trigger — MQTT topic message** | ✅ | `TriggerType::MQTT_TOPIC` |
 | R7 | **Trigger — cron schedule** | ✅ | `TriggerType::TIME_CRON`, 1-min task |
 | R7a | **Trigger — device offline** (`Offline#<device>`: mains silent 1 h with its availability ping unanswered, battery silent 48 h) | ✅ | `TriggerType::DEVICE_OFFLINE` |
+| R7b | **Trigger — sunrise, sunset** (`Time#Sunset-30`: minutes before or after; worked out on the hub from its location) | ✅ | `TriggerType::SUN`, `cron_parser/sun.cpp` |
 | R8 | **Action — zigbee.set** (write device attribute) | ✅ | `ActionType::ZIGBEE_SET` |
 | R9 | **Action — publish** (MQTT) | ✅ | `ActionType::PUBLISH` |
 | R10 | **Action — event** (fire named event) | ✅ | `ActionType::EVENT` |
 | R11 | **Action — timer** (start/reset FreeRTOS timer) | ✅ | `ActionType::TIMER` |
 | R12 | **Action — log** (ESP_LOGI) | ✅ | `ActionType::LOG` |
+| R12a | **Action — http.get, http.post** (a request to a host on the owner's list) | ✅ | `ActionType::HTTP_GET`, `HTTP_POST`; component `http_out` |
+| R12b | **Conditions and hold time** — `IF` with up to 4 conditions (a device value, a time range, weekdays) joined with `AND` or `OR`; `FOR 10m`: the comparison must hold that long | ✅ | `dsl_parser.cpp`, `simple_rules_hold_tick`; [RULES_DSL.md](RULES_DSL.md#hold-time-and-conditions) |
 | R13 | Rule conditions (`=`, `!=`, `>`, `<`, `>=`, `<=`) | ✅ | `CondOp` enum, `compare_value` |
 | R14 | Device name resolution (friendly name → IEEE at eval) | ✅ | `simple_rules_resolve_names`; full 29-character names since 2026-09 |
 | R15 | Rule store (NVS, survives reboot) | ✅ | `rule_store.cpp` |
@@ -138,6 +141,8 @@ Sole scripting runtime since 2026-04-21 (Berry removed — see `docs/plans/2026-
 | L9 | `zhac.get_attr(ieee_hex, key)` — shadow read | ✅ | `device_shadow_get_attrs` |
 | L10 | `zhac.publish(topic, payload [, qos [, retain]])` — MQTT publish | ✅ | `mqtt_gw_publish`; alias `zhac.mqtt_publish` |
 | L11 | `zhac.event(name)` — fire `RULE_EVENT` | ✅ | `event_bus_publish` |
+| L11a | `zhac.sun()` — today's sunrise and sunset, and whether the sun is up | ✅ | `cron_parser/sun.cpp` |
+| L11b | `zhac.http_get(url [, opts])`, `zhac.http_post(url, body [, opts])` — a web request; the script waits, the others go on | ✅ | component `http_out` |
 | L12 | `zhac.on_attr_change(ieee_hex, key, fn)` — attr-change handler | ✅ | Registry-backed dispatch from EventBus `ATTR_CHANGE` |
 | L13 | `zhac.on_cron(expr, fn)` — cron handler | ✅ | Registered; fired by the simple_rules cron task via `EventBus` |
 | L14 | `zhac.on_mqtt(topic, fn)` — MQTT handler | ✅ | Dispatch via `EventBus::MQTT_MSG` |
@@ -225,6 +230,7 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | # | Feature | Status | Notes |
 |---|---------|--------|-------|
 | WC1 | Ethernet: IP101 over RMII (P4), YT8531 over RGMII (S31) | ✅ | DHCP hostname `zhac` |
+| WC20 | Fixed IP address: set in Settings › Ethernet, kept only after a sign-in on it; with a gateway set, a hub started in another network takes an address from the router | ⚠️ | `/api/net/address`. Tested on a PC, not yet on a board |
 | WC2 | Zigbee through an ESP32-C6 running `ot_rcp` (esp-zigbee-lib) | ✅ | The maintainer's P4 + C6 hub since 2026-10-13. The S31 uses its own radio instead |
 | WC3 | Web UI embedded in the firmware image | ✅ | One file to flash |
 | WC4 | OTA from a URL, with rollback if the new image does not come up | ✅ | The trial ran on hardware with a published image (P4 + C6, 2026-10-17); an install from the OTA page of a published release, end to end, is not confirmed yet |
@@ -238,6 +244,12 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | WC12 | Safety: alarm profiles on the hub for intrusion, water, fire and gas (arm and trigger delays, sirens and switch outputs such as a valve, IAS ACE keypads, cloud and Telegram alerts) | ✅ | The Safety page; the `Alarm` device with one attribute per profile, and `Event#alarm_<state>_<id>` for your own reactions ([ALARM.md](ALARM.md)). The intrusion modes of v2026112401 ran on hardware (P4 + C6) on 2026-11-24, the profiles on 2026-11-25; keypads get no answer yet (stage 2) |
 | WC13 | Hub sounds: the board's own speaker plays 16 generated sounds, a tone or a melody, from rules (`sound.play`, `sound.stop`), Lua (`zhac.sound_*`), REST (`/api/sound`) and the hub page, and sounds a Safety profile's alarm as the Hub Sound device. Rules also light a WS281x strip (`strip.set`, `strip.off`) | ✅ | On the ESP32-P4-NANO kit and the S31 board, whose ES8311 codec the hub finds at boot; a board without it runs as before and says "No speaker found". No sound files, no microphone. Volume 0–100, never above 70 (default 40); mute keeps the urgent sounds (`alarm`, `siren`, `fire`, `co`). On the P4, GPIO53 is the amplifier pin and is no longer offered in Settings › I/O. Ran on hardware on the P4 + C6 on 2026-11-26; not yet on the S31 ([SOUND.md](SOUND.md)) |
 | WC14 | Device timers: on any Zigbee device that is not battery-powered and has a plain on / off `state` (per channel on a multi-channel switch; not a fan controller's `fan_state`) the hub keeps "On for", "Turn on in" and "Turn off in" timers, from the device page, REST, WebSocket, rules (`zigbee.set fan on_for 30`), Lua, MQTT and Home Assistant | ✅ | Whole minutes 1–1440, `0` cancels; the hub implements the keys (`on_for`, `on_in`, `off_in`; read `on_at`, `off_at`), not the device. Kept in flash across a reboot or update; a fired On or Off is resent up to 3 times (+15 s, +60 s, +5 min) until the device reports it; a hand switch-off cancels a running off, and the hub never forces a device back on. 32 timers; not yet on Hub I/O outputs. Tested on the P4 hub on 2026-12-03 ([TIMERS.md](TIMERS.md)) |
+| WC15 | Neighbour hubs: a rule on one hub sends an event to a rule on another hub in the same network (`hub.event house_b gate_open`, `ON Event#house_a/gate_open`; `*` for every hub) | ⚠️ | Settings › Neighbour hubs. The hubs find each other through mDNS and share one group code; no broker, server or internet. Every message is signed and confirmed, tried again for 10 s, not delivered later. Tested in simulation, not yet between two boards ([HUBS.md](HUBS.md)) |
+| WC16 | Home modes: up to 16 values of the whole home (a choice such as `home`, `away`, `night`, an on/off, a number) on a device of their own, `Home`; rules, Lua, MQTT, Home Assistant and the clients read and set them, and they survive a restart | ⚠️ | Settings › Home modes, `/api/modes`. Tested on a PC, not yet on a board ([HOME_MODES.md](HOME_MODES.md)) |
+| WC17 | Zigbee channel noise: the hub measures channels 11–26 while the network runs and names a clearly quieter one | ⚠️ | Settings › Zigbee network, `zigbee.channel_scan`. Tested on a PC, not yet on a board |
+| WC18 | Ready lines on the device page: for each value a rule, a condition, an action, the script calls and the MQTT topics, with a copy button | ✅ | Device page › States. Page only, no firmware needed |
+| WC19 | 24 hour charts: the hub keeps every number the devices report, per ten minutes the lowest, the highest and the last, and the device page draws it | ⚠️ | Device page › States, `device.history`. In memory, up to 512 values; it begins anew after a restart. Tested on a PC, not yet on a board |
+| WC21 | Wall panels: up to four HomeTiles panels connect straight to the hub over the network, each with its own token and its own devices; lamps, plugs, thermostats, blinds, sensors with 24 hour charts, home modes | ⚠️ | Settings › Wall panels, off until switched on; `/api/panels`, port 8090. No broker, server or internet. A panel cannot open a lock or change the alarm. Tried with one panel on an ESP32-P4 ([PANELS.md](PANELS.md)) |
 
 ---
 

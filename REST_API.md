@@ -17,8 +17,8 @@ See [Error responses](#error-responses).
 
 ## Authentication
 
-While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login` and
-`POST /api/auth/setup` needs the header:
+While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login`,
+`POST /api/auth/setup` and `POST /api/hub-link` (between hubs, signed) needs the header:
 
 ```
 X-Api-Key: <token>
@@ -93,13 +93,27 @@ WebSocket `status` command answers the same object (`api_status_fill`).
 | Firmware | `fw_version`, `fw`, `target`, `revision`, `cores`, `uptime`, `uptime_s`, `reset_reason`, `last_crash`, `safe_mode` |
 | Memory, CPU | `heap`, `heap_min`, `int_free`, `int_min`, `int_blk`, `psram_free`, `psram_min`, `psram_blk`, `psram_total`, `heap_internal_free`, `heap_internal_min`, `heap_internal_blk`, `heap_total_free`, `psram_size`, `stack_hwm`, `stack_hwm_task`, `cpu_c0`, `cpu_c1` |
 | Network | `ip`, `mac`, `ip6`, `ip6_ll`, `ip6_global`, `has_ip6`, `hostname`, `link_up`, `link_speed`, `link_duplex`, `net_transport`, `net_link_up`, `net_speed`, `net_duplex`, `wifi`, `wifi_mode`, `wifi_hosted`, `ap_disabled` |
-| Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `device_count`, `synced` |
+| Zigbee | `zigbee_present`, `zigbee_ok`, `radio_error`, `zigbee_channel`, `zigbee_key_old`, `zigbee_change`, `zigbee_noise`, `device_count`, `synced` |
 | MQTT | `mqtt_connected`, `mqtt_active`, `mqtt_root_topic`, `mqtt_tls_pin`, `mqtt_cleartext_credentials`, `log_mqtt_enabled`, `metrics_enabled`, `metrics_mqtt_enabled`, `metrics_mqtt_interval_s` |
-| Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server` |
+| Time | `local_time`, `clock_set`, `timezone`, `ntp_server`, `ntp_dhcp_server`, `location`, `sunrise`, `sunset` |
 | Updates, storage | `ota`, `ota_state`, `ota_rollback_reason`, `ota_store_unconfirmed`, `restart`, `storage_error`, `start_failure` |
-| Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error` |
-| Features | `full_backup`, `device_ota`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `scripts_held`, `ws_clients` |
+| Sign-in | `auth_enabled`, `auth_setup_required`, `auth_setup_secs_left`, `auth_storage_error`, `token_old` |
+| Features | `full_backup`, `device_ota`, `device_history`, `remote_available`, `remote_state`, `remote_scripts`, `remote_level`, `remote_alarm`, `log_to_cloud`, `log_ws_enabled`, `http_allow`, `scripts_held`, `ws_clients` |
 
+- `token_old` (only when true) and `zigbee_key_old` say that the API token and the Zigbee network key can
+  be guessed: an older version made them, or they were made with an `adc` pin in use on an ESP32-P4 chip
+  before v3 ([GPIO.md](GPIO.md)). A changed admin password makes a new token; `zigbee.settings.set` a new
+  key. `zigbee_key_old` is also true for a network that an older version imported from another hub.
+- `zigbee_change`, absent until the first one since the start: the last new key or new channel,
+  `{what: "key"|"channel", state: "running"|"done"|"failed", error?}`. `error`: `not_saved` and
+  `not_sent` (nothing changed), `restart_needed` (the devices use the new key; the hub does after a
+  restart), `hub_did_not_move` (choose the channel again), `devices_not_told` (the hub moved alone:
+  choose the old channel again).
+- `zigbee_noise`, absent until the first noise scan since the start: `{state: "running"|"done"|"failed",
+  error?, values?, best?}`. `error`: `no_answer` (the radio gave no values). A scan that is done
+  has `values`, 16 of them in dBm for channels 11–26 (the strongest signal in each of ten short rounds,
+  averaged; `null` = none), and `best`, the channel to use: one of 11, 15, 20 and 25 when it is 10 dB
+  quieter than the one in use, else the one in use.
 - `start_failure` appears only when part of the hub did not start: the rules, the alarm or the device
   timers (an event subscription or a task, e.g. `alarm: task not started`). Until a restart clears it
   those do not run. It also appears when the hub's supervisor restarted the hub three times in a row
@@ -135,7 +149,7 @@ WebSocket `settings.set` takes the same object (one code path, `system_apply_set
 
 Fields: `broker_url`, `mqtt_enabled`, `mqtt_client_id`, `mqtt_root_topic`, `mqtt_tls_pin`,
 `ha_discovery`, `ha_prefix` (MQTT and Home Assistant discovery, kept in NVS); `ntp_server`,
-`timezone`; `auth_enabled`, `ap_disabled`; `metrics_enabled`, `metrics_mqtt_enabled`,
+`timezone`, `location`; `http_allow`; `auth_enabled`, `ap_disabled`; `metrics_enabled`, `metrics_mqtt_enabled`,
 `metrics_mqtt_interval_s`; `log_mqtt_enabled` / `log_mqtt_level` and `log_ws_enabled` /
 `log_ws_level` (log lines to MQTT and to the hub's sockets until the next restart; the level is
 the least severe one sent, `E`, `W`, `I`, `D` or `V`); `remote_scripts`, `remote_level` (`"view"`, `"devices"` or `"full"`), `remote_alarm`, `log_to_cloud` (the cloud link: what the
@@ -157,6 +171,17 @@ its user name and password; send `broker_url` only to change it.
 internet access, or send an empty string for the public default (`pool.ntp.org`). It is
 persisted and applied at once, and `GET /api/status` reports it as `ntp_server` alongside
 `clock_set`. A host with spaces, quotes or over 63 characters is rejected.
+
+`location` is where the hub is, for rules at sunrise and sunset: latitude and longitude in degrees with a point, a comma
+between them (`"50.45,30.52"`; south and west are negative), or an empty string for none. The hub keeps two decimals, about a
+kilometre, and never writes it to the log. `GET /api/status` reports it to signed-in callers on the local network only, as `location` (`""`: not set),
+with today's `sunrise` and `sunset` as `HH:MM` in the hub's time. Those two are absent without a location or a set clock, and on days when the
+sun does not rise or set.
+
+`http_allow` lists the hosts that rules (`http.get`, `http.post`) and scripts (`zhac.http_*`) may call: names or IPv4 addresses with
+commas or spaces between them, at most 255 characters. `nas.lan` allows every port, `nas.lan:8080` that one, `*.example.com` every name
+under it but not `example.com`, `*` every host. An empty string, as on a new hub, allows none. Only the hub's own page and API change it: the cloud relay answers
+`local_only`, and `GET /api/status` reports it to signed-in callers on the local network only.
 
 **Response:** `{"ok": true}` — takes effect immediately without reboot. A body that does not
 parse, a value the hub refuses, or a setting that could not be saved answers `400 bad settings`.
@@ -218,6 +243,42 @@ The hub is Ethernet-only.
 
 **Auth required.** `{"transport": "ethernet", "link_up", "has_ip", "ip", "netmask", "gateway",
 "mac", "speed_mbps", "duplex", "hostname"}`.
+
+#### `GET /api/net/address`
+
+Where the hub's address comes from. **Auth required.** API 1.4, REST only.
+
+```json
+{"mode": "fixed", "ip": "192.168.0.20", "netmask": "255.255.255.0", "gateway": "192.168.0.1", "dns": "192.168.0.1",
+ "now": {"mode": "fixed", "ip": "192.168.0.20", "netmask": "255.255.255.0", "gateway": "192.168.0.1", "dns": "192.168.0.1"},
+ "note": ""}
+```
+
+The outer fields are the setting (`{"mode": "dhcp"}` alone when the router gives the address), `now` is what the hub uses at
+the moment. `trial` is there while a change is on trial: its fields as above, and `left`, the seconds it has. `note` says why the hub
+does not use what was asked for:
+
+| `note` | Meaning |
+|---|---|
+| `""` | nothing to say |
+| `not_opened` | the last change was undone: no signed-in request came to the new address in time |
+| `no_gateway` | the last change was undone: the new gateway did not answer |
+| `no_lease` | the last change was undone: the router gave no address |
+| `moved` | the fixed address is still set, but its gateway does not answer and the router gives an address of another network: the hub uses that one |
+| `not_stored` | the address is in use but could not be stored: it lasts until the next restart |
+
+#### `PUT /api/net/address`
+
+`{"mode": "dhcp"}`, or `{"mode": "fixed", "ip", "netmask", "gateway", "dns"}`; without `gateway` the hub reaches its own network
+only and cannot notice that it was moved to another one, without `dns` it asks the gateway. Body under 512 bytes. **Response:** `{"trial_s": 300}`, sent before the address changes;
+`{"trial_s": 0}` when nothing changes; `400 {"error": "<why>"}`.
+
+A change is on trial for five minutes, counted while the cable is in, and stored only when it works: a fixed address when a request
+with a valid sign-in arrives on it and its gateway answers, `dhcp` when the router gives an address. Otherwise the
+hub goes back to what it had. A restart ends a trial too.
+
+A stored address is watched as well: when its gateway has not answered for five minutes after the cable was plugged in or the hub started,
+the hub asks the router for an address and stays findable there. If the router hands out the same gateway, the fixed address comes back.
 
 #### `GET /api/wifi/status`
 
@@ -505,6 +566,23 @@ Replace the pin configuration: `{"pins": [ … ]}`, under 4 KB. **Response:** th
 
 ---
 
+## Home modes
+
+What the whole home is set to: see [HOME_MODES.md](HOME_MODES.md). **Auth required.** API 1.4.
+
+#### `GET /api/modes`
+
+**Response:** `{"max": 16, "modes": [{"name", "type", …, "value"}]}`; `type` is `list` with `options`, `switch`, or `number` with
+`min` and `max`. `value` is a word, a boolean or a whole number. It is changed as an attribute of the device
+`0x025A4841434D4400`, not here.
+
+#### `PUT /api/modes`
+
+Replace the setup: `{"modes": [ … ]}`, rows as above, `value` ignored, under 4 KB. An empty list removes the device. **Response:**
+the state above; `400 {"error": "<why>"}` for a setup the hub refuses, which changes nothing.
+
+---
+
 ## Hub sound
 
 The hub's speaker, which plays generated sounds: see [SOUND.md](SOUND.md). Local only; **Auth required**,
@@ -541,6 +619,88 @@ reasons: `unknown sound` (also for a missing name), `muted`, `an urgent sound is
 #### `POST /api/sound/stop`
 
 Stop whatever plays. **Response:** `{"ok": true}`, also when nothing plays.
+
+---
+
+## Neighbour hubs
+
+The other ZHAC hubs in the network that this hub exchanges events with: see [HUBS.md](HUBS.md). Local only;
+**Auth required**. Since API 1.4.
+
+#### `GET /api/hubs`
+
+**Response:** `{"group": false}` while the hub is in no group, else:
+
+```json
+{"group": true, "name": "house_a", "searching": false,
+ "hubs": [{"name": "house_b", "ip": "192.168.1.21", "up": true, "error": "", "lost": 0, "ago_s": 12}],
+ "note": {"ip": "192.168.1.40", "error": "other_group"}}
+```
+
+`up` is whether the hub answered the last time it was asked, `null` before the first time; `error` is why it did not, or what
+it refused; `lost` counts the events that did not reach it since this hub started; `ago_s` is the age of its last answer and
+missing without one. `note` is there when an address that was added or found turned out to be no neighbour. The error words:
+`no_answer`, `other_group`, `not_a_hub`, `name_taken`, `full`, `self`.
+
+#### `POST /api/hubs`
+
+A JSON object of up to 191 bytes with `op`:
+
+| `op` | More | What it does |
+|------|------|--------------|
+| `create` | `name` | makes a group with a new code; `name` is this hub's name in it |
+| `join` | `code`, `name` | joins the group of the code |
+| `rename` | `name` | gives this hub another name |
+| `add` | `ip` | asks the hub at this IPv4 address |
+| `remove` | `name` | takes a neighbour off the list |
+| `search` | | looks for the other hubs again and asks the known ones |
+| `leave` | | forgets the group, its code and the neighbours |
+| `code` | | shows the group's code: `{"code": "zhac-group-…"}` |
+
+**Response:** the state of `GET /api/hubs` (but for `code`). It does not wait for the other hubs: `searching` is true until they
+were asked. `400 {"error": "<word>"}`: `bad_request`, `bad_name`, `bad_code`, `bad_ip`, `in_group`, `no_group`, `name_taken`,
+`unknown_hub`, `not_saved`. In safe mode both methods answer `503 {"error": "safe_mode"}`.
+
+#### `POST /api/hub-link`
+
+What the hubs send to each other. It needs no API key: every message carries a signature made with the group's key, and a hub in
+no group refuses them all (`403`). Not meant for other programs.
+
+---
+
+## Wall panels
+
+HomeTiles panels that connect straight to the hub: see [PANELS.md](PANELS.md). Local only; **Auth required**. Since API 1.4.
+
+#### `GET /api/panels`
+
+**Response:**
+
+```json
+{"enabled": true, "ip": "192.168.0.20", "port": 8090, "max": 4, "max_devices": 64, "running": true,
+ "panels": [{"id": 1, "name": "Hall", "connected": true, "firmware": "v0.9.7", "model": "Sunton 4848S040",
+             "entities": 12, "left_out": 0, "devices": ["0xA4C1380000000001"]}]}
+```
+
+`running` is false when the panels' server is off or did not start. `entities` is how many values the panel got, and `left_out` how
+many of its devices did not fit into its list; both are from its last connection since the hub started.
+
+#### `POST /api/panels`
+
+A JSON object of up to 2047 bytes with `op`:
+
+| `op` | More | What it does |
+|------|------|--------------|
+| `enable` | `on` (true or false) | opens or closes the panels' port |
+| `add` | `name`, `devices` | adds a panel: `{"id": 1, "token": "…"}` |
+| `update` | `id`, `name`, `devices` | gives a panel another name and other devices |
+| `token` | `id` | makes a new token, `{"id": 1, "token": "…"}`; the old one ends |
+| `remove` | `id` | removes the panel |
+
+`devices` is a list of addresses such as `"0xA4C1380000000001"`. **Response:** the state of `GET /api/panels`, but for `add` and
+`token`: the token is shown in that answer only. `400 {"error": "<word>"}`: `bad_request`, `bad_name` (1 to 96 bytes, no control
+characters), `too_many_devices`, `full`, `not_found`, `not_saved`, `failed`. In safe mode both methods answer
+`503 {"error": "safe_mode"}`.
 
 ---
 

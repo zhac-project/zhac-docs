@@ -8,8 +8,8 @@ info:
     REST API of the ZHAC hub firmware (zhac-wired-core). REST_API.md is the reference text;
     this file follows it.
 
-    While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login` and
-    `POST /api/auth/setup` needs the `X-Api-Key` header (401 `unauthorized` without it).
+    While sign-in is on, every route except `GET /api/status`, `POST /api/auth/login`,
+    `POST /api/auth/setup` and `POST /api/hub-link` (between hubs, signed) needs the `X-Api-Key` header (401 `unauthorized` without it).
     With sign-in off no token is needed, but a request from another site's page, or through
     a host name that is not the hub's, is refused (403 `cross_site`).
 servers:
@@ -106,6 +106,8 @@ components:
         ha_prefix:               { type: string }
         ntp_server:              { type: string, maxLength: 63, description: "Empty for pool.ntp.org" }
         timezone:                { type: string, example: "CET-1CEST,M3.5.0,M10.5.0/3" }
+        location:                { type: string, example: "50.45,30.52", description: "Latitude and longitude in degrees, for rules at sunrise and sunset; empty for none" }
+        http_allow:              { type: string, maxLength: 255, example: "192.168.1.60, nas.lan:8080", description: "Hosts that rules and scripts may call; empty for none, * for every host. Hub page only" }
         auth_enabled:            { type: boolean }
         ap_disabled:             { type: boolean }
         metrics_enabled:         { type: boolean }
@@ -177,6 +179,84 @@ components:
         adc_pins: { type: array, items: { type: integer } }
         pins:     { type: array, items: { type: object, additionalProperties: true } }
 
+    Mode:
+      type: object
+      required: [name, type]
+      properties:
+        name:    { type: string, example: mode }
+        type:    { type: string, enum: [list, switch, number] }
+        options: { type: array, items: { type: string }, minItems: 2, maxItems: 12, description: "list only" }
+        min:     { type: integer, description: "number only" }
+        max:     { type: integer, description: "number only" }
+    NetAddress:
+      type: object
+      required: [mode]
+      properties:
+        mode:    { type: string, enum: [dhcp, fixed] }
+        ip:      { type: string, example: 192.168.0.20 }
+        netmask: { type: string, example: 255.255.255.0 }
+        gateway: { type: string, example: 192.168.0.1 }
+        dns:     { type: string, example: 192.168.0.1 }
+
+    ModesState:
+      type: object
+      properties:
+        max:   { type: integer, example: 16 }
+        modes:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Mode'
+              - { type: object, properties: { value: { description: "a word, a boolean or a whole number" } } }
+
+    HubsState:
+      type: object
+      required: [group]
+      properties:
+        group:     { type: boolean, description: "false = in no group; then nothing else is there" }
+        name:      { type: string }
+        searching: { type: boolean }
+        hubs:
+          type: array
+          maxItems: 15
+          items:
+            type: object
+            properties:
+              name:  { type: string }
+              ip:    { type: string, format: ipv4 }
+              up:    { type: boolean, nullable: true, description: "null = not asked yet" }
+              error: { type: string }
+              lost:  { type: integer, description: Events that did not reach it since this hub started }
+              ago_s: { type: integer, description: Seconds since its last answer }
+        note:
+          type: object
+          description: An address that turned out to be no neighbour
+          properties:
+            ip:    { type: string, format: ipv4 }
+            error: { type: string }
+    PanelsState:
+      type: object
+      required: [enabled, port, max, max_devices, running, panels]
+      properties:
+        enabled:     { type: boolean }
+        ip:          { type: string, description: The hub's address; empty without one }
+        port:        { type: integer }
+        max:         { type: integer, description: How many panels the hub takes }
+        max_devices: { type: integer, description: How many devices one panel takes }
+        running:     { type: boolean, description: The panels' server is up }
+        panels:
+          type: array
+          items:
+            type: object
+            properties:
+              id:        { type: integer }
+              name:      { type: string }
+              connected: { type: boolean }
+              firmware:  { type: string }
+              model:     { type: string }
+              entities:  { type: integer, description: Values the panel got }
+              left_out:  { type: integer, description: Devices that did not fit into its list }
+              devices:   { type: array, items: { type: string } }
     SoundState:
       type: object
       properties:
@@ -220,15 +300,21 @@ paths:
                   ip:                   { type: string }
                   hostname:             { type: string }
                   zigbee_ok:            { type: boolean }
+                  zigbee_channel:       { type: integer, description: "11-26, while a network runs" }
+                  zigbee_key_old:       { type: boolean, description: "the network key is from a version whose random numbers could be guessed" }
+                  zigbee_change:        { type: object, description: "the last new key or new channel since the start: what, state, error" }
+                  zigbee_noise:         { type: object, description: "the last noise scan since the start: state, error; once done values (16, dBm) and best" }
                   device_count:         { type: integer }
                   ota_state:            { type: string, description: "pending while a new firmware is on trial; verified once kept" }
                   auth_enabled:         { type: boolean }
                   auth_setup_required:  { type: boolean }
                   auth_setup_secs_left: { type: integer }
                   auth_storage_error:   { type: boolean }
+                  token_old:            { type: boolean, description: "true: the API token is from such a version; absent otherwise" }
                   storage_error:        { type: boolean }
                   full_backup:          { type: boolean }
                   device_ota:           { type: boolean }
+                  device_history:       { type: boolean, description: "the WS command device.history is there" }
         '403': { $ref: '#/components/responses/CrossSite' }
         '500': { $ref: '#/components/responses/Reason' }
 
@@ -925,6 +1011,79 @@ paths:
                   err:  { type: string }
                   line: { type: integer }
 
+  /api/net/address:
+    get:
+      summary: Where the hub's address comes from, and the one it has now
+      operationId: getNetAddress
+      responses:
+        '200':
+          description: The setting, the address in use, a change on trial
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/NetAddress'
+                  - type: object
+                    properties:
+                      now: { $ref: '#/components/schemas/NetAddress' }
+                      trial:
+                        allOf:
+                          - $ref: '#/components/schemas/NetAddress'
+                          - { type: object, properties: { left: { type: integer, description: seconds } } }
+                      note: { type: string, enum: ["", not_opened, no_gateway, no_lease, moved, not_stored] }
+    put:
+      summary: Change it; on trial until a signed-in request reaches the new address
+      operationId: putNetAddress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NetAddress' }
+      responses:
+        '200':
+          description: Accepted; the address changes right after this answer
+          content:
+            application/json:
+              schema: { type: object, properties: { trial_s: { type: integer, example: 300 } } }
+        '400':
+          description: The address is refused; nothing changed
+          content:
+            application/json:
+              schema: { type: object, properties: { error: { type: string } } }
+  /api/modes:
+    get:
+      summary: What the whole home is set to (HOME_MODES.md)
+      operationId: getModes
+      responses:
+        '200':
+          description: The modes, each with its value
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModesState' }
+    put:
+      summary: Replace the modes
+      description: The values are changed as attributes of the device 0x025A4841434D4400, not here.
+      operationId: putModes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modes]
+              properties:
+                modes: { type: array, maxItems: 16, items: { $ref: '#/components/schemas/Mode' } }
+      responses:
+        '200':
+          description: The new state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModesState' }
+        '400':
+          description: The hub refuses the setup; nothing changed
+          content:
+            application/json:
+              schema: { type: object, properties: { error: { type: string } } }
   /api/io:
     get:
       summary: The hub board's own pins (GPIO.md)
@@ -1029,6 +1188,103 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
+
+  /api/hubs:
+    get:
+      summary: The neighbour hubs (HUBS.md)
+      operationId: getHubs
+      responses:
+        '200':
+          description: The group, this hub's name in it and the other hubs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HubsState' }
+        '503': { description: Safe mode }
+    post:
+      summary: Make, join, change or leave a group of hubs
+      operationId: postHubs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [op]
+              properties:
+                op:   { type: string, enum: [create, join, rename, add, remove, search, leave, code] }
+                name: { type: string, maxLength: 15, description: "create, join, rename: this hub's name; remove: the neighbour's" }
+                code: { type: string, description: "join: the group's code, `zhac-group-` and 32 hex digits" }
+                ip:   { type: string, format: ipv4, description: "add: the address of the other hub" }
+      responses:
+        '200':
+          description: The new state; for `code` the group's code
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/HubsState' }
+                  - { type: object, required: [code], properties: { code: { type: string } } }
+        '400':
+          description: "`bad_request`, `bad_name`, `bad_code`, `bad_ip`, `in_group`, `no_group`, `name_taken`, `unknown_hub` or `not_saved`"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { description: Safe mode }
+
+  /api/hub-link:
+    post:
+      summary: Messages between the hubs of a group, signed with its key; not for other programs
+      operationId: postHubLink
+      security: []
+      responses:
+        '200': { description: A signed answer }
+        '400': { description: Not a message of a hub }
+        '403': { description: Another group's signature, or this hub is in no group }
+        '409': { description: "Signed, but refused: `hello`, `other`, `self`, `name_taken` or `full`" }
+        '503': { description: Safe mode }
+
+  /api/panels:
+    get:
+      summary: The wall panels (PANELS.md)
+      operationId: getPanels
+      responses:
+        '200':
+          description: The switch, the address for the panels, and the panels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PanelsState' }
+        '503': { description: Safe mode }
+    post:
+      summary: Switch wall panels on or off; add, change or remove one
+      operationId: postPanels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [op]
+              properties:
+                op:      { type: string, enum: [enable, add, update, token, remove] }
+                on:      { type: boolean, description: "enable" }
+                id:      { type: integer, minimum: 1, maximum: 4, description: "update, token, remove" }
+                name:    { type: string, description: "add, update: 1 to 96 bytes" }
+                devices: { type: array, maxItems: 64, items: { type: string }, description: "add, update: the devices' addresses" }
+      responses:
+        '200':
+          description: The new state; for `add` and `token` the panel's token, shown this once
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/PanelsState' }
+                  - { type: object, required: [id, token], properties: { id: { type: integer }, token: { type: string } } }
+        '400':
+          description: "`bad_request`, `bad_name`, `too_many_devices`, `full`, `not_found`, `not_saved` or `failed`"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { description: Safe mode }
 
   /api/remote/status:
     get:
