@@ -249,7 +249,7 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | WC17 | Zigbee channel noise: the hub measures channels 11–26 while the network runs and names a clearly quieter one | ⚠️ | Settings › Zigbee network, `zigbee.channel_scan`. Tested on a PC, not yet on a board |
 | WC18 | Ready lines on the device page: for each value a rule, a condition, an action, the script calls and the MQTT topics, with a copy button | ✅ | Device page › States. Page only, no firmware needed |
 | WC19 | 24 hour charts: the hub keeps every number the devices report, per ten minutes the lowest, the highest and the last, and the device page draws it | ⚠️ | Device page › States, `device.history`. In memory, up to 512 values; it begins anew after a restart. Tested on a PC, not yet on a board |
-| WC21 | Wall panels: up to four HomeTiles panels connect straight to the hub over the network, each with its own token and its own devices; lamps, plugs, thermostats, blinds, sensors with 24 hour charts, home modes | ⚠️ | Settings › Wall panels, off until switched on; `/api/panels`, port 8090. No broker, server or internet. Locks and the alarm are only shown. Tested on a PC, not yet with a panel ([PANELS.md](PANELS.md)) |
+| WC21 | Wall panels: up to four HomeTiles panels connect straight to the hub over the network, each with its own token and its own devices; lamps, plugs, thermostats, blinds, sensors with 24 hour charts, home modes | ⚠️ | Settings › Wall panels, off until switched on; `/api/panels`, port 8090. No broker, server or internet. A panel cannot open a lock or change the alarm. Tested on a PC, not yet with a panel ([PANELS.md](PANELS.md)) |
 
 ---
 

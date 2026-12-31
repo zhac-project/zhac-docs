@@ -38,7 +38,8 @@ the address you typed.
 | Blind | open, close, stop, position |
 | Sensor | its values and contacts, with a chart of the last 24 hours for numbers |
 | Numbers and choices that can be set | an editable value, also those of the `Home` device ([HOME_MODES.md](HOME_MODES.md)) |
-| Lock, alarm | the state only |
+| Alarm | the state only |
+| Lock | not shown as a lock; its other values, such as the battery, are |
 
 Settings of a device (its **Options**, a child lock, the power-on behaviour) are left out, and so are values that hold a secret
 such as a PIN code. If the devices you chose do not fit into the panel's list, the card says how many were left out.
@@ -69,7 +70,7 @@ memory and begin anew after it restarts.
 |--------------|-----|
 | The panel says that the token was rejected or revoked | The token has a typing error, or the panel was removed or got a new token. Press **New token** and enter it again |
 | The panel stays "Not connected" | The address is wrong or has changed, **Let panels connect** is off, or the panel is in another network that cannot reach the hub's port 8090 |
-| A tile shows no value | The device is offline, or it is no longer ticked for this panel |
+| A tile shows no value, or "unavailable" | The device is offline, has left the hub, or is no longer ticked for this panel |
 | The card is missing | The hub's firmware is older than API 1.4 |
 
 REST: [`/api/panels`](REST_API.md#wall-panels).
