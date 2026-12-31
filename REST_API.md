@@ -525,6 +525,23 @@ Replace the pin configuration: `{"pins": [ … ]}`, under 4 KB. **Response:** th
 
 ---
 
+## Home modes
+
+What the whole home is set to: see [HOME_MODES.md](HOME_MODES.md). **Auth required.** API 1.4.
+
+#### `GET /api/modes`
+
+**Response:** `{"max": 16, "modes": [{"name", "type", …, "value"}]}`; `type` is `list` with `options`, `switch`, or `number` with
+`min` and `max`. `value` is a word, a boolean or a whole number. It is changed as an attribute of the device
+`0x025A4841434D4400`, not here.
+
+#### `PUT /api/modes`
+
+Replace the setup: `{"modes": [ … ]}`, rows as above, `value` ignored, under 4 KB. An empty list removes the device. **Response:**
+the state above; `400 {"error": "<why>"}` for a setup the hub refuses, which changes nothing.
+
+---
+
 ## Hub sound
 
 The hub's speaker, which plays generated sounds: see [SOUND.md](SOUND.md). Local only; **Auth required**,

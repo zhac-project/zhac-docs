@@ -179,6 +179,26 @@ components:
         adc_pins: { type: array, items: { type: integer } }
         pins:     { type: array, items: { type: object, additionalProperties: true } }
 
+    Mode:
+      type: object
+      required: [name, type]
+      properties:
+        name:    { type: string, example: mode }
+        type:    { type: string, enum: [list, switch, number] }
+        options: { type: array, items: { type: string }, minItems: 2, maxItems: 12, description: "list only" }
+        min:     { type: integer, description: "number only" }
+        max:     { type: integer, description: "number only" }
+    ModesState:
+      type: object
+      properties:
+        max:   { type: integer, example: 16 }
+        modes:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Mode'
+              - { type: object, properties: { value: { description: "a word, a boolean or a whole number" } } }
+
     HubsState:
       type: object
       required: [group]
@@ -956,6 +976,40 @@ paths:
                   err:  { type: string }
                   line: { type: integer }
 
+  /api/modes:
+    get:
+      summary: What the whole home is set to (HOME_MODES.md)
+      operationId: getModes
+      responses:
+        '200':
+          description: The modes, each with its value
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModesState' }
+    put:
+      summary: Replace the modes
+      description: The values are changed as attributes of the device 0x025A4841434D4400, not here.
+      operationId: putModes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modes]
+              properties:
+                modes: { type: array, maxItems: 16, items: { $ref: '#/components/schemas/Mode' } }
+      responses:
+        '200':
+          description: The new state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModesState' }
+        '400':
+          description: The hub refuses the setup; nothing changed
+          content:
+            application/json:
+              schema: { type: object, properties: { error: { type: string } } }
   /api/io:
     get:
       summary: The hub board's own pins (GPIO.md)

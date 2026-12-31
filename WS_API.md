@@ -306,7 +306,7 @@ or not a number refuses the whole call and changes nothing (`options apply faile
 `rules.status` answers `[{"id","last_fired","runs","last_skip","ago"}, …]`, one entry per active
 rule: runs since boot, the last run as epoch seconds (seconds since boot while the clock is unset),
 `ago` = seconds since it (present when `runs` > 0), and why the rule last did not run or which
-action failed (`""`, `unchanged`, `condition_false`, `action_error:<action>`). RAM only, reset on
+action failed (`""`, `unchanged`, `condition_false`, `waiting`, `if_false`, `action_error:<action>`). RAM only, reset on
 reboot. `rule.run` `{"id"}` ("Run now") runs a rule's actions at once with `%value%` = the trigger
 attribute's current value; the reply comes after they ran. Both are separate from `rule.list` and
 the `rule.*` pushes on purpose: the cloud mirrors the rule objects, and volatile fields there would
