@@ -15,6 +15,8 @@ names (`kitchen_motion`, `hallway_light`, …) and IEEE addresses
 **Rules → + New Rule → Recipe** tab, which builds the first six of these
 (motion light with auto-off, light follows motion, button toggle, door light,
 scheduled off, leak valve) from device pickers and writes the addresses for you.
+For a single value, **device page → States → Ready lines** has a rule, the script calls and
+the MQTT topic to copy, with the name and address already in them.
 
 > **Rules or Lua?** Reach for a **rule** first — it's simpler, survives reboots
 > in NVS, and is visible in the Web UI. Drop to **Lua** when you need to hold

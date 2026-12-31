@@ -31,7 +31,7 @@ The hub shows whether it is connected on **Settings → MQTT** and in `GET /api/
 (`mqtt_connected`; with sign-in on, send the API token as `X-Api-Key`).
 
 Device addresses in topics are the IEEE address as **16 upper-case hex digits without `0x`**, e.g.
-`70B3D52B600316B5`. The device page shows it.
+`70B3D52B600316B5`. The device page shows it, and its States tab has the ready topics of each value to copy.
 
 ---
 

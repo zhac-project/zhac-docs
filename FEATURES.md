@@ -246,6 +246,7 @@ HAP linked the two chips of the dropped dual-chip design; no shipped firmware sp
 | WC15 | Neighbour hubs: a rule on one hub sends an event to a rule on another hub in the same network (`hub.event house_b gate_open`, `ON Event#house_a/gate_open`; `*` for every hub) | ⚠️ | Settings › Neighbour hubs. The hubs find each other through mDNS and share one group code; no broker, server or internet. Every message is signed and confirmed, tried again for 10 s, not delivered later. Tested in simulation, not yet between two boards ([HUBS.md](HUBS.md)) |
 | WC16 | Home modes: up to 16 values of the whole home (a choice such as `home`, `away`, `night`, an on/off, a number) on a device of their own, `Home`; rules, Lua, MQTT, Home Assistant and the clients read and set them, and they survive a restart | ⚠️ | Settings › Home modes, `/api/modes`. Tested on a PC, not yet on a board ([HOME_MODES.md](HOME_MODES.md)) |
 | WC17 | Zigbee channel noise: the hub measures channels 11–26 while the network runs and names a clearly quieter one | ⚠️ | Settings › Zigbee network, `zigbee.channel_scan`. Tested on a PC, not yet on a board |
+| WC18 | Ready lines on the device page: for each value a rule, a condition, an action, the script calls and the MQTT topics, with a copy button | ✅ | Device page › States. Page only, no firmware needed |
 
 ---
 
