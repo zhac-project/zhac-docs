@@ -5,6 +5,8 @@ All notable changes to **zhac-docs** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **`PANELS.md`: HomeTiles wall panels connected straight to the hub.** Setting one up, what it shows, what its token allows.
+  `REST_API.md` and `openapi.yaml` have `/api/panels`; `SECURITY.md` the new port.
 - **Conditions and a hold time in rules**: RULES_DSL (`IF`, `FOR`, their errors, `waiting` and `if_false` in the rule status).
 - **`HOME_MODES.md`: home modes** such as `home`, `away`, `night`: setting them up, using them in rules and scripts. REST_API and
   openapi have `/api/modes`.

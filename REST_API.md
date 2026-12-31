@@ -668,6 +668,42 @@ no group refuses them all (`403`). Not meant for other programs.
 
 ---
 
+## Wall panels
+
+HomeTiles panels that connect straight to the hub: see [PANELS.md](PANELS.md). Local only; **Auth required**. Since API 1.4.
+
+#### `GET /api/panels`
+
+**Response:**
+
+```json
+{"enabled": true, "ip": "192.168.0.20", "port": 8090, "max": 4, "max_devices": 64, "running": true,
+ "panels": [{"id": 1, "name": "Hall", "connected": true, "firmware": "v0.9.7", "model": "Sunton 4848S040",
+             "entities": 12, "left_out": 0, "devices": ["0xA4C1380000000001"]}]}
+```
+
+`running` is false when the panels' server is off or did not start. `entities` is how many values the panel got, and `left_out` how
+many of its devices did not fit into its list; both are from its last connection since the hub started.
+
+#### `POST /api/panels`
+
+A JSON object of up to 2047 bytes with `op`:
+
+| `op` | More | What it does |
+|------|------|--------------|
+| `enable` | `on` (true or false) | opens or closes the panels' port |
+| `add` | `name`, `devices` | adds a panel: `{"id": 1, "token": "…"}` |
+| `update` | `id`, `name`, `devices` | gives a panel another name and other devices |
+| `token` | `id` | makes a new token, `{"id": 1, "token": "…"}`; the old one ends |
+| `remove` | `id` | removes the panel |
+
+`devices` is a list of addresses such as `"0xA4C1380000000001"`. **Response:** the state of `GET /api/panels`, but for `add` and
+`token`: the token is shown in that answer only. `400 {"error": "<word>"}`: `bad_request`, `bad_name` (1 to 96 bytes, no control
+characters), `too_many_devices`, `full`, `not_found`, `not_saved`, `failed`. In safe mode both methods answer
+`503 {"error": "safe_mode"}`.
+
+---
+
 ## Cloud link
 
 The hub's link to ZHAC Cloud. **Auth required.**

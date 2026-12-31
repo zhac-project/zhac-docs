@@ -234,6 +234,29 @@ components:
           properties:
             ip:    { type: string, format: ipv4 }
             error: { type: string }
+    PanelsState:
+      type: object
+      required: [enabled, port, max, max_devices, running, panels]
+      properties:
+        enabled:     { type: boolean }
+        ip:          { type: string, description: The hub's address; empty without one }
+        port:        { type: integer }
+        max:         { type: integer, description: How many panels the hub takes }
+        max_devices: { type: integer, description: How many devices one panel takes }
+        running:     { type: boolean, description: The panels' server is up }
+        panels:
+          type: array
+          items:
+            type: object
+            properties:
+              id:        { type: integer }
+              name:      { type: string }
+              connected: { type: boolean }
+              firmware:  { type: string }
+              model:     { type: string }
+              entities:  { type: integer, description: Values the panel got }
+              left_out:  { type: integer, description: Devices that did not fit into its list }
+              devices:   { type: array, items: { type: string } }
     SoundState:
       type: object
       properties:
@@ -1218,6 +1241,49 @@ paths:
         '400': { description: Not a message of a hub }
         '403': { description: Another group's signature, or this hub is in no group }
         '409': { description: "Signed, but refused: `hello`, `other`, `self`, `name_taken` or `full`" }
+        '503': { description: Safe mode }
+
+  /api/panels:
+    get:
+      summary: The wall panels (PANELS.md)
+      operationId: getPanels
+      responses:
+        '200':
+          description: The switch, the address for the panels, and the panels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PanelsState' }
+        '503': { description: Safe mode }
+    post:
+      summary: Switch wall panels on or off; add, change or remove one
+      operationId: postPanels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [op]
+              properties:
+                op:      { type: string, enum: [enable, add, update, token, remove] }
+                on:      { type: boolean, description: "enable" }
+                id:      { type: integer, minimum: 1, maximum: 4, description: "update, token, remove" }
+                name:    { type: string, description: "add, update: 1 to 96 bytes" }
+                devices: { type: array, maxItems: 64, items: { type: string }, description: "add, update: the devices' addresses" }
+      responses:
+        '200':
+          description: The new state; for `add` and `token` the panel's token, shown this once
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/PanelsState' }
+                  - { type: object, required: [id, token], properties: { id: { type: integer }, token: { type: string } } }
+        '400':
+          description: "`bad_request`, `bad_name`, `too_many_devices`, `full`, `not_found`, `not_saved` or `failed`"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '503': { description: Safe mode }
 
   /api/remote/status:
