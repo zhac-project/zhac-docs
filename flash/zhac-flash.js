@@ -8,7 +8,9 @@
 // does not know the ESP32-S31, and the S31 board is the one we point people
 // at. esptool-js 0.7.0 has the S31 target. The manifest format is ESP Web
 // Tools' (name, version, new_install_prompt_erase, builds[{chipFamily,
-// parts[{path, offset}]}]), so switching back later costs nothing.
+// parts[{path, offset}]}]), so switching back later costs nothing. One addition:
+// a part with eraseOnly is written only when the whole flash is erased first
+// (a wall panel's file system, which holds the user's tiles after the setup).
 //
 // Flow: click -> pick the serial port -> connect and detect the chip -> pick
 // the build whose chipFamily matches -> download its parts -> (erase) ->
@@ -168,15 +170,15 @@ class ZhacInstallButton extends HTMLElement {
       const build = pickBuild(manifest.builds, chip);
       if (!build) throw new Error(`This image is for ${manifest.builds.map(buildLabel).join(" / ")}, but the connected chip is ${chip}.`);
 
+      const eraseAll = this.$(".erase").checked;
       this.say(`Downloading ${manifest.name} ${manifest.version}…`);
       const fileArray = [];
-      for (const part of build.parts) {
+      for (const part of build.parts.filter((p) => eraseAll || !p.eraseOnly)) {
         const r = await fetch(new URL(part.path, manifestUrl), { cache: "no-store" });
         if (!r.ok) throw new Error(`Could not download ${part.path} (${r.status}).`);
         fileArray.push({ data: new Uint8Array(await r.arrayBuffer()), address: part.offset });
       }
 
-      const eraseAll = this.$(".erase").checked;
       bar.hidden = false;
       this.say(eraseAll ? "Erasing, then writing…" : "Writing…");
       await loader.writeFlash({

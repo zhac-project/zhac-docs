@@ -38,6 +38,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   .missing zhac-install-button { display:none; }
   .note { background:var(--warn-bg); color:var(--warn-fg); border-radius:8px; padding:10px 12px; }
   .note strong { color:inherit; }
+  #panels label { display:block; font-weight:600; }
+  #panels select { font:inherit; width:100%; max-width:480px; box-sizing:border-box; margin:4px 0 6px; padding:9px 10px; color:var(--fg);
+                   background:var(--bg); border:1px solid var(--line); border-radius:8px; }
   ol { padding-left:22px; }
   footer { margin-top:32px; font-size:.9rem; }
 </style>
@@ -143,6 +146,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
        on Zigbee traffic.</p>
   </section>
 
+  <section class="card" id="panels" hidden>
+    <h2>Wall panels: HomeTiles</h2>
+    <p class="ver"></p>
+    <p>A wall panel is an ESP32 board with a touch screen. It joins your Wi-Fi, connects straight to your hub, and
+       shows and switches the devices you choose for it. No server and no internet in between. The hub
+       needs release v2026123101 or later.</p>
+    <label for="panel">Your panel</label>
+    <select id="panel" autocomplete="off"><option value="">Choose the exact model on its label</option></select>
+    <div id="panel-install" hidden>
+      <p id="panel-check"></p>
+      <p class="note" id="panel-note"></p>
+      <ol>
+        <li>Connect the panel to this computer by USB. If it has two USB-C ports, use the one marked UART.</li>
+        <li><strong>First time on this panel:</strong> tick the erase box. <strong>Updating HomeTiles:</strong> leave it unticked, and
+            the Wi-Fi, the connection and your tiles stay.</li>
+        <li>Press Install and pick the serial port. It takes about five minutes.</li>
+      </ol>
+      <zhac-install-button></zhac-install-button>
+      <p>Then set the panel up on its screen and
+         <a href="https://github.com/zhac-project/zhac-docs/blob/master/PANELS.md">connect it to your hub</a>.</p>
+    </div>
+    <p>The firmware is <a href="https://github.com/GalusPeres/HomeTiles">HomeTiles</a> by GalusPeres (MIT License) with the
+       connection to the hub added; <a href="https://github.com/zhac-project/HomeTiles">its source</a>.</p>
+  </section>
+
   <footer>
     <p>Something went wrong, or you tried another board?
        <a href="https://github.com/zhac-project/zhac-docs/issues/new/choose">Tell us</a>.
@@ -153,7 +181,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script>
   // A manifest exists only for images that have been released (build-site.sh
   // writes them). Show the version, or say plainly that there is none yet.
-  for (const card of document.querySelectorAll(".card")) {
+  for (const card of document.querySelectorAll(".card:not(#panels)")) {
     const buttons = [...card.querySelectorAll("zhac-install-button")];
     Promise.all(buttons.map((b) => fetch(b.getAttribute("manifest"), { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null)).catch(() => null)))
@@ -166,6 +194,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         if (!found.length) card.classList.add("missing");
       });
   }
+  // Wall panels: panels.json exists once HomeTiles has a release; until then the card stays hidden.
+  fetch("panels.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((list) => {
+    if (!list) return;
+    const $ = (id) => document.getElementById(id);
+    const unconfirmed = {
+      no: "Nobody has confirmed this image on the real panel yet. If you try it, tell us how it went.",
+      part: "On a chip of revision v3.1 or later nobody has confirmed this image yet. If you try it, tell us how it went.",
+    };
+    $("panels").querySelector(".ver").textContent = "Release " + list.version;
+    for (const p of list.panels) $("panel").add(new Option(p.name, p.manifest));
+    $("panel").addEventListener("change", () => {
+      const p = list.panels[$("panel").selectedIndex - 1];
+      $("panel-install").hidden = !p;
+      if (!p) return;
+      $("panel-check").textContent = p.check;
+      $("panel-note").hidden = p.confirmed === "yes";
+      $("panel-note").textContent = unconfirmed[p.confirmed] || "";
+      $("panels").querySelector("zhac-install-button").setAttribute("manifest", p.manifest);
+    });
+    $("panels").hidden = false;
+    if (location.hash === "#panels") $("panels").scrollIntoView();
+  });
 </script>
 </body>
 </html>

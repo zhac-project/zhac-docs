@@ -11,6 +11,8 @@ stays as it is.
 
 It is off until you switch it on. Up to four panels, each with up to 64 devices. It needs a hub with API 1.4 or later
 (`api_version` in `GET /api/status`) and a panel with a HomeTiles firmware that has the fields **Cloud URL** and **Panel token**.
+The [browser flasher](https://zhac.org/flash/#panels) installs that firmware over USB: choose the exact model of your panel. The
+original HomeTiles releases do not have these fields.
 
 ## Set up
 
