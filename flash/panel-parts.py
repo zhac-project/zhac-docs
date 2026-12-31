@@ -39,7 +39,7 @@ def cut(key, chip, image):
 
     table = partitions(image)
     need({"nvs", "otadata", "app0", "spiffs"} <= table.keys(), "no HomeTiles partition table at 0x8000")
-    boot = 0x2000 if chip == "ESP32-P4" else 0
+    boot = 0 if chip == "ESP32-S3" else 0x2000  # P4 and S31
     nvs, nvs_size = table["nvs"]
     need(image[boot] == 0xE9 and not image[:boot].strip(BLANK), f"no {chip} boot loader at {boot:#x}")
     need(image[table["app0"][0]] == 0xE9, "no firmware in app0")
@@ -72,7 +72,8 @@ def main(profiles, tag, images, out):
             build["parts"].append({"path": path, "offset": offset} | ({"eraseOnly": True} if erase_only else {}))
         # "Board (ESP32-P4 before v3.0)" and "Board (ESP32-P4 v3.1 or newer, …)" are one board:
         # the flasher reads the chip's revision and takes the build that fits.
-        name = re.sub(r" \(ESP32-P4 [^)]*\)$", "", p["installer"]["label"])
+        # The page shows a build's status beside it, so "experimental" goes too.
+        name = re.sub(r" \(ESP32-P4 [^)]*\)$| \(experimental\)$|, experimental(?=\)$)", "", p["installer"]["label"])
         boards.setdefault(name, []).append((p, build))
 
     panels = []
@@ -82,6 +83,7 @@ def main(profiles, tag, images, out):
         check = first["installer"]["hardwareCheck"]
         if len(builds) > 1:
             check = re.sub(r" (?:and|with) (?:an |the |esptool chip-id reports (?:an )?)ESP32-P4 revision.*$", ".", check)
+            check = check.replace(" with an ESP32-P4 below revision v3.0 and ", " with ")
         manifest = f"manifest-panel-{first['key']}.json"
         (out / manifest).write_text(json.dumps({"name": f"HomeTiles ({name})", "version": tag, "new_install_prompt_erase": True,
                                                 "builds": [b for _, b in builds]}, indent=2) + "\n")

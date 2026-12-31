@@ -21,6 +21,10 @@ const PROFILES = [
   profile('eight_rev3', 'ESP32-P4', 'Eight inch (ESP32-P4 v3.1 or newer, experimental)', 'The device is the 8-inch model and esptool chip-id reports ESP32-P4 revision v3.1 or newer.', 'validation-pending', [301, 399]),
   profile('four', 'ESP32-S3', 'Four inch', 'The exact model is FOUR (ESP32-S3).'),
   profile('five', 'ESP32-S3', 'Five inch', 'The rear label says FIVE.', 'validation-pending'),
+  profile('seven', 'ESP32-S31', 'Seven inch (ESP32-S31, 7 inch, experimental)', 'The rear label says SEVEN.', 'validation-pending'),
+  profile('ten', 'ESP32-P4', 'Ten inch (ESP32-P4 before v3.0)', 'The device is a TEN (1024x600) with an ESP32-P4 below revision v3.0 and board version V1.2.', 'supported', [1, 199]),
+  profile('ten_rev3', 'ESP32-P4', 'Ten inch (ESP32-P4 v3.1 or newer, experimental)', 'x', 'validation-pending', [301, 399]),
+  profile('three', 'ESP32-S3', 'Three inch (experimental)', 'The board is THREE.', 'validation-pending'),
   { ...profile('absent', 'ESP32-S3', 'Not in this release', 'x') },
   { key: 'layout_test', chipFamily: 'ESP32-P4', publish: false, minimumRevision: 1, maximumRevision: 199 },
 ];
@@ -50,8 +54,18 @@ test('each board gets one entry, both chip families of a board share it, and wha
   assert.deepEqual(json('manifest-panel-four.json').builds.map((b) => [b.chipFamily, b.minRevision]), [['ESP32-S3', undefined]]);
 });
 
+test('the entry names the board: no chip revision that only one of its builds has, no "experimental"', () => {
+  const { json, r } = run({ seven: factory('ESP32-S31'), ten: factory('ESP32-P4'), ten_rev3: factory('ESP32-P4'), three: factory('ESP32-S3') });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(json('panels.json').panels.map((p) => [p.name, p.check, p.confirmed]), [
+    ['Seven inch (ESP32-S31, 7 inch)', 'The rear label says SEVEN.', 'no'],
+    ['Ten inch', 'The device is a TEN (1024x600) with board version V1.2.', 'part'],
+    ['Three inch', 'The board is THREE.', 'no'],
+  ]);
+});
+
 test('the parts are the image without its settings, and the icon file system goes in only with a full erase', () => {
-  for (const [key, chip, boot] of [['eight', 'ESP32-P4', 0x2000], ['four', 'ESP32-S3', 0]]) {
+  for (const [key, chip, boot] of [['eight', 'ESP32-P4', 0x2000], ['four', 'ESP32-S3', 0], ['seven', 'ESP32-S31', 0x2000]]) {
     const image = factory(chip);
     const { dir, json } = run({ [key]: image });
     const { parts } = json(`manifest-panel-${key}.json`).builds[0];
