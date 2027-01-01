@@ -223,7 +223,7 @@ components:
             type: object
             properties:
               name:  { type: string }
-              ip:    { type: string, format: ipv4 }
+              ip:    { type: string, description: "IPv4 address, with `:port` when the page is not on port 80" }
               up:    { type: boolean, nullable: true, description: "null = not asked yet" }
               error: { type: string }
               lost:  { type: integer, description: Events that did not reach it since this hub started }
@@ -232,7 +232,7 @@ components:
           type: object
           description: An address that turned out to be no neighbour
           properties:
-            ip:    { type: string, format: ipv4 }
+            ip:    { type: string, description: "IPv4 address, with `:port` when it is not 80" }
             error: { type: string }
     PanelsState:
       type: object
