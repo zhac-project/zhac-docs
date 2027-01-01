@@ -33,6 +33,7 @@ All notable changes to **zhac-docs** are documented in this file.
   backups restoring without their Lua scripts. FAQ points to it.
 
 ### Fixed
+- **HUBS, REST_API, openapi: a neighbour hub on another port than 80.**
 - **RULES_DSL: what `Mqtt#` takes**: a topic and nothing else; how to act on one message only; the new answer to a comparison there.
   Two examples had a topic outside the root, which never reaches the hub.
 - **MQTT_API, RULES_DSL: the topic of a rule's `publish` takes 31 characters**, not 63, and a leading `/` leaves the root topic
