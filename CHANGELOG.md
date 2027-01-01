@@ -85,6 +85,9 @@ All notable changes to **zhac-docs** are documented in this file.
 - **Supported devices regenerated** from embedded-zhc of 2026-12-26: 4,875 definitions from 489 manufacturers, 5,881 brand
   and model names across 619 brands. Gone are 71 ids no real device reports (61 made-up Tuya names, ten Aqara ids); many
   Moes models now carry their real name, and Aqara sensors list temperature, humidity, pressure and contact.
+- **Supported devices regenerated** from embedded-zhc of 2027-01-01 (Zigbee2MQTT 2.15.0): 4,976 definitions from 497
+  manufacturers, 6,005 brand and model names across 629 brands. The new ones are in firmware built after v2026123101.
+  475 more models have a description. README and FAQ say "about 5,000"; the 5,400 there counted a model more than once.
 - **LUA_API: the script editor** is a plain field with highlighting, line numbers and the hub's syntax check;
   no completions. The scripts partition moved (704 KB at 0xF50000) and old scripts are copied over once.
 
