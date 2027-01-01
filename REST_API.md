@@ -640,7 +640,8 @@ The other ZHAC hubs in the network that this hub exchanges events with: see [HUB
 `up` is whether the hub answered the last time it was asked, `null` before the first time; `error` is why it did not, or what
 it refused; `lost` counts the events that did not reach it since this hub started; `ago_s` is the age of its last answer and
 missing without one. `note` is there when an address that was added or found turned out to be no neighbour. The error words:
-`no_answer`, `other_group`, `not_a_hub`, `name_taken`, `full`, `self`.
+`no_answer`, `other_group`, `not_a_hub`, `name_taken`, `full`, `self`. An `ip` has the port behind it when that is not 80:
+`192.168.1.21:8080`.
 
 #### `POST /api/hubs`
 
@@ -651,7 +652,7 @@ A JSON object of up to 191 bytes with `op`:
 | `create` | `name` | makes a group with a new code; `name` is this hub's name in it |
 | `join` | `code`, `name` | joins the group of the code |
 | `rename` | `name` | gives this hub another name |
-| `add` | `ip` | asks the hub at this IPv4 address |
+| `add` | `ip` | asks the hub at this IPv4 address, `192.168.1.21` or with a port `192.168.1.21:8080` |
 | `remove` | `name` | takes a neighbour off the list |
 | `search` | | looks for the other hubs again and asks the known ones |
 | `leave` | | forgets the group, its code and the neighbours |

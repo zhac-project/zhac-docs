@@ -147,7 +147,7 @@ ON Event#presence         DO publish home/presence 1           ENDON
 **React to an MQTT command from another system.**
 
 ```
-ON Mqtt#home/cmd/alloff DO zigbee.set all_lights state 0 ENDON
+ON Mqtt#zhac/cmd/alloff DO zigbee.set all_lights state 0 ENDON
 ```
 
 **Hand off to Lua when the logic outgrows the DSL** — the script receives the

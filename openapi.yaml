@@ -1214,7 +1214,7 @@ paths:
                 op:   { type: string, enum: [create, join, rename, add, remove, search, leave, code] }
                 name: { type: string, maxLength: 15, description: "create, join, rename: this hub's name; remove: the neighbour's" }
                 code: { type: string, description: "join: the group's code, `zhac-group-` and 32 hex digits" }
-                ip:   { type: string, format: ipv4, description: "add: the address of the other hub" }
+                ip:   { type: string, description: "add: the IPv4 address of the other hub, with `:port` when its page is not on port 80" }
       responses:
         '200':
           description: The new state; for `code` the group's code

@@ -247,6 +247,15 @@ included, and the hub only receives topics under its root (`zhac/…` by default
 ON Mqtt#zhac/home/alarm DO zigbee.set siren state 1 ENDON
 ```
 
+The trigger takes the topic only: no comparison (`Mqtt#zhac/mode="away"` is refused), no `+` or `#`. The message is `%value%` in
+the actions. To act on one message and not on another, compare it in a [script](LUA_API.md) (`zhac.on_mqtt`), or hand it to
+a [home mode](HOME_MODES.md) and let a second rule ask for the value:
+
+```
+ON Mqtt#zhac/mode   DO zigbee.set Home mode %value%       ENDON
+ON Home#mode="away" DO zigbee.set living_light state 0    ENDON
+```
+
 ### Device offline
 
 ```
@@ -534,7 +543,7 @@ Send a request to a server, for example a device or a home server on your networ
 ```
 ON Event#gate_open     DO http.get http://192.168.1.60/relay/0?turn=on ENDON
 ON door#contact        DO http.post http://nas.lan:8080/hook {"door": "%value%"} ENDON
-ON Mqtt#home/note      DO http.post https://example.com/log?from=hub %value% ENDON
+ON Mqtt#zhac/note      DO http.post https://example.com/log?from=hub %value% ENDON
 ```
 
 - The host has to be on the list in **Settings › Misc** (`http_allow`, empty on a new hub); a rule with another host is not
@@ -787,6 +796,7 @@ common ones:
 | `IF: condition missing`, `IF takes up to 4 conditions`, `IF: join the conditions with all AND or all OR`, `IF takes …` | See [`IF`](#if-condition-ask-about-something-else) |
 | `IF: '…' is a moment and no state to compare` | A condition on `action`, `click`, `event` or `scene`: the hub keeps no value of them |
 | `Time#<from>..<to>: …`, `Time#Days= takes weekdays …` | A time or a weekday in a form the hub does not know |
+| `Mqtt# takes one exact topic, no comparison, …` | `Mqtt#zhac/mode="away"`, or `+` or `#` in the topic. See [MQTT topic](#mqtt-topic) |
 | `bad schedule: …` | `Time#Cron=` with a field out of range, a name, or the wrong number of fields. Sunday is 0 |
 | `Rules#Timer: the timer must be 1-8`, `timer: the timer must be 1-8` | Another timer number |
 | `timer: the time must be in milliseconds, digits only` | `timer 1 5m`, or no time |

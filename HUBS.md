@@ -28,7 +28,9 @@ A name is 1 to 15 characters: `a-z`, `0-9`, `_` and `-`, a letter first. Two hub
 
 **Hubs find each other through mDNS**, and are known by a number of their own, not by the address: a new address from the
 router changes nothing. If your network does not pass mDNS on (separate VLANs, some Wi-Fi extenders), press **Add by address**
-on one of the two hubs and type the address of the other. The hubs must be able to reach each other over IPv4 on port 80.
+on one of the two hubs and type the address of the other. The hubs must be able to reach each other over IPv4, on the port of
+their web page: 80 on a board. A hub whose page is on another port is added as `192.168.1.21:8080`; each hub that is to reach
+it needs a firmware newer than v2026123101.
 
 ## Rules
 
