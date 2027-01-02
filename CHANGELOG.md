@@ -88,6 +88,9 @@ All notable changes to **zhac-docs** are documented in this file.
 - **Supported devices regenerated** from embedded-zhc of 2027-01-01 (Zigbee2MQTT 2.15.0): 4,976 definitions from 497
   manufacturers, 6,005 brand and model names across 629 brands. The new ones are in firmware built after v2026123101.
   475 more models have a description. README and FAQ say "about 5,000"; the 5,400 there counted a model more than once.
+- **Supported devices regenerated** from embedded-zhc of 2027-01-02: 4,975 definitions from 497 manufacturers, 6,003 brand
+  and model names across 629 brands. No device id is gone. About 150 models show other field names, as Zigbee2MQTT does (the
+  embedded-zhc changelog lists them), and three Xiaomi models have their right name (ZNQBKG26LM, ZNQBKG31LM, WS-K08E).
 - **LUA_API: the script editor** is a plain field with highlighting, line numbers and the hub's syntax check;
   no completions. The scripts partition moved (704 KB at 0xF50000) and old scripts are copied over once.
 
